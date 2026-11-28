@@ -61,6 +61,15 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .warn-txt { color: var(--warn); }
 
 #pool { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; pointer-events: none; }
+/* App aggiunta alla Home: la barra di stato è trasparente (black-translucent) e il contenuto va fino ai bordi,
+   anche intorno alla Dynamic Island. Le scritte di sistema sono bianche: nel tema chiaro una velatura leggera,
+   alta quanto la barra di stato, le tiene leggibili. */
+.status-veil { display: none; }
+@media (display-mode: standalone) {
+  .status-veil { display: block; position: fixed; z-index: 30; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) + 6px); pointer-events: none;
+    background: linear-gradient(rgb(0 0 0 / .28), rgb(0 0 0 / 0)); }
+  :root[data-theme="dark"] .status-veil { display: none; }
+}
 .app { position: relative; z-index: 1; max-width: 440px; margin: 0 auto;
   padding-block: calc(8px + env(safe-area-inset-top, 0px)) calc(120px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
