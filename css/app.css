@@ -115,6 +115,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .card-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
 .card-h h2 { font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
 .card-h > span, .card-h small { font-size: 14px; color: var(--ink3); }
+.card-h-end { display: inline-flex; align-items: center; gap: 8px; align-self: center; }
+/* occhio "nascondi importi": 36 px a vista, 44 px al tocco */
+.mask-btn { position: relative; width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; background: var(--field); color: var(--ink2); margin: -4px -4px -4px 0; }
+.mask-btn::before { content: ""; position: absolute; inset: -4px; }
+.mask-btn svg { width: 19px; height: 19px; }
+.mask-btn[aria-pressed="true"] { background: var(--ink); color: rgb(var(--tint) / 1); }
 .card-note { font-size: 13px; color: var(--ink3); line-height: 1.45; margin: -4px 0 6px; }
 .link-btn { color: var(--acc-t); font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 4px; margin: -12px -4px; }
 .sec-title { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 600; color: var(--ink3); margin: 18px 4px 6px; }
