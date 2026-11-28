@@ -23,6 +23,7 @@ import { createPool } from "./ui/pool.js";
 import { initSummary, maybeShowSummary } from "./ui/summary.js";
 import { initLimits } from "./ui/limits.js";
 import { initReminder } from "./ui/reminder.js";
+import { initBadge, updateBadge } from "./ui/badge.js";
 
 ctx.store = new Store({ onSaveError: () => showToast("Spazio di archiviazione pieno: esporta un backup") });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* non supportato */ }
@@ -42,6 +43,7 @@ function renderAll() {
   for (const [name, render] of views) {
     try { render(); } catch (e) { console.error(`render ${name}`, e); }
   }
+  updateBadge();
 }
 
 /* ---------- navigazione ---------- */
@@ -83,6 +85,7 @@ initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-
 initSummary();
 initLimits();
 initReminder();
+initBadge();
 initTheme();
 initHome();
 initMovimenti();

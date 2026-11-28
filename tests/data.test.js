@@ -294,6 +294,18 @@ describe("v6: spese fisse automatiche", () => {
   });
 });
 
+describe("v11: numero sull'icona", () => {
+  test("spento di default e sempre booleano", () => {
+    assert.equal(migrate(richData(), NOW).data.settings.appBadge, false);
+    const d = richData();
+    d.version = 11;
+    d.settings.appBadge = "sì";
+    assert.equal(migrate(d, NOW).data.settings.appBadge, false);
+    d.settings.appBadge = true;
+    assert.equal(migrate(d, NOW).data.settings.appBadge, true);
+  });
+});
+
 describe("service worker", () => {
   test("mette in cache ogni file JS e CSS dell'app", () => {
     const root = fileURLToPath(new URL("..", import.meta.url));

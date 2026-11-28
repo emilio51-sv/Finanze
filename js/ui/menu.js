@@ -8,6 +8,7 @@ import { getPayrollPayments, getPayrollCycle } from "../core/cycle.js";
 import { parseAmountInput } from "../data/validate.js";
 import { Store } from "../data/store.js";
 import { renderReminder } from "./reminder.js";
+import { renderBadgeSetting } from "./badge.js";
 
 export function renderImpostazioniView() {
   const { store } = ctx;
@@ -29,6 +30,7 @@ export function renderImpostazioniView() {
     : "Ultimo backup: mai";
   applyTheme();
   renderReminder();
+  renderBadgeSetting();
 }
 
 export function renderProfilePhoto() {

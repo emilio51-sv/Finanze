@@ -302,3 +302,9 @@ export function crossedLimit(beforeCents, afterCents, limitCents) {
   if (beforeCents < warn && afterCents >= warn) return CATEGORY_WARN_PCT;
   return null;
 }
+
+/**
+ * Numero da mostrare sull'icona dell'app: gli euro interi che restano della quota di oggi.
+ * 0 toglie il numero (quota finita o superata): un badge non può essere negativo.
+ */
+export const badgeEuros = (q) => (q.remainingCents > 0 ? Math.floor(q.remainingCents / 100) : 0);
