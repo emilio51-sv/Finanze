@@ -65,7 +65,13 @@ const STEPS = [
   /* v10: promemoria serale spento finché l'utente non lo attiva */
   { to: 10, run: (p) => ({ ...p, settings: { ...p.settings, reminder: { enabled: false, hour: 21, endpoint: null } } }) },
   /* v11: numero sull'icona spento finché l'utente non lo attiva */
-  { to: 11, run: (p) => ({ ...p, settings: { ...p.settings, appBadge: false } }) }
+  { to: 11, run: (p) => ({ ...p, settings: { ...p.settings, appBadge: false } }) },
+  /* v12: nessun risparmio mensile finché l'utente non lo imposta; gli obiettivi esistenti restano a parte */
+  { to: 12, run: (p) => ({
+    ...p,
+    settings: { ...p.settings, monthlySavingCents: 0 },
+    goals: (p.goals || []).map((g) => (isObj(g) && g.fromSaving === undefined ? { ...g, fromSaving: false } : g))
+  }) }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -142,6 +148,7 @@ export function normalize(p) {
   if (!isDateString(settings.lastSummarySeen)) settings.lastSummarySeen = null;
   settings.reminder = cleanReminder(settings.reminder);
   settings.appBadge = settings.appBadge === true;
+  if (!isValidCents(settings.monthlySavingCents, { allowZero: true })) settings.monthlySavingCents = 0;
   const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected];
   return {
     ...p,

@@ -43,7 +43,19 @@ export function cycleSummary(data, snap) {
     : [];
   const saved = Math.max(0, snap.balanceCents);
   const deficit = Math.max(0, -snap.balanceCents);
-  return { snap, prev, days, saved, deficit, dailyAvgCents: Math.round(snap.expensesCents / days), categories, rising, tip: pickTip(snap, categories, rising) };
+  return { snap, prev, days, saved, deficit, saving: savingCheck(snap), dailyAvgCents: Math.round(snap.expensesCents / days), categories, rising, tip: pickTip(snap, categories, rising) };
+}
+
+/**
+ * Il risparmio mensile è stato rispettato? Viene accantonato a inizio ciclo: resta intero
+ * se il ciclo non chiude in rosso, altrimenti il disavanzo se lo mangia.
+ * @returns {{ targetCents, keptCents, respected }|null} null se il ciclo non aveva un risparmio mensile
+ */
+export function savingCheck(snap) {
+  const target = snap.monthlySavingCents || 0;
+  if (!(target > 0)) return null;
+  const deficit = Math.max(0, -snap.balanceCents);
+  return { targetCents: target, keptCents: Math.max(0, target - deficit), respected: deficit === 0 };
 }
 
 /** Un solo consiglio, il più utile, con numeri veri. */

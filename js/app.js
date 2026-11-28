@@ -81,7 +81,7 @@ Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openR
 /* ---------- collegamento dei moduli ---------- */
 ctx.pool = createPool($("#pool"));
 initToast();
-initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit")]);
+initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving")]);
 initSummary();
 initLimits();
 initReminder();

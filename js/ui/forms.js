@@ -354,6 +354,7 @@ export function openGoalModal(goal = null) {
     $("#goal-current").value = centsToInput(goal.currentCents || 0);
     $("#goal-target").value = goal.targetCents ? centsToInput(goal.targetCents) : "";
     $("#goal-deadline").value = goal.deadline || "";
+    $("#goal-from-saving").checked = goal.fromSaving === true;
     delBtn.classList.remove("hidden");
   } else {
     $("#modal-goal-title").textContent = "Nuovo piano di accumulo";
@@ -363,6 +364,7 @@ export function openGoalModal(goal = null) {
     $("#goal-current").value = "";
     $("#goal-target").value = "";
     $("#goal-deadline").value = "";
+    $("#goal-from-saving").checked = (ctx.store.data.settings.monthlySavingCents || 0) > 0;
     delBtn.classList.add("hidden");
   }
   updateGoalSuggest();
@@ -412,7 +414,8 @@ function submitGoal(e) {
     monthlyCents: monthly.cents,
     currentCents: current.cents,
     targetCents: target.cents,
-    deadline: isDateString($("#goal-deadline").value) ? $("#goal-deadline").value : null
+    deadline: isDateString($("#goal-deadline").value) ? $("#goal-deadline").value : null,
+    fromSaving: $("#goal-from-saving").checked
   });
   closeAllModals();
   actions.renderAll();
