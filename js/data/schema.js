@@ -13,8 +13,9 @@
  *   6    spese fisse automatiche: `autoPost`, `startDate`, `postedThrough`; movimenti con `recurringId`
  *   7    `settings.lastSummarySeen`: inizio dell'ultimo ciclo di cui è stato mostrato il riepilogo
  *   8    obiettivi di risparmio: `goals[].deadline` (data entro cui raggiungere `targetCents`)
+ *   9    limiti per categoria: `categories[].limitCents` (null = nessun limite)
  */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */

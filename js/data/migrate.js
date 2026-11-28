@@ -9,6 +9,7 @@ import {
   SCHEMA_VERSION, DEFAULT_SETTINGS, DEFAULT_CATEGORIES, DEFAULT_RECURRING, DEFAULT_GOALS, THEMES, createInitialData
 } from "./schema.js";
 import { isDateString } from "../core/dates.js";
+import { isValidCents } from "../core/money.js";
 import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot } from "./validate.js";
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -58,7 +59,9 @@ const STEPS = [
   /* v7: nessun riepilogo ancora visto; si aprirà solo quello dell'ultimo ciclo, se chiuso da poco */
   { to: 7, run: (p) => ({ ...p, settings: { ...p.settings, lastSummarySeen: null } }) },
   /* v8: gli obiettivi esistenti restano senza scadenza */
-  { to: 8, run: (p) => ({ ...p, goals: (p.goals || []).map((g) => (isObj(g) && g.deadline === undefined ? { ...g, deadline: null } : g)) }) }
+  { to: 8, run: (p) => ({ ...p, goals: (p.goals || []).map((g) => (isObj(g) && g.deadline === undefined ? { ...g, deadline: null } : g)) }) },
+  /* v9: nessun limite per categoria finché l'utente non lo imposta */
+  { to: 9, run: (p) => ({ ...p, categories: (p.categories || []).map((c) => (isObj(c) && c.limitCents === undefined ? { ...c, limitCents: null } : c)) }) }
 ];
 
 /**
@@ -119,6 +122,7 @@ export function normalize(p) {
   const pay = partition(p.settings.payrollPayments, checkPayment, "payrollPayment");
   const snaps = partition(p.cycleSnapshots, checkSnapshot, "cycleSnapshot");
   const settings = { ...p.settings, payrollPayments: pay.valid };
+  const categories = (p.categories || []).map((c) => (isObj(c) ? { ...c, limitCents: isValidCents(c.limitCents) ? c.limitCents : null } : c));
   if (!THEMES.includes(settings.theme)) settings.theme = "auto";
   if (!Number.isInteger(settings.salaryDay) || settings.salaryDay < 1 || settings.salaryDay > 31) settings.salaryDay = 28;
   if (!isDateString(settings.lastSummarySeen)) settings.lastSummarySeen = null;
@@ -126,6 +130,7 @@ export function normalize(p) {
   return {
     ...p,
     settings,
+    categories,
     transactions: tx.valid,
     recurring: rec.valid,
     goals: goals.valid,

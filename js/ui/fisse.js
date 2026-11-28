@@ -5,6 +5,7 @@ import { ICONS, INCOME_COLOR } from "./icons.js";
 import { formatValuta } from "../core/money.js";
 import { computeFinancials, getMonthlyFixedCents, getMonthlyPacCents } from "../core/budget.js";
 import { goalElement, recurringElement } from "./items.js";
+import { renderLimits } from "./limits.js";
 
 const CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>`;
 
@@ -44,6 +45,8 @@ export function renderFisseView() {
   $("#goals-empty").classList.toggle("hidden", goals.length > 0);
   goals.forEach((g) => list.appendChild(goalElement(g)));
   $("#goals-total").textContent = formatValuta(getMonthlyPacCents(store.data));
+  $("#sub-limiti").classList.toggle("hidden", Boolean(store.data.settings.quickMode));
+  renderLimits();
 }
 
 /** Porta in vista una sezione del Piano (spese fisse o PAC). */
