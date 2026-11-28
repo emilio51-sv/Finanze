@@ -142,3 +142,9 @@ Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'int
 - `manifest.json`: Configurazione PWA standalone con icone SVG Data-URI.
 - `sw.js`: Service worker con cache versionata di tutti i file e pulizia automatica delle vecchie cache.
 - `.nojekyll`: File vuoto che impedisce a GitHub Pages di ignorare file di sistema.
+
+## Navigazione (dopo la revisione)
+- **Oggi**: quota con le due barre, prossimi addebiti, saldo del ciclo con ritmo e stima, categorie con limiti, conto esplicito del ciclo (entrate − fisse − risparmio − obiettivi = spendibile), ultimi 5 movimenti.
+- **Movimenti**: ciclo selezionato con grafico della spesa giornaliera, archivio "Cicli passati" (tocca per riaprire il riepilogo), ricerca, filtri ed esporta CSV.
+- **Piano**: riepilogo, stipendio e ciclo, risparmio mensile (con i risparmi accantonati), spese fisse, obiettivi, limiti per categoria.
+- **Menu** (avatar): solo preferenze: aspetto, modalità rapida, numerino sull'icona, promemoria, backup, azzeramento.

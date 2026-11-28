@@ -47,7 +47,7 @@
         <article class="glass card onboard hidden" id="onboard-card">
           <b>Imposta il tuo stipendio</b>
           <p>Finché non lo inserisci, il disponibile parte in negativo perché PAC e spese fisse sono già sottratti.</p>
-          <button type="button" class="btn btn-primary btn-block" id="onboard-go">Vai ai parametri</button>
+          <button type="button" class="btn btn-primary btn-block" id="onboard-go">Imposta lo stipendio</button>
         </article>
 
         <div class="hero" id="hero" data-s="ok">
@@ -79,23 +79,6 @@
             </div>
           </article>
 
-          <article class="glass card">
-            <div class="card-h"><h2>Spesa giornaliera</h2><span>tocca una barra</span></div>
-            <p class="ch-v money" id="bc-v"></p><p class="ch-s money" id="bc-s"></p>
-            <div class="plot money" id="bc"></div>
-            <div class="legend" aria-hidden="true"><span><i class="box"></i>Spesa del giorno</span><span><i class="hb"></i>Oltre la media</span><span><i class="ref"></i>Media prevista</span></div>
-          </article>
-
-          <article class="glass card savings">
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M17 12h4v4h-4a2 2 0 0 1 0-4z"/></svg></span>
-            <div><span class="label">Risparmi accantonati</span><b class="money" id="val-risparmi-accantonati">0,00 €</b><small>Avanzi dei cicli conclusi</small></div>
-          </article>
-
-          <article class="glass card hidden" id="home-goals-wrap">
-            <div class="card-h"><h2>Piani di accumulo</h2><button type="button" class="link-btn" data-goto="pac">Gestisci</button></div>
-            <div id="home-goals"></div>
-          </article>
-
           <article class="glass card" id="section-spese-categoria">
             <div class="card-h"><h2>Spese per categoria</h2><small class="money" id="cat-total"></small></div>
             <div id="rings-scroll-list"></div>
@@ -106,7 +89,7 @@
             <div class="row"><span>Entrate</span><b class="money pos-txt" id="val-sum-entrate">0,00 €</b></div>
             <div class="row"><span>Debito riportato</span><b class="money" id="val-debito-precedente">0,00 €</b></div>
             <div class="row"><span>Spese fisse</span><b class="money" id="val-sum-fisse">0,00 €</b></div>
-            <div class="row"><span>Risparmio mensile</span><b class="money" id="val-sum-saving">0,00 €</b></div>
+            <div class="row" id="row-sum-saving"><span>Risparmio mensile</span><b class="money" id="val-sum-saving">0,00 €</b></div>
             <div class="row"><span>Obiettivi e PAC</span><b class="money" id="val-sum-pac">0,00 €</b></div>
             <div class="row total"><span>Spendibile nel ciclo</span><b class="money" id="val-sum-spendibile">0,00 €</b></div>
             <div class="row"><span>Già speso</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
@@ -151,6 +134,13 @@
         </article>
         </div>
 
+        <article class="glass card hidden" id="cycles-archive">
+          <div class="card-h"><h2>Cicli passati</h2><small id="cycles-count"></small></div>
+          <p class="card-note">Tocca un ciclo per rivederne il riepilogo.</p>
+          <div id="cycles-list" role="list"></div>
+          <button type="button" class="link-btn hidden" id="cycles-more">Mostra tutti</button>
+        </article>
+
         <div class="filters" id="movimenti-filter-row">
           <label class="glass field-inline">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -173,14 +163,26 @@
       <!-- ================= PIANO (spese fisse e PAC) ================= -->
       <section id="view-fisse" class="view hidden" aria-label="Piano">
         <h1 class="title-l">Piano</h1>
-        <p class="page-sub">Spese fisse, risparmio e obiettivi escono dallo stipendio prima di calcolare la quota del giorno.</p>
+        <p class="page-sub">Le regole del budget: dallo stipendio escono spese fisse, risparmio e obiettivi, il resto è la quota di ogni giorno.</p>
         <article class="glass card" id="plan-summary"></article>
+
+        <article class="glass card" id="sub-stipendio" style="margin-top:12px">
+          <div class="card-h"><h2>Stipendio e ciclo</h2></div>
+          <div class="grid-2" style="margin-top:10px">
+            <div class="field"><label class="label" for="cfg-salary-date">Data stipendio</label><input type="date" id="cfg-salary-date"></div>
+            <div class="field"><label class="label" for="cfg-cycle-salary">Importo (€)</label><input type="text" id="cfg-cycle-salary" inputmode="decimal" placeholder="1800" autocomplete="off"></div>
+          </div>
+          <p id="cfg-salary-cycle-label" class="muted" style="font-size:13px;margin-top:10px;font-weight:600"></p>
+          <p class="muted" style="font-size:13px;margin-top:6px;line-height:1.5">Registra ogni accredito con la sua data e il suo importo. Il ciclo si chiude quando registri lo stipendio successivo: l’avanzo passa ai risparmi e il disavanzo viene riportato.</p>
+          <button type="button" class="btn btn-primary btn-block" id="btn-save-settings" style="margin-top:14px">Salva stipendio</button>
+        </article>
 
         <article class="glass card" id="sub-risparmio" style="margin-top:12px">
           <div class="card-h"><h2>Risparmio mensile</h2><button type="button" class="link-btn" id="btn-open-saving">Modifica</button></div>
           <p class="card-note">Una cifra fissa messa da parte a ogni stipendio, prima di calcolare quanto puoi spendere.</p>
           <div class="saving-big money" id="saving-amount">0,00 €</div>
           <p class="card-note" id="saving-detail"></p>
+          <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Risparmi accantonati · avanzi dei cicli conclusi</span><b class="money" id="val-risparmi-accantonati">0,00 €</b></div></div>
         </article>
 
         <article class="glass card" id="sub-fisse" style="margin-top:12px">
@@ -191,18 +193,18 @@
           <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Totale mensile accantonato</span><b class="money" id="recurring-total">0,00 €</b></div></div>
         </article>
 
-        <article class="glass card" id="sub-limiti" style="margin-top:12px">
-          <div class="card-h"><h2>Limiti per categoria</h2></div>
-          <p class="card-note">Facoltativi: un tetto di spesa per ciclo, con un avviso all’80% e al superamento.</p>
-          <div id="limits-list"></div>
-        </article>
-
         <article class="glass card" id="sub-pac" style="margin-top:12px">
           <div class="card-h"><h2>PAC e obiettivi</h2><button type="button" class="link-btn" id="btn-open-goal-modal">Aggiungi</button></div>
           <p class="card-note">Traguardi con una cifra e una data. La quota si aggiunge al risparmio mensile, oppure ne fa parte se lo scegli.</p>
           <div id="goals-list"></div>
           <div id="goals-empty" class="empty hidden"><b>Nessun piano</b>Aggiungi un piano per proteggere una quota ogni mese.</div>
           <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Quote a ciclo degli obiettivi</span><b class="money" id="goals-total">0,00 €</b></div></div>
+        </article>
+
+        <article class="glass card" id="sub-limiti" style="margin-top:12px">
+          <div class="card-h"><h2>Limiti per categoria</h2></div>
+          <p class="card-note">Facoltativi: un tetto di spesa per ciclo, con un avviso all’80% e al superamento.</p>
+          <div id="limits-list"></div>
         </article>
       </section>
 
@@ -244,17 +246,6 @@
               <span class="switch"><input type="checkbox" id="cfg-reminder" role="switch"><span></span></span>
             </div>
             <div class="field" style="margin-top:4px"><label class="label" for="cfg-reminder-hour">Ora</label><select id="cfg-reminder-hour"></select></div>
-          </article>
-
-          <article class="glass card">
-            <div class="row-title">Parametri ciclo</div>
-            <div class="grid-2" style="margin-top:10px">
-              <div class="field"><label class="label" for="cfg-salary-date">Data stipendio</label><input type="date" id="cfg-salary-date"></div>
-              <div class="field"><label class="label" for="cfg-cycle-salary">Importo (€)</label><input type="text" id="cfg-cycle-salary" inputmode="decimal" placeholder="1800" autocomplete="off"></div>
-            </div>
-            <p id="cfg-salary-cycle-label" class="muted" style="font-size:13px;margin-top:10px;font-weight:600"></p>
-            <p class="muted" style="font-size:13px;margin-top:6px;line-height:1.5">Registra ogni accredito con la sua data e il suo importo. Il ciclo si chiude quando registri lo stipendio successivo: l’avanzo passa ai risparmi e il disavanzo viene riportato.</p>
-            <button type="button" class="btn btn-primary btn-block" id="btn-save-settings" style="margin-top:14px">Salva parametri</button>
           </article>
 
           <article class="glass card" style="padding-block:6px">

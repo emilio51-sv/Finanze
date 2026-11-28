@@ -25,6 +25,7 @@ export function renderMovimentiView() {
   $("#mov-sum-out").textContent = formatValuta(fin.variableExpensesCents);
   $("#mov-sum-in").textContent = formatValuta(fin.extraIncomeCents);
 
+  renderArchive();
   const all = document.querySelector('input[name="mov-scope"]:checked').value === "all";
   $("#mov-cycle-only").classList.toggle("hidden", all);
   const filters = { query: $("#input-search-tx").value, categoryId: $("#select-category-filter").value, type: $("#select-type-filter").value };
@@ -79,7 +80,35 @@ function exportCsv() {
   ctx.actions.showToast(`Esportati ${list.length} movimenti in CSV`);
 }
 
+/* ---------- archivio dei cicli chiusi ---------- */
+const ARCHIVE_SHOWN = 4;
+function renderArchive() {
+  const { store, state } = ctx;
+  const snaps = [...(store.data.cycleSnapshots || [])].sort((a, b) => b.startDate.localeCompare(a.startDate));
+  $("#cycles-archive").classList.toggle("hidden", !snaps.length);
+  if (!snaps.length) return;
+  $("#cycles-count").textContent = `${snaps.length} ${snaps.length === 1 ? "ciclo" : "cicli"}`;
+  const shown = state.showAllCycles ? snaps : snaps.slice(0, ARCHIVE_SHOWN);
+  $("#cycles-list").innerHTML = shown.map((s) => {
+    const start = parseLocalDateString(s.startDate), end = parseLocalDateString(s.endDate);
+    const month = start.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+    const cls = s.balanceCents < 0 ? "neg-txt" : s.balanceCents > 0 ? "pos-txt" : "";
+    const sign = s.balanceCents > 0 ? "+" : s.balanceCents < 0 ? "−" : "";
+    return `<button type="button" class="item cycle-row" role="listitem" data-snap="${s.startDate}" aria-label="Riepilogo del ciclo di ${month}">
+      <span class="item-meta"><span class="item-title">${month.charAt(0).toUpperCase()}${month.slice(1)}</span><span class="item-sub">${shortDate(start)} – ${shortDate(end)} · spese ${formatValuta(s.expensesCents)}</span></span>
+      <span class="item-amt money ${cls}">${sign}${formatValuta(Math.abs(s.balanceCents))}</span><span class="chev" aria-hidden="true">›</span></button>`;
+  }).join("");
+  $("#cycles-more").classList.toggle("hidden", snaps.length <= ARCHIVE_SHOWN);
+  $("#cycles-more").textContent = state.showAllCycles ? "Mostra meno" : `Mostra tutti (${snaps.length})`;
+}
+
 export function initMovimenti() {
+  $("#cycles-list").addEventListener("click", (e) => {
+    const row = e.target.closest("[data-snap]");
+    if (!row) return;
+    openSummary((ctx.store.data.cycleSnapshots || []).find((s) => s.startDate === row.dataset.snap));
+  });
+  $("#cycles-more").addEventListener("click", () => { ctx.state.showAllCycles = !ctx.state.showAllCycles; renderArchive(); });
   const { state } = ctx;
   $("#btn-open-summary").addEventListener("click", () => openSummary(state.summarySnap));
   $("#btn-month-prev").addEventListener("click", () => { state.monthOffset--; renderMovimentiView(); });

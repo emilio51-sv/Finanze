@@ -10,8 +10,8 @@ import { getPayrollPayments } from "../core/cycle.js";
 import {
   computeFinancials, computeForecast, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
-import { createTxElement, goalElement } from "./items.js";
-import { drawBalance, drawBars } from "./charts.js";
+import { createTxElement } from "./items.js";
+import { drawBalance } from "./charts.js";
 import { upcomingDues, isAutoPosted } from "../core/recurring.js";
 import { toLocalDateString } from "../core/dates.js";
 
@@ -119,7 +119,6 @@ export function renderHome() {
   renderHero(q, now);
 
   drawBalance({ plot: $("#lc"), value: $("#lc-v"), sub: $("#lc-s") }, fin);
-  drawBars({ plot: $("#bc"), value: $("#bc-v"), sub: $("#bc-s") }, fin, q.quotaCents);
 
   const ritmoEl = $("#val-ritmo-spesa");
   const ahead = fin.differenzaRitmoCents >= 0;
@@ -139,6 +138,7 @@ export function renderHome() {
   debt.textContent = fin.debitoCents > 0 ? `−${formatValuta(fin.debitoCents)}` : formatValuta(0);
   debt.className = `money ${fin.debitoCents > 0 ? "neg-txt" : "muted"}`;
   $("#val-sum-saving").textContent = formatValuta(fin.monthlySavingCents);
+  $("#row-sum-saving").classList.toggle("hidden", !fin.monthlySavingCents);
   $("#val-sum-pac").textContent = formatValuta(fin.monthlyGoalsCents);
   $("#val-sum-spendibile").textContent = formatValuta(fin.budgetVariabilePianificato);
   $("#val-sum-fisse").textContent = formatValuta(fin.monthlyFixedCents);
@@ -149,7 +149,6 @@ export function renderHome() {
 
   renderUpcoming(now);
   renderCategories(fin);
-  renderHomeGoals();
   renderRecentList(getRecentTransactions(store.data.transactions, 5));
 }
 
@@ -203,15 +202,7 @@ export function renderCategories(fin) {
   }).join("") + more;
 }
 
-/* ---------- piani e ultimi movimenti ---------- */
-function renderHomeGoals() {
-  const goals = ctx.store.data.goals || [];
-  $("#home-goals-wrap").classList.toggle("hidden", !goals.length);
-  const list = $("#home-goals");
-  list.innerHTML = "";
-  goals.forEach((g) => list.appendChild(goalElement(g)));
-}
-
+/* ---------- ultimi movimenti ---------- */
 function renderRecentList(recentList) {
   const container = $("#recent-transactions-list");
   container.innerHTML = "";
@@ -236,8 +227,8 @@ export function initHome() {
     actions.switchTab("movimenti");
   });
   $("#onboard-go").addEventListener("click", () => {
-    actions.switchTab("impostazioni");
-    setTimeout(() => $("#cfg-cycle-salary").focus(), 350);
+    actions.switchTab("fisse");
+    setTimeout(() => { $("#sub-stipendio").scrollIntoView({ block: "start", behavior: "smooth" }); $("#cfg-cycle-salary").focus({ preventScroll: true }); }, 350);
   });
   /* la giornata scorre: aggiorno la clessidra ogni minuto mentre l'app è aperta */
   setInterval(() => { if (!document.hidden && state.activeTab === "oggi") renderHero(todayQuota(), new Date()); }, 60000);
