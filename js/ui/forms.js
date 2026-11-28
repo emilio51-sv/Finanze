@@ -7,6 +7,7 @@ import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
 import { formatValuta, centsToInput, groupThousands } from "../core/money.js";
 import { toLocalDateString, isDateString, parseLocalDateString, addDays } from "../core/dates.js";
 import { nextDueDate } from "../core/recurring.js";
+import { goalPlan } from "../core/goals.js";
 import { monthlyShare } from "../core/budget.js";
 import { parseItalianSpokenAmount } from "../core/voice.js";
 import { parseAmountInput } from "../data/validate.js";
@@ -347,6 +348,7 @@ export function openGoalModal(goal = null) {
     $("#goal-monthly").value = centsToInput(goal.monthlyCents || 0);
     $("#goal-current").value = centsToInput(goal.currentCents || 0);
     $("#goal-target").value = goal.targetCents ? centsToInput(goal.targetCents) : "";
+    $("#goal-deadline").value = goal.deadline || "";
     delBtn.classList.remove("hidden");
   } else {
     $("#modal-goal-title").textContent = "Nuovo piano di accumulo";
@@ -355,10 +357,29 @@ export function openGoalModal(goal = null) {
     $("#goal-monthly").value = "";
     $("#goal-current").value = "";
     $("#goal-target").value = "";
+    $("#goal-deadline").value = "";
     delBtn.classList.add("hidden");
   }
+  updateGoalSuggest();
   openSheet($("#modal-goal"));
   if (!goal) setTimeout(() => $("#goal-name").focus(), 140);
+}
+
+/** Suggerimento dal vivo: quanto mettere da parte a ciclo per arrivare in tempo. */
+let suggestedCents = 0;
+function updateGoalSuggest() {
+  const val = (id) => { const r = parseAmountInput($(id).value, { allowZero: true }); return r.error ? 0 : r.cents; };
+  const deadline = $("#goal-deadline").value;
+  const plan = goalPlan({ targetCents: val("#goal-target"), currentCents: val("#goal-current"), monthlyCents: val("#goal-monthly"), deadline: isDateString(deadline) ? deadline : null }, new Date());
+  const box = $("#goal-suggest");
+  suggestedCents = plan.neededCents || 0;
+  const show = plan.neededCents !== null && plan.status !== "done";
+  box.classList.toggle("hidden", !show);
+  if (!show) return;
+  $("#goal-suggest-text").textContent = plan.status === "late"
+    ? "La data è già passata: scegline una futura."
+    : `Per arrivarci: ${formatValuta(plan.neededCents)} a ciclo per ${plan.cyclesLeft} ${plan.cyclesLeft === 1 ? "ciclo" : "cicli"}.`;
+  $("#btn-goal-use").classList.toggle("hidden", plan.status === "late" || val("#goal-monthly") === plan.neededCents);
 }
 
 /** Campo facoltativo: vuoto o non valido vale zero; oltre il limite è un errore. */
@@ -385,7 +406,8 @@ function submitGoal(e) {
     name,
     monthlyCents: monthly.cents,
     currentCents: current.cents,
-    targetCents: target.cents
+    targetCents: target.cents,
+    deadline: isDateString($("#goal-deadline").value) ? $("#goal-deadline").value : null
   });
   closeAllModals();
   actions.renderAll();
@@ -422,6 +444,9 @@ export function initForms() {
   $("#btn-delete-recurring").addEventListener("click", deleteRecurring);
 
   $("#btn-open-goal-modal").addEventListener("click", () => openGoalModal(null));
+  ["#goal-target", "#goal-current", "#goal-monthly", "#goal-deadline"].forEach((id) => $(id).addEventListener("input", updateGoalSuggest));
+  $("#goal-deadline").addEventListener("change", updateGoalSuggest);
+  $("#btn-goal-use").addEventListener("click", () => { $("#goal-monthly").value = centsToInput(suggestedCents); updateGoalSuggest(); });
   $("#form-goal").addEventListener("submit", submitGoal);
   $("#btn-delete-goal").addEventListener("click", deleteGoal);
 }
