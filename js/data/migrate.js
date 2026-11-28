@@ -8,6 +8,7 @@ import { toLocalDateString, addDays, parseLocalDateString } from "../core/dates.
 import {
   SCHEMA_VERSION, DEFAULT_SETTINGS, DEFAULT_CATEGORIES, DEFAULT_RECURRING, DEFAULT_GOALS, THEMES, createInitialData
 } from "./schema.js";
+import { isDateString } from "../core/dates.js";
 import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot } from "./validate.js";
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -53,7 +54,9 @@ const STEPS = [
   /* v4 introduce solo la pulizia di normalize(), che si applica sempre */
   { to: 4, run: (p) => p },
   { to: 5, run: removeFirstLaunchPlaceholder },
-  { to: 6, run: (p, now) => enableAutoPosting(p, now) }
+  { to: 6, run: (p, now) => enableAutoPosting(p, now) },
+  /* v7: nessun riepilogo ancora visto; si aprirà solo quello dell'ultimo ciclo, se chiuso da poco */
+  { to: 7, run: (p) => ({ ...p, settings: { ...p.settings, lastSummarySeen: null } }) }
 ];
 
 /**
@@ -116,6 +119,7 @@ export function normalize(p) {
   const settings = { ...p.settings, payrollPayments: pay.valid };
   if (!THEMES.includes(settings.theme)) settings.theme = "auto";
   if (!Number.isInteger(settings.salaryDay) || settings.salaryDay < 1 || settings.salaryDay > 31) settings.salaryDay = 28;
+  if (!isDateString(settings.lastSummarySeen)) settings.lastSummarySeen = null;
   const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected];
   return {
     ...p,

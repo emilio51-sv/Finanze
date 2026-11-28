@@ -128,6 +128,11 @@
           <button type="button" id="btn-month-next" aria-label="Ciclo successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
 
+        <button type="button" class="glass action summary-link hidden" id="btn-open-summary">
+          <span class="ic" style="--c:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span>
+          <span class="setting-copy"><b>Riepilogo del ciclo</b><small id="summary-link-sub">Com’è andata e un consiglio per il prossimo</small></span><span class="chev" aria-hidden="true">›</span>
+        </button>
+
         <article class="glass card">
           <div class="card-h"><h2>Spesa giornaliera</h2><span>tocca una barra</span></div>
           <p class="ch-v money" id="mc-v"></p><p class="ch-s money" id="mc-s"></p>
@@ -327,6 +332,17 @@
         <button type="submit" class="btn btn-primary">Salva piano</button>
       </div>
     </form>
+  </section>
+
+  <!-- ================= FOGLIO RIEPILOGO CICLO ================= -->
+  <section id="modal-summary" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-summary-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-summary-title">Com’è andato il ciclo</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div id="summary-body"></div>
+    <button type="button" class="btn btn-primary btn-block" id="btn-summary-ok" style="margin-top:14px">Ho capito</button>
   </section>
 
   <!-- TOAST -->
