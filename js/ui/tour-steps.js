@@ -48,7 +48,7 @@ export const TOUR_STEPS = [
   { tab: "impostazioni", target: "#menu-aspetto", title: "Aspetto e modalità rapida",
     text: "Tema chiaro o scuro, modalità rapida senza categorie e la quota di oggi sull'icona dell'app." },
   { tab: "impostazioni", target: "#menu-dati", title: "Backup",
-    text: "I dati restano solo su questo iPhone. Fai una copia di backup ogni tanto e conservala in File o iCloud Drive." },
+    text: "I dati restano solo su questo iPhone. Salva una copia in File o su iCloud Drive: se passano 7 giorni senza backup, te lo ricordo in Oggi." },
   { tab: "oggi", target: "#btn-mask", title: "Nascondi importi",
     text: "Sfoca tutte le cifre con un tocco, utile quando hai qualcuno accanto." },
   { tab: "oggi", target: "#btn-help", title: "Tutto qui",

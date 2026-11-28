@@ -147,10 +147,15 @@ export class Store {
   }
 
   /* ---------- backup ---------- */
+  /** Il contenuto del backup; `markBackup` va chiamato solo quando il file è stato davvero salvato. */
   exportJson() {
+    return JSON.stringify({ ...this.data, settings: { ...this.data.settings, lastBackupDate: this.now().toISOString() } }, null, 2);
+  }
+
+  markBackup() {
     this.data.settings.lastBackupDate = this.now().toISOString();
+    this.data.settings.backupReminder = { ...this.data.settings.backupReminder, snoozeUntil: null };
     this.save();
-    return JSON.stringify(this.data, null, 2);
   }
 
   /**

@@ -4,6 +4,7 @@ import { ctx } from "./context.js";
 import { applyTheme } from "./theme.js";
 import { centsToInput } from "../core/money.js";
 import { toLocalDateString } from "../core/dates.js";
+import { saveBackup, saveBackupFlow, renderBackupSettings } from "./backup.js";
 import { getPayrollPayments, getPayrollCycle } from "../core/cycle.js";
 import { parseAmountInput } from "../data/validate.js";
 import { Store } from "../data/store.js";
@@ -33,9 +34,7 @@ export function renderImpostazioniView() {
   const { store } = ctx;
   renderSalary();
   $("#cfg-quick-mode").checked = Boolean(store.data.settings.quickMode);
-  $("#backup-status-text").textContent = store.data.settings.lastBackupDate
-    ? `Ultimo backup: ${new Date(store.data.settings.lastBackupDate).toLocaleDateString("it-IT")}`
-    : "Ultimo backup: mai";
+  renderBackupSettings();
   applyTheme();
   renderReminder();
   renderBadgeSetting();
@@ -110,19 +109,6 @@ function saveSalarySettings() {
   actions.showToast(text ? `Stipendio salvato · ${text}` : "Stipendio salvato");
 }
 
-function downloadBackup() {
-  const json = ctx.store.exportJson();
-  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `finanze-backup-${toLocalDateString(new Date())}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-  renderImpostazioniView();
-}
-
 async function importBackup(file) {
   const { store, actions } = ctx;
   const prepared = Store.prepareImport(await file.text(), new Date());
@@ -170,7 +156,7 @@ export function initMenu() {
     actions.renderAll();
   });
 
-  $("#btn-export-json").addEventListener("click", () => { downloadBackup(); actions.showToast("Backup scaricato"); });
+  $("#btn-export-json").addEventListener("click", saveBackupFlow);
   $("#btn-import-json").addEventListener("click", () => $("#import-json-input").click());
   $("#import-json-input").addEventListener("change", (e) => {
     const f = e.target.files && e.target.files[0];
@@ -180,7 +166,7 @@ export function initMenu() {
 
   $("#btn-reset-data").addEventListener("click", () => {
     if (!confirm("Verrà scaricata una copia di backup, poi tutti i dati saranno azzerati. Continuare?")) return;
-    downloadBackup();
+    saveBackup({ share: false });
     const typed = (prompt("Per confermare scrivi AZZERA") || "").trim().toUpperCase();
     if (typed !== "AZZERA") { actions.showToast("Azzeramento annullato"); return; }
     store.clearAll();

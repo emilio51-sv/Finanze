@@ -73,7 +73,9 @@ const STEPS = [
     goals: (p.goals || []).map((g) => (isObj(g) && g.fromSaving === undefined ? { ...g, fromSaving: false } : g))
   }) },
   /* v13: nessun cambio di risparmio in attesa */
-  { to: 13, run: (p) => ({ ...p, settings: { ...p.settings, pendingSaving: null } }) }
+  { to: 13, run: (p) => ({ ...p, settings: { ...p.settings, pendingSaving: null } }) },
+  /* v14: promemoria settimanale del backup, acceso */
+  { to: 14, run: (p) => ({ ...p, settings: { ...p.settings, backupReminder: { enabled: true, snoozeUntil: null } } }) }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -153,6 +155,8 @@ export function normalize(p) {
   if (!isValidCents(settings.monthlySavingCents, { allowZero: true })) settings.monthlySavingCents = 0;
   const ps = settings.pendingSaving;
   settings.pendingSaving = isObj(ps) && isValidCents(ps.cents, { allowZero: true }) && isDateString(ps.afterCycle) ? { cents: ps.cents, afterCycle: ps.afterCycle } : null;
+  const br = isObj(settings.backupReminder) ? settings.backupReminder : {};
+  settings.backupReminder = { enabled: br.enabled !== false, snoozeUntil: isDateString(br.snoozeUntil) ? br.snoozeUntil : null };
   const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected];
   return {
     ...p,

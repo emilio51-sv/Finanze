@@ -455,6 +455,15 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .toast button { height: 38px; padding: 0 14px; border-radius: 19px; background: var(--field); font-weight: 600; color: var(--acc-t); flex: none; }
 .toast:not(:has(button:not(.hidden))) { padding-right: 18px; }
 
+/* promemoria del backup in Oggi */
+.backup-h { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.backup-h small { font-size: 13px; color: var(--ink3); }
+.backup-card .card-note { margin: 0; }
+.backup-nav { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 14px; }
+.backup-nav .btn { height: 46px; font-size: 16px; }
+#backup-card-later { background: var(--field); color: var(--ink); }
+.backup-toggle { padding: 0 8px 0 10px; border-top: .5px solid var(--line); }
+
 /* =========================================================
    GUIDA INTERATTIVA
    ========================================================= */

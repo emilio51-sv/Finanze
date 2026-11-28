@@ -7,6 +7,7 @@ import { ctx } from "./context.js";
 import { ICONS, STATE_ICONS, STATE_BADGES, STATE_LABELS, catColor } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { renderHelpHint } from "./tour.js";
+import { renderBackupCard } from "./backup.js";
 import {
   computeFinancials, computeForecast, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
@@ -145,6 +146,7 @@ export function renderHome() {
   $("#val-sum-variabili").textContent = formatValuta(fin.variableExpensesCents);
 
   renderHelpHint();
+  renderBackupCard();
 
   renderUpcoming(now);
   renderCategories(fin);

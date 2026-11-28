@@ -59,6 +59,12 @@
         </div>
 
         <div class="stack">
+          <article class="glass card backup-card hidden" id="backup-card" aria-labelledby="backup-card-title">
+            <div class="backup-h"><span class="ic" style="--c:#3B82F6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.7 8 4 4 0 0 1 17 18z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></span>
+              <div class="setting-copy"><b id="backup-card-title">È ora di un backup</b><small id="backup-card-age">Ultimo backup: mai</small></div></div>
+            <p class="card-note">I dati stanno solo su questo iPhone. Salva una copia in File o su iCloud Drive: tocca “Salva backup”, poi “Salva in File”.</p>
+            <div class="backup-nav"><button type="button" class="btn" id="backup-card-later">Più tardi</button><button type="button" class="btn btn-primary" id="backup-card-save">Salva backup</button></div>
+          </article>
           <article class="glass card upcoming hidden" id="upcoming-card" aria-live="polite"></article>
           <article class="glass card">
             <div class="card-h"><h2>Saldo del ciclo</h2><span>tocca e scorri</span></div>
@@ -248,13 +254,17 @@
           <article class="glass card" id="menu-dati" style="padding-block:6px">
             <button type="button" class="action" id="btn-export-json">
               <span class="ic" style="--c:#3B82F6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></span>
-              <span class="setting-copy"><b>Copia di backup</b><small id="backup-status-text">Ultimo backup: mai</small></span><span class="chev" aria-hidden="true">›</span>
+              <span class="setting-copy"><b>Salva backup in File</b><small id="backup-status-text">Ultimo backup: mai</small></span><span class="chev" aria-hidden="true">›</span>
             </button>
             <button type="button" class="action" id="btn-import-json">
               <span class="ic" style="--c:#8B5CF6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg></span>
               <span class="setting-copy"><b>Ripristina da backup</b><small>Importa un file JSON esportato</small></span><span class="chev" aria-hidden="true">›</span>
             </button>
             <input type="file" id="import-json-input" accept="application/json,.json" hidden>
+            <div class="setting backup-toggle">
+              <div class="setting-copy"><label for="cfg-backup-reminder">Promemoria settimanale</label><small>Se non salvi da 7 giorni, te lo ricorda in Oggi</small></div>
+              <span class="switch"><input type="checkbox" id="cfg-backup-reminder" role="switch"><span></span></span>
+            </div>
           </article>
         </div>
 

@@ -25,6 +25,7 @@ import { initLimits } from "./ui/limits.js";
 import { initReminder } from "./ui/reminder.js";
 import { initBadge, updateBadge } from "./ui/badge.js";
 import { initTour } from "./ui/tour.js";
+import { initBackup } from "./ui/backup.js";
 
 ctx.store = new Store({ onSaveError: () => showToast("Spazio di archiviazione pieno: esporta un backup") });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* non supportato */ }
@@ -100,6 +101,7 @@ initFisse();
 initMenu();
 initForms();
 initTour();
+initBackup();
 $$(".dock-slot").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
 /* righe con role="button" utilizzabili da tastiera */
