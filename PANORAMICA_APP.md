@@ -34,7 +34,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 
 1. **Zero dipendenze esterne:** Solo HTML5, CSS3 vanilla e JavaScript moderno (ES2020+). Nessun bundler (Webpack/Vite), nessun framework (React/Vue), nessuna CDN. L'app deve funzionare offline al 100%.
 2. **Moduli ES nativi, senza build:** `index.html` contiene solo la struttura e lo script del tema; CSS in `css/app.css`, logica in `js/` caricata con `<script type="module">`. Per evitare file di versioni diverse mescolati in cache, il service worker scarica tutti i file insieme in una cache versionata (`CACHE` in `sw.js`, con `cache: "reload"`): **ogni modifica a un file richiede di alzare `CACHE`** e ogni nuovo file va aggiunto ad `ASSETS` (un test lo verifica). In locale l'app va aperta da un server (es. `python3 -m http.server`), non con doppio clic: i moduli non funzionano da `file://`.
-3. **Data Storage sul Dispositivo:** Solo `localStorage`, chiave `finanze_pwa_master_v3` (invariata per compatibilità), con versione dello schema nel campo `version` (attuale: **9**). Ogni caricamento e ogni import passano da `migrate()`: valori predefiniti, conversione dei formati vecchi, importi resi interi e record non validi spostati in `quarantine` invece di essere persi. Prima di una migrazione di versione la copia grezza resta in `finanze_pwa_premigration_v<n>`. Nessun backend, nessun server, nessun account.
+3. **Data Storage sul Dispositivo:** Solo `localStorage`, chiave `finanze_pwa_master_v3` (invariata per compatibilità), con versione dello schema nel campo `version` (attuale: **10**). Ogni caricamento e ogni import passano da `migrate()`: valori predefiniti, conversione dei formati vecchi, importi resi interi e record non validi spostati in `quarantine` invece di essere persi. Prima di una migrazione di versione la copia grezza resta in `finanze_pwa_premigration_v<n>`. Nessun backend, nessun server, nessun account.
 4. **Precisione in Centesimi:** Tutti gli importi sono memorizzati come numeri interi (`amountCents`) per evitare errori di virgola mobile; la conversione in euro avviene solo in fase di rendering con `formatValuta()`, che produce sempre il formato `1.234,56 €` con separatore delle migliaia e segno meno tipografico (`−`). Gli importi digitati passano da `parseEuroToCents()`, che accetta `1.234,56`, `1234.56` e `25`.
 5. **Date Locali Rigorose:** Date memorizzate sempre in formato `YYYY-MM-DD` calcolate con `getFullYear()`, `getMonth()` e `getDate()` locali (MAI usare `toISOString()` che restituisce UTC e sbaglia fuso orario attorno a mezzanotte).
 6. **Ottimizzazioni iOS / Safari:**
@@ -92,6 +92,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Profilo:** foto (ritagliata a 256 px), ciclo attuale.
 - **Aspetto:** Automatico · Chiaro · Scuro.
 - **Modalità Rapida.**
+- **Promemoria serale:** notifica push all'ora scelta (18–23, di default 21) solo nei giorni senza registrazioni. Serve il piccolo server in `worker/` (Cloudflare Worker, istruzioni in `worker/LEGGIMI.md`) e i valori in `js/config.js`; finché mancano, la voce risulta "da configurare". Il server conserva solo iscrizione push, ora, fuso e la data dell'ultima registrazione: nessun importo. `settings.reminder` = { enabled, hour, endpoint }.
 - **Parametri Ciclo:** data e importo di ogni accredito.
 - **Dati & Salvataggio:** backup JSON, **ripristino da backup** (con validazione e conferma), **"Azzera tutti i dati"** che scarica prima un backup e chiede di scrivere AZZERA.
 
@@ -125,6 +126,7 @@ js/data/              livello dati
 js/ui/                una schermata per modulo: home, movimenti, fisse, menu, forms (fogli), sheets, theme, toast;
                       charts (grafici del ciclo), pool (sfondo a mercurio)
 tests/                test con node:test, nessuna dipendenza
+worker/               server facoltativo del promemoria serale (Cloudflare Worker), non fa parte dell'app
 ```
 
 Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'interfaccia legge i numeri da lì e non ricalcola nulla. Nessun modulo di `js/ui` scrive in `localStorage` direttamente: passa sempre dallo `Store`.
