@@ -120,8 +120,9 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .sec-title { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 600; color: var(--ink3); margin: 18px 4px 6px; }
 
 /* Stato: icona + parola, mai solo colore */
-.state { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 9px; border-radius: 15px; font-size: 14px; font-weight: 600; color: var(--sc); flex: none; }
-.state svg { width: 17px; height: 17px; flex: none; }
+.state { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 5px; border-radius: 15px; font-size: 13.5px; font-weight: 600; letter-spacing: -.005em; color: var(--ink); flex: none;
+  background: color-mix(in srgb, var(--sf) 14%, rgb(var(--tint) / var(--ga))); }
+.state svg { width: 20px; height: 20px; flex: none; color: var(--sf); filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--sf) 45%, transparent)); }
 [data-s="ok"] { --sc: var(--ok); --sf: var(--ok-f); }
 [data-s="warn"] { --sc: var(--warn); --sf: var(--warn-f); }
 [data-s="over"] { --sc: var(--over); --sf: var(--over-f); }
