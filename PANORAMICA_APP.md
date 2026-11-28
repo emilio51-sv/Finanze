@@ -46,24 +46,25 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 
 ---
 
-## 3. DESIGN SYSTEM (LIQUID GLASS · v4)
+## 3. DESIGN SYSTEM (CAPSULA · iOS 27 VETRO LIQUIDO · v5)
 
-- **Due temi:** *Lumen* (chiaro: sfera iridescente, anello conico e capsula dietro il vetro, su sfondo lavanda) e *Obsidian* (scuro: luci blu e magenta, prisma conico, griglia sottile). Il tema segue il sistema oppure la scelta in Menu → Aspetto (`settings.theme`: `auto` · `light` · `dark`).
-- **Materiale vetro (`.gl`):** gradiente semitrasparente con grana, `backdrop-filter: blur(18px) saturate(1.9)`, bordo luminoso in maschera sugli angoli e riflesso radiale in alto. Le forme della scena sono nitide, così il vetro le sfoca e le deforma in modo visibile.
-- **Token:** tutti i colori sono variabili CSS in `:root` (Lumen) e ridefiniti in `:root[data-theme="dark"]` (Obsidian). Accento a gradiente `--a1 → --a2`; colori semantici `--pos`, `--neg`, `--warn` separati dall'accento.
-- **Tipografia:** font di sistema (SF Pro su iOS), nessun font esterno. Cifre tabulari ovunque.
-- **Dock:** capsula di vetro flottante con 4 tab (`Oggi`, `Movimenti`, `Fisse & PAC`, `Menu`) e una lente che scivola sulla tab attiva; il `+` è un cerchio separato a destra.
-- **Accessibilità:** focus visibile, contrasto AA sul testo secondario, `aria-current` sulla tab attiva, fogli con `role="dialog"` e app sottostante `inert`, chiusura con Esc, righe utilizzabili da tastiera, rispetto di `prefers-reduced-motion` e `prefers-reduced-transparency`.
-
----
+- **Sfondo a mercurio:** `js/ui/pool.js` disegna in WebGL (nessuna dipendenza) un mercurio vivo che riflette uno studio fotografico, con un filo rosso d'accento la cui luce segue la quota rimasta e un'onda a ogni spesa registrata. Si ferma ad app nascosta e con "riduci movimento"; senza WebGL resta il colore di fondo.
+- **Due temi:** chiaro (mercurio argento su `#D8D9DC`) e scuro (mercurio nero su `#060607`), scelti in Menu → Aspetto (`settings.theme`: `auto` · `light` · `dark`) e applicati con `data-theme` sull'elemento radice.
+- **Materiale vetro (`.glass`):** trasparenza regolata da `--g`, `backdrop-filter: blur() saturate(1.9)`, filetto luminoso sui bordi. Con `prefers-reduced-transparency` diventa una superficie piena.
+- **Token:** colori in `:root` e ridefiniti in `:root[data-theme="dark"]`. Accento rosso `--acc` solo per azioni (tasto Registra, tab attiva); stati semantici separati `--ok`, `--warn`, `--over`, sempre con icona e parola.
+- **Tipografia:** font di sistema (SF Pro, SF Pro Rounded per il tastierino), cifre tabulari ovunque.
+- **Tab bar:** capsula di vetro flottante con 3 tab (`Oggi`, `Movimenti`, `Piano`) e lente che scivola; il tasto rosso Registra è separato a destra. Il Menu si apre dall'avatar in alto a destra.
+- **Fogli:** flottanti e staccati dai bordi, angoli da 34 px, trascinabili verso il basso.
 
 ## 4. STRUTTURA DELLE SCHERMATE E FUNZIONALITÀ ATTIVE
 
 ### A. Scheda "Oggi" (Dashboard)
 - **Barra in alto:** avatar (apre il Menu), ricerca movimenti, occhio per nascondere gli importi (`settings.maskAmounts`), `+`.
 - **Card di primo avvio:** compare finché non è registrato uno stipendio maggiore di zero e porta ai parametri. Al primo avvio non esiste alcun accredito: il ciclo è stimato sul giorno fisso finché non si registra lo stipendio.
-- **Hero Disponibile:** cifra animata, stato (In linea · Sopra il ritmo · In deficit), frase con speso e budget variabile, grafico della spesa cumulata con linea del budget e proiezione a fine ciclo (rossa se supera il budget), esplorabile col dito; barra di avanzamento e giorni rimasti.
-- **Quattro metriche:** *Budget oggi*, *Ritmo mese*, *Spesa a fine ciclo*, *Resto stimato*.
+- **Hero "Puoi spendere oggi" con la Clessidra:** quanto resta della quota di oggi (cifra animata), stato (In linea · Attenzione sotto il 30% · Sforato), e due barre a confronto: *Quota rimasta* (mercurio) e *Giornata rimasta* (dalle 6 a mezzanotte). Se la prima è più lunga il ritmo è tranquillo; sotto, quanto si può spendere ogni ora fino a mezzanotte. La quota è fissata a inizio giornata (`computeTodayQuota`): disponibile a inizio giornata diviso per i giorni rimasti, oggi incluso.
+- **Saldo del ciclo:** disponibile giorno per giorno, proiezione a fine ciclo (rossa se negativa) e ritmo previsto, esplorabile col dito.
+- **Tre metriche:** *Ritmo*, *Spesa prevista a fine ciclo*, *Resto stimato*.
+- **Spesa giornaliera:** barre di tutto il ciclo contro la media prevista, con la quota di oggi tratteggiata.
 - **Risparmi accantonati:** avanzi dei cicli chiusi.
 - **Piani di accumulo:** quota mensile, accantonato e barra verso l'obiettivo (`targetCents`).
 - **Spese per categoria:** barra a segmenti e righe con percentuale; le categorie senza spese sono raccolte dietro "Mostra tutte". Toccare una categoria apre i suoi movimenti. Nascosta in Modalità Rapida.
@@ -72,15 +73,16 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 
 ### B. Scheda "Movimenti"
 - **Selettore ciclo:** `‹ Mese ›` con intervallo date; il calcolo del mese di riferimento non salta più il 29–31.
-- **Andamento Grafico:** istogramma degli ultimi 14 giorni trascorsi del ciclo e media giornaliera (sui cicli conclusi conta l'intero ciclo), totale uscite ed entrate extra.
+- **Spesa giornaliera:** barre dell'intero ciclo selezionato contro la media prevista, totale uscite ed entrate extra.
 - **Filtri:** ricerca su nota e nome categoria, filtro per categoria.
 - **Lista Raggruppata:** movimenti per giorno con subtotale. Tocco per modificare o eliminare (eliminazione annullabile).
 
-### C. Scheda "Fisse & PAC"
+### C. Scheda "Piano" (spese fisse e PAC)
+- **Riepilogo:** entrate, debito, PAC, spese fisse e quanto resta per le spese di ogni giorno.
 - **Spese Fisse:** frequenza **mensile**, **trimestrale (/3)** e **annuale (/12)**; per le non mensili è mostrata la quota mensile. Totale mensile accantonato.
 - **PAC & obiettivi:** nome, quota mensile, già accantonati, obiettivo finale opzionale. Totale mensile protetto.
 
-### D. Scheda "Menu"
+### D. Menu (dall'avatar in alto)
 - **Profilo:** foto (ritagliata a 256 px), ciclo attuale.
 - **Aspetto:** Automatico · Chiaro · Scuro.
 - **Modalità Rapida.**
@@ -89,7 +91,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 
 ### E. Foglio di Inserimento (Tasto +)
 - Uscita / Entrata extra (il titolo del foglio segue la scelta).
-- Importo grande con errore visibile se vuoto o zero.
+- Importo grande digitato dal tastierino (o dalla tastiera fisica), con anteprima immediata: quanto resta della quota di oggi dopo questa spesa, con il tratteggio anche nella clessidra dell'hero.
 - **Inserimento vocale** con riconoscimento di numeri composti ("venticinque e cinquanta", "duemilacinquecento", "dodici euro e trenta centesimi").
 - 8 categorie con icona e colore propri, nascoste in Modalità Rapida.
 - Data odierna preimpostata e descrizione facoltativa.
@@ -114,7 +116,8 @@ js/data/              livello dati
   migrate.js          migrazioni e pulizia idempotente
   validate.js         controlli su importi digitati, record e backup
   store.js            unico accesso a localStorage (storage e orologio iniettabili)
-js/ui/                una schermata per modulo: home, movimenti, fisse, menu, forms (fogli), sheets, theme, toast
+js/ui/                una schermata per modulo: home, movimenti, fisse, menu, forms (fogli), sheets, theme, toast;
+                      charts (grafici del ciclo), pool (sfondo a mercurio)
 tests/                test con node:test, nessuna dipendenza
 ```
 

@@ -1,9 +1,10 @@
 /** Fogli di inserimento: movimento (con voce), spesa fissa, piano di accumulo. */
 import { $, $$, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, catColor } from "./icons.js";
+import { ICONS, BACKSPACE_ICON, catColor } from "./icons.js";
+import { todayQuota, previewHero, rippleHero } from "./home.js";
 import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
-import { formatValuta, centsToInput } from "../core/money.js";
+import { formatValuta, centsToInput, groupThousands } from "../core/money.js";
 import { toLocalDateString } from "../core/dates.js";
 import { monthlyShare } from "../core/budget.js";
 import { parseItalianSpokenAmount } from "../core/voice.js";
@@ -12,32 +13,101 @@ import { parseAmountInput } from "../data/validate.js";
 const newId = (prefix) => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : `${prefix}_${Date.now()}`);
 
 /* =========================================================
-   MOVIMENTO
+   MOVIMENTO: tastierino, anteprima sulla quota di oggi, categorie
    ========================================================= */
-const txAmountInput = () => $("#tx-amount");
+let buf = "";
 
-function fitTxAmountInput() {
-  const input = txAmountInput();
-  input.style.width = `${Math.max(1, input.value.length || 1) + 0.4}ch`;
-}
+/** Centesimi dal testo del tastierino ("12,5" → 1250). */
+const bufCents = () => {
+  if (!buf) return 0;
+  const [e, d = ""] = buf.split(",");
+  return Number(e || 0) * 100 + Number((d + "00").slice(0, 2));
+};
+const txType = () => document.querySelector('input[name="tx-type"]:checked').value;
+
 function clearAmountError() {
-  $("#amount-box").classList.remove("is-error");
-  txAmountInput().removeAttribute("aria-invalid");
+  $("#tx-amount").classList.remove("is-error");
+  $("#tx-amount").removeAttribute("aria-invalid");
   $("#tx-amount-error").textContent = "";
 }
 function showAmountError(message) {
-  const box = $("#amount-box");
+  const box = $("#tx-amount");
   box.classList.remove("is-error"); void box.offsetWidth;
   box.classList.add("is-error");
-  txAmountInput().setAttribute("aria-invalid", "true");
+  box.setAttribute("aria-invalid", "true");
   $("#tx-amount-error").textContent = message;
-  txAmountInput().focus();
+}
+
+/** Il movimento come verrebbe salvato, per l'anteprima e per il salvataggio. */
+function draftTx() {
+  const { store } = ctx;
+  const editId = $("#tx-edit-id").value;
+  const existing = editId ? store.findTx(editId) : null;
+  const isQuick = Boolean(store.data.settings.quickMode);
+  const picked = document.querySelector('input[name="tx-category"]:checked')?.value || "varie";
+  return {
+    id: editId || newId("tx"),
+    type: txType(),
+    amountCents: bufCents(),
+    categoryId: isQuick ? (existing ? existing.categoryId : "varie") : picked,
+    date: $("#tx-date").value || toLocalDateString(new Date()),
+    note: $("#tx-note").value.trim(),
+    createdAt: existing?.createdAt || Date.now()
+  };
+}
+
+/** Quota di oggi se il movimento in preparazione fosse già registrato. */
+function quotaWith(draft) {
+  const data = ctx.store.data;
+  const others = data.transactions.filter((t) => t.id !== draft.id);
+  return todayQuota({ ...data, transactions: draft.amountCents ? [draft, ...others] : others });
+}
+
+function updateTx() {
+  const c = bufCents();
+  const [e, d] = buf.split(",");
+  const amt = $("#tx-amount");
+  amt.textContent = buf ? `${groupThousands(Number(e || 0))}${d !== undefined ? "," + d : ""} €` : "0,00 €";
+  amt.classList.toggle("zero", !c);
+  if (c) clearAmountError();
+
+  const editing = Boolean($("#tx-edit-id").value);
+  const now = todayQuota();
+  const draft = draftTx();
+  const next = quotaWith(draft);
+  const after = $("#tx-after");
+  after.dataset.s = next.status;
+  const touchesToday = c && (next.remainingCents !== now.remainingCents);
+  $("#tx-after-text").innerHTML = now.quotaCents <= 0 && !touchesToday ? "Oggi non c’è quota disponibile"
+    : !touchesToday ? `Oggi ti restano <b class="money">${formatValuta(now.remainingCents)}</b> su <span class="money">${formatValuta(now.quotaCents)}</span>`
+    : next.remainingCents >= 0 ? `${editing ? "Con questa modifica" : "Dopo questa spesa"} ti restano <b class="money">${formatValuta(next.remainingCents)}</b> per oggi`
+    : `Superi la quota di oggi di <b class="money">${formatValuta(-next.remainingCents)}</b>${next.tomorrowCents !== null ? ` · domani ~<span class="money">${formatValuta(next.tomorrowCents)}</span>` : ""}`;
+  const q = Math.max(1, now.quotaCents);
+  const w0 = Math.max(0, Math.min(1, now.remainingCents / q)), w1 = Math.max(0, Math.min(1, next.remainingCents / q));
+  $("#tx-mini-i").style.width = `${Math.min(w0, w1) * 100}%`;
+  $("#tx-mini-u").style.left = `${Math.min(w0, w1) * 100}%`;
+  $("#tx-mini-u").style.width = `${Math.abs(w0 - w1) * 100}%`;
+  previewHero(touchesToday ? next : null);
+
+  const save = $("#btn-save-tx");
+  save.disabled = !c;
+  save.textContent = !c ? "Inserisci l’importo" : editing ? `Salva ${formatValuta(c)}` : `Registra ${formatValuta(c)}`;
+}
+
+function keyIn(k) {
+  if (k === "del") buf = buf.slice(0, -1);
+  else if (k === ",") { if (!buf.includes(",")) buf = (buf || "0") + ","; }
+  else {
+    if (buf.includes(",") && buf.split(",")[1].length >= 2) return;
+    if (!buf.includes(",") && buf.replace(/^0+/, "").length >= 7) return;
+    buf = (buf === "0" ? "" : buf) + k;
+  }
+  updateTx();
 }
 
 function syncTxTitle() {
   if ($("#tx-edit-id").value) return;
-  const type = document.querySelector('input[name="tx-type"]:checked').value;
-  $("#modal-tx-title").textContent = type === "income" ? "Nuova entrata extra" : "Nuova uscita";
+  $("#modal-tx-title").textContent = txType() === "income" ? "Nuova entrata extra" : "Nuova spesa";
 }
 
 export function openTxModal(tx = null) {
@@ -46,7 +116,7 @@ export function openTxModal(tx = null) {
   if (tx) {
     $("#modal-tx-title").textContent = "Modifica movimento";
     $("#tx-edit-id").value = tx.id;
-    txAmountInput().value = centsToInput(tx.amountCents);
+    buf = centsToInput(tx.amountCents).replace(/,00$/, "");
     $("#tx-date").value = tx.date;
     $("#tx-note").value = tx.note || "";
     delBtn.classList.remove("hidden");
@@ -56,45 +126,36 @@ export function openTxModal(tx = null) {
     if (catRad) catRad.checked = true;
   } else {
     $("#tx-edit-id").value = "";
-    txAmountInput().value = "";
+    buf = "";
     $("#tx-date").value = toLocalDateString(new Date());
     $("#tx-note").value = "";
     delBtn.classList.add("hidden");
     const exp = document.querySelector('input[name="tx-type"][value="expense"]');
     if (exp) exp.checked = true;
+    const first = $$('input[name="tx-category"]')[0];
+    if (first) first.checked = true;
     syncTxTitle();
   }
-  $("#voice-status").textContent = "Dì l’importo, per esempio “venticinque e cinquanta”";
-  fitTxAmountInput();
+  $("#voice-status").textContent = "";
+  updateTx();
   openSheet($("#modal-add"));
-  if (!tx) setTimeout(() => txAmountInput().focus(), 140);
 }
 
 function submitTx(e) {
   e.preventDefault();
   const { store, actions } = ctx;
-  const { cents, error } = parseAmountInput(txAmountInput().value);
+  const { error } = parseAmountInput(buf || "0");
   if (error) { showAmountError(error === "Inserisci un importo valido" ? "Inserisci un importo maggiore di zero" : error); return; }
-  const editId = $("#tx-edit-id").value;
-  const type = document.querySelector('input[name="tx-type"]:checked').value;
-  const isQuick = Boolean(store.data.settings.quickMode);
-  const categoryId = isQuick ? "varie" : (document.querySelector('input[name="tx-category"]:checked')?.value || "varie");
-  const existing = editId ? store.findTx(editId) : null;
-  const txData = {
-    id: editId || newId("tx"),
-    type,
-    amountCents: cents,
-    categoryId: (isQuick && existing) ? existing.categoryId : categoryId,
-    date: $("#tx-date").value || toLocalDateString(new Date()),
-    note: $("#tx-note").value.trim(),
-    createdAt: existing?.createdAt || Date.now()
-  };
-  if (editId) {
+  const txData = draftTx();
+  const editing = Boolean($("#tx-edit-id").value);
+  if (editing) {
     store.updateTx(txData);
     actions.showToast("Movimento aggiornato");
   } else {
     store.addTx(txData);
-    actions.showToast(`${type === "expense" ? "Spesa" : "Entrata"} di ${formatValuta(cents)} registrata`, () => {
+    const cat = store.data.categories.find((c) => c.id === txData.categoryId);
+    const label = txData.type === "income" ? "Entrata" : (store.data.settings.quickMode || !cat ? "Spesa" : cat.nome);
+    actions.showToast(`${formatValuta(txData.amountCents)} · ${label}`, () => {
       store.removeTx(txData.id);
       actions.renderAll();
     });
@@ -102,6 +163,7 @@ function submitTx(e) {
   try { navigator.vibrate && navigator.vibrate(10); } catch (err) { /* non supportato */ }
   closeAllModals();
   actions.renderAll();
+  if (!editing && txData.type === "expense") rippleHero(txData.amountCents);
 }
 
 function deleteTx() {
@@ -114,6 +176,21 @@ function deleteTx() {
   actions.showToast("Movimento eliminato", () => {
     store.restoreTx(res);
     actions.renderAll();
+  });
+}
+
+function initKeypad() {
+  $("#tx-keys").innerHTML = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "del"].map((k) =>
+    `<button type="button" data-k="${k}" aria-label="${k === "del" ? "Cancella" : k === "," ? "Virgola" : k}">${k === "del" ? BACKSPACE_ICON : k}</button>`).join("");
+  $("#tx-keys").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) keyIn(b.dataset.k); });
+  /* tastiera fisica, solo quando il cursore non è in un campo di testo */
+  document.addEventListener("keydown", (e) => {
+    if (!$("#modal-add").classList.contains("open") || e.metaKey || e.ctrlKey) return;
+    if (e.target.matches && e.target.matches("input[type=text], input[type=date], textarea")) return;
+    if (/^[0-9]$/.test(e.key)) keyIn(e.key);
+    else if (e.key === "," || e.key === ".") keyIn(",");
+    else if (e.key === "Backspace") keyIn("del");
+    else if (e.key === "Enter" && !e.target.closest("button")) { e.preventDefault(); $("#form-add-transaction").requestSubmit(); }
   });
 }
 
@@ -142,9 +219,8 @@ function toggleVoice() {
     let amount = "";
     for (const a of alts) { amount = parseItalianSpokenAmount(a.transcript); if (amount) break; }
     if (amount) {
-      txAmountInput().value = amount;
-      fitTxAmountInput();
-      clearAmountError();
+      buf = amount.replace(".", ",").replace(/,00$/, "");
+      updateTx();
       voiceStatus.textContent = `Rilevato: ${amount} €`;
     } else {
       voiceStatus.textContent = `Non ho capito l’importo (“${alts[0].transcript}”). Riprova.`;
@@ -162,9 +238,9 @@ function initCategoryChips() {
   container.innerHTML = "";
   ctx.store.data.categories.forEach((cat, index) => {
     const label = document.createElement("label");
-    label.className = "cat-opt";
+    label.className = "chip";
     label.style.setProperty("--c", catColor(cat.key));
-    label.innerHTML = `<input type="radio" name="tx-category" value="${escapeHtml(cat.id)}" ${index === 0 ? "checked" : ""}><span>${ICONS[cat.key] || ICONS.varie}<em>${escapeHtml(cat.nome)}</em></span>`;
+    label.innerHTML = `<input type="radio" name="tx-category" value="${escapeHtml(cat.id)}" ${index === 0 ? "checked" : ""}><span><span class="ic">${ICONS[cat.key] || ICONS.varie}</span>${escapeHtml(cat.nome)}</span>`;
     container.appendChild(label);
     const opt = document.createElement("option");
     opt.value = cat.id;
@@ -314,10 +390,12 @@ export function initForms() {
   initCategoryChips();
   onSheetsClosed(stopVoice);
 
-  txAmountInput().addEventListener("input", () => { fitTxAmountInput(); clearAmountError(); });
-  $$('input[name="tx-type"]').forEach((r) => r.addEventListener("change", syncTxTitle));
+  initKeypad();
+  onSheetsClosed(() => previewHero(null));
+  $$('input[name="tx-type"]').forEach((r) => r.addEventListener("change", () => { syncTxTitle(); updateTx(); }));
+  $$('input[name="tx-category"]').forEach((r) => r.addEventListener("change", updateTx));
+  $("#tx-date").addEventListener("change", updateTx);
   $("#btn-open-modal").addEventListener("click", () => openTxModal(null));
-  $("#utility-add").addEventListener("click", () => openTxModal(null));
   $("#form-add-transaction").addEventListener("submit", submitTx);
   $("#btn-delete-tx").addEventListener("click", deleteTx);
   $("#voice-input-btn").addEventListener("click", toggleVoice);

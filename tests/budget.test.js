@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   computeFinancials, computeFinancialsForOffset, computeForecast, spentPercent, paceStatus, closeElapsedCycles,
   calculateHistoricalReserves, getMonthlyFixedCents, getMonthlyPacCents, monthlyShare, cumulativeDailyExpenses,
-  recentDailyTotals, categoryBreakdown, getRecentTransactions, filterTransactions, groupByDay
+  recentDailyTotals, categoryBreakdown, getRecentTransactions, filterTransactions, groupByDay,
+  computeTodayQuota, dayLeft, dailyExpenses, cycleStartAvailable
 } from "../js/core/budget.js";
 import { richData, tx, NOW, CATEGORIES } from "./fixtures.js";
 
@@ -184,5 +185,50 @@ describe("movimenti", () => {
     assert.equal(fin.daysPassed, fin.totalDays);
     const current = computeFinancialsForOffset(richData(), NOW, 0);
     assert.equal(current.daysPassed, 2);
+  });
+});
+
+describe("quota di oggi e clessidra", () => {
+  const fin = computeFinancials(richData(), NOW);
+
+  test("quota fissata a inizio giornata, consumata dalle spese di oggi", () => {
+    const q = computeTodayQuota(fin, NOW);
+    assert.equal(q.spentTodayCents, 2189);
+    assert.equal(q.quotaCents, 4843);
+    assert.equal(q.remainingCents, 2654);
+    assert.equal(q.status, "ok");
+    assert.equal(q.tomorrowCents, 4937);
+  });
+
+  test("attenzione sotto il 30% e sforato oltre la quota", () => {
+    const d = richData();
+    d.transactions.push(tx("x1", "2026-11-28", 2000));
+    assert.equal(computeTodayQuota(computeFinancials(d, NOW), NOW).status, "warn");
+    d.transactions.push(tx("x2", "2026-11-28", 1000));
+    const q = computeTodayQuota(computeFinancials(d, NOW), NOW);
+    assert.equal(q.status, "over");
+    assert.ok(q.remainingCents < 0);
+  });
+
+  test("ciclo in deficit: quota zero e stato sforato", () => {
+    const d = richData();
+    d.transactions.push(tx("big", "2026-11-27", 200000));
+    const q = computeTodayQuota(computeFinancials(d, NOW), NOW);
+    assert.equal(q.quotaCents, 0);
+    assert.equal(q.status, "over");
+    assert.equal(q.tomorrowCents, null);
+  });
+
+  test("giornata dalle 6 a mezzanotte", () => {
+    assert.deepEqual(dayLeft(new Date(2026, 10, 28, 3, 0)), { fraction: 1, hoursLeft: 18 });
+    assert.deepEqual(dayLeft(new Date(2026, 10, 28, 15, 0)), { fraction: 0.5, hoursLeft: 9 });
+    assert.equal(dayLeft(new Date(2026, 10, 28, 23, 59)).fraction > 0, true);
+  });
+
+  test("spesa per giorno e disponibile a inizio ciclo", () => {
+    const per = dailyExpenses(fin);
+    assert.equal(per.length, 30);
+    assert.deepEqual(per.slice(0, 3), [4550, 2189, 0]);
+    assert.equal(cycleStartAvailable(fin), 145000);
   });
 });

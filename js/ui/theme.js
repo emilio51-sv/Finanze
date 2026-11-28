@@ -7,7 +7,7 @@ import { $, $$ } from "./dom.js";
 import { ctx } from "./context.js";
 import { EYE_ICON, EYE_OFF_ICON } from "./icons.js";
 
-const THEME_COLOR = { dark: "#05060F", light: "#EEF0FF" };
+const THEME_COLOR = { dark: "#060607", light: "#D8D9DC" };
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
 /** Tema effettivo per una preferenza: "auto" segue il sistema. */
