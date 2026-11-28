@@ -24,16 +24,23 @@ import { initSummary, maybeShowSummary } from "./ui/summary.js";
 import { initLimits } from "./ui/limits.js";
 import { initReminder } from "./ui/reminder.js";
 import { initBadge, updateBadge } from "./ui/badge.js";
+import { initTour } from "./ui/tour.js";
 
 ctx.store = new Store({ onSaveError: () => showToast("Spazio di archiviazione pieno: esporta un backup") });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* non supportato */ }
 
 function updateHeaderDate() {
   const now = new Date();
-  const label = now.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-  $("#header-date").textContent = label.charAt(0).toUpperCase() + label.slice(1);
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const el = $("#header-date");
+  el.textContent = cap(now.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }));
+  /* con tre pulsanti in alto i giorni lunghi non ci stanno: giorno della settimana abbreviato */
+  if (el.scrollWidth > el.clientWidth) el.textContent = cap(now.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "long" }));
   const fin = computeFinancials(ctx.store.data, now);
-  $("#header-cycle").textContent = `Giorno ${fin.daysPassed} di ${fin.totalDays} · ${shortDate(fin.cycle.start)} – ${shortDate(fin.cycle.end)}`;
+  const cyc = $("#header-cycle");
+  const range = `${shortDate(fin.cycle.start)} – ${shortDate(fin.cycle.end)}`;
+  cyc.textContent = `Giorno ${fin.daysPassed} di ${fin.totalDays} · ${range}`;
+  if (cyc.scrollWidth > cyc.clientWidth) cyc.textContent = `Giorno ${fin.daysPassed}/${fin.totalDays} · ${range}`;
 }
 
 /** Ridisegna tutte le schermate; un errore in una non blocca le altre. */
@@ -92,6 +99,7 @@ initMovimenti();
 initFisse();
 initMenu();
 initForms();
+initTour();
 $$(".dock-slot").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
 /* righe con role="button" utilizzabili da tastiera */

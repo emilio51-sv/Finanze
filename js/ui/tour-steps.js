@@ -1,0 +1,85 @@
+/**
+ * Passi della guida interattiva (pulsante "?" in alto) e calcolo della posizione del fumetto.
+ * Nessun DOM qui: il file è importato anche dai test, che controllano che ogni bersaglio esista.
+ *
+ * Ogni passo: tab da aprire, selettore del bersaglio, `card: true` per evidenziare la scheda
+ * che lo contiene, titolo e testo. Un bersaglio nascosto (es. nessun ciclo chiuso) viene saltato.
+ */
+export const TOUR_STEPS = [
+  { tab: "oggi", target: "#hero", title: "Quanto puoi spendere oggi",
+    text: "La cifra grande è la quota di oggi: quello che resta da spendere nel ciclo diviso per i giorni che mancano allo stipendio." },
+  { tab: "oggi", target: "#hourglass", title: "Soldi e giornata",
+    text: "La prima barra è la quota di oggi che ti resta, la seconda quanto manca a fine giornata. Se i soldi scendono più in fretta del tempo, stai andando più veloce del previsto." },
+  { tab: "oggi", target: "#btn-open-modal", title: "Registra una spesa",
+    text: "Tocca + per aggiungere una spesa o un'entrata. Puoi scrivere l'importo o dettarlo a voce." },
+  { tab: "oggi", target: "#lc", card: true, title: "Saldo del ciclo",
+    text: "Tocca e scorri il grafico per vedere il disponibile giorno per giorno e dove arriverai a fine ciclo se continui con questo ritmo." },
+  { tab: "oggi", target: "#section-spese-categoria", title: "Spese per categoria",
+    text: "Dove vanno i soldi in questo ciclo. Tocca una categoria per vedere i suoi movimenti." },
+  { tab: "oggi", target: "#val-sum-spendibile", card: true, title: "Composizione del ciclo",
+    text: "Come si passa dallo stipendio allo spendibile: si tolgono spese fisse, risparmio, obiettivi ed eventuale debito del ciclo prima." },
+
+  { tab: "movimenti", target: ".stepper", title: "Scegli il ciclo",
+    text: "Con le frecce passi da un ciclo all'altro. Ogni ciclo va da un accredito dello stipendio al successivo." },
+  { tab: "movimenti", target: "#btn-open-summary", title: "Riepilogo del ciclo",
+    text: "Com'è andato il ciclo scelto, se hai rispettato il risparmio e un consiglio per il prossimo." },
+  { tab: "movimenti", target: "#mc", card: true, title: "Spesa giornaliera",
+    text: "Una barra per ogni giorno del ciclo. Toccala per vedere quanto hai speso quel giorno." },
+  { tab: "movimenti", target: "#cycles-archive", title: "Cicli passati",
+    text: "L'archivio dei cicli chiusi, con saldo e riepilogo di ognuno." },
+  { tab: "movimenti", target: "#movimenti-filter-row", title: "Cerca e filtra",
+    text: "Cerca per nota, categoria o importo ed esporta in CSV. Tocca un movimento per modificarlo, anche se è in un ciclo già chiuso: l'app ti mostra prima cosa cambia." },
+
+  { tab: "fisse", target: "#plan-summary", title: "Il tuo piano",
+    text: "Il riassunto di dove va lo stipendio prima ancora di spendere: fisse, risparmio, obiettivi e quello che resta." },
+  { tab: "fisse", target: "#sub-stipendio", title: "Stipendio e ciclo",
+    text: "Inizia da qui: inserisci data e importo dello stipendio. Puoi registrarne anche uno passato, l'app ricalcola il ciclo giusto." },
+  { tab: "fisse", target: "#sub-risparmio", title: "Risparmio mensile",
+    text: "Quanto vuoi mettere da parte ogni ciclo. Quando lo cambi scegli se vale da subito o dal prossimo ciclo." },
+  { tab: "fisse", target: "#sub-fisse", title: "Spese fisse",
+    text: "Affitto, rate e abbonamenti. Vengono messi da parte a inizio ciclo e registrati da soli il giorno dell'addebito." },
+  { tab: "fisse", target: "#sub-pac", title: "PAC e obiettivi",
+    text: "Piani di accumulo e obiettivi con una quota mensile protetta. Un obiettivo può anche essere coperto dal risparmio mensile." },
+  { tab: "fisse", target: "#sub-limiti", title: "Limiti per categoria",
+    text: "Un tetto di spesa per categoria: ti avvisa quando ti avvicini." },
+
+  { tab: "oggi", target: "#utility-profile", title: "Menu e profilo",
+    text: "Da qui apri il Menu con aspetto, promemoria e backup." },
+  { tab: "impostazioni", target: "#menu-aspetto", title: "Aspetto e modalità rapida",
+    text: "Tema chiaro o scuro, modalità rapida senza categorie e la quota di oggi sull'icona dell'app." },
+  { tab: "impostazioni", target: "#menu-dati", title: "Backup",
+    text: "I dati restano solo su questo iPhone. Fai una copia di backup ogni tanto e conservala in File o iCloud Drive." },
+  { tab: "oggi", target: "#btn-mask", title: "Nascondi importi",
+    text: "Sfoca tutte le cifre con un tocco, utile quando hai qualcuno accanto." },
+  { tab: "oggi", target: "#btn-help", title: "Tutto qui",
+    text: "Puoi rivedere questa guida quando vuoi toccando il punto di domanda." },
+];
+
+/** Margine fra bersaglio, fumetto e bordi dello schermo. */
+const GAP = 12;
+
+/**
+ * Dove mettere il fumetto alto `cardH` rispetto al riquadro evidenziato `spot` ({top, bottom}),
+ * in uno schermo alto `vh` con le aree sicure `safeTop` e `safeBottom` (spazio per la tab bar).
+ * Sotto se c'è posto, altrimenti sopra, altrimenti in basso sopra al bersaglio.
+ */
+export function placeTip(spot, cardH, vh, safeTop = 0, safeBottom = 0) {
+  const minTop = safeTop + GAP;
+  const maxBottom = vh - safeBottom - GAP;
+  if (spot.bottom + GAP + cardH <= maxBottom) return { top: spot.bottom + GAP, side: "below" };
+  if (spot.top - GAP - cardH >= minTop) return { top: spot.top - GAP - cardH, side: "above" };
+  return { top: Math.max(minTop, maxBottom - cardH), side: "over" };
+}
+
+/** Il riquadro evidenziato, con un po' di aria intorno e tagliato ai bordi dello schermo. */
+export function spotRect(rect, vh, pad = 6) {
+  const top = Math.max(4, rect.top - pad);
+  const bottom = Math.min(vh - 4, rect.bottom + pad);
+  return { top, bottom, left: rect.left - pad, width: rect.width + pad * 2, height: Math.max(0, bottom - top) };
+}
+
+/** Indice del prossimo passo visibile nella direzione `dir` (1 o -1), oppure -1 se finiti. */
+export function nextVisible(from, dir, isVisible, steps = TOUR_STEPS) {
+  for (let i = from + dir; i >= 0 && i < steps.length; i += dir) if (isVisible(steps[i])) return i;
+  return -1;
+}

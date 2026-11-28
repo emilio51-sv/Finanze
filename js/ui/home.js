@@ -6,7 +6,7 @@ import { $, escapeHtml, prefersReducedMotion } from "./dom.js";
 import { ctx } from "./context.js";
 import { ICONS, STATE_ICONS, STATE_LABELS, catColor } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
-import { getPayrollPayments } from "../core/cycle.js";
+import { renderHelpHint } from "./tour.js";
 import {
   computeFinancials, computeForecast, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
@@ -144,8 +144,7 @@ export function renderHome() {
   $("#val-sum-fisse").textContent = formatValuta(fin.monthlyFixedCents);
   $("#val-sum-variabili").textContent = formatValuta(fin.variableExpensesCents);
 
-  const hasSalary = getPayrollPayments(store.data.settings).some((p) => p.amountCents > 0);
-  $("#onboard-card").classList.toggle("hidden", hasSalary);
+  renderHelpHint();
 
   renderUpcoming(now);
   renderCategories(fin);
@@ -225,10 +224,6 @@ export function initHome() {
     $("#select-category-filter").value = row.dataset.catFilter;
     state.monthOffset = 0;
     actions.switchTab("movimenti");
-  });
-  $("#onboard-go").addEventListener("click", () => {
-    actions.switchTab("fisse");
-    setTimeout(() => { $("#sub-stipendio").scrollIntoView({ block: "start", behavior: "smooth" }); $("#cfg-cycle-salary").focus({ preventScroll: true }); }, 350);
   });
   /* la giornata scorre: aggiorno la clessidra ogni minuto mentre l'app è aperta */
   setInterval(() => { if (!document.hidden && state.activeTab === "oggi") renderHero(todayQuota(), new Date()); }, 60000);

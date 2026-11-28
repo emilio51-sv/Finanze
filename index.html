@@ -37,6 +37,7 @@
     <header class="top">
       <div class="when"><p class="eyebrow" id="header-cycle">—</p><b id="header-date">—</b></div>
       <div class="top-actions">
+        <button type="button" class="ibtn glass" id="btn-help" aria-label="Guida dell’app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></button>
         <button type="button" class="ibtn glass" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button>
         <button type="button" class="avatar glass" id="utility-profile" aria-label="Apri menu e profilo">FM</button>
       </div>
@@ -45,12 +46,6 @@
     <main>
       <!-- ================= OGGI ================= -->
       <section id="view-oggi" class="view" aria-label="Oggi">
-        <article class="glass card onboard hidden" id="onboard-card">
-          <b>Imposta il tuo stipendio</b>
-          <p>Finché non lo inserisci, il disponibile parte in negativo perché PAC e spese fisse sono già sottratti.</p>
-          <button type="button" class="btn btn-primary btn-block" id="onboard-go">Imposta lo stipendio</button>
-        </article>
-
         <div class="hero" id="hero" data-s="ok">
           <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Puoi spendere oggi</p><span class="state glass" id="hero-state"></span></div>
           <h1 class="big money" id="hero-num"></h1>
@@ -224,7 +219,7 @@
             <input type="file" id="utility-profile-input" accept="image/*" hidden>
           </article>
 
-          <article class="glass card">
+          <article class="glass card" id="menu-aspetto">
             <div class="row-title" id="theme-label">Aspetto</div>
             <div class="seg" role="radiogroup" aria-labelledby="theme-label" style="margin:10px 0 6px">
               <label><input type="radio" name="cfg-theme" value="auto"><span>Automatico</span></label>
@@ -250,7 +245,7 @@
             <div class="field" style="margin-top:4px"><label class="label" for="cfg-reminder-hour">Ora</label><select id="cfg-reminder-hour"></select></div>
           </article>
 
-          <article class="glass card" style="padding-block:6px">
+          <article class="glass card" id="menu-dati" style="padding-block:6px">
             <button type="button" class="action" id="btn-export-json">
               <span class="ic" style="--c:#3B82F6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></span>
               <span class="setting-copy"><b>Copia di backup</b><small id="backup-status-text">Ultimo backup: mai</small></span><span class="chev" aria-hidden="true">›</span>
@@ -279,6 +274,18 @@
     </div>
     <button type="button" class="fab" id="btn-open-modal" aria-label="Registra una spesa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </nav>
+
+  <!-- ================= GUIDA INTERATTIVA ================= -->
+  <div id="tour" class="tour" hidden>
+    <div class="tour-spot" id="tour-spot" aria-hidden="true"></div>
+    <section class="tour-card glass" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
+      <div class="tour-h"><small id="tour-count"></small><button type="button" class="tour-x" id="tour-close" aria-label="Esci dalla guida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <h2 id="tour-title"></h2>
+      <p id="tour-text"></p>
+      <div class="tour-nav"><button type="button" class="btn" id="tour-prev">Indietro</button><button type="button" class="btn btn-primary" id="tour-next">Avanti</button></div>
+      <p class="sr-only" id="tour-live" aria-live="polite"></p>
+    </section>
+  </div>
 
   <!-- ================= FOGLIO MOVIMENTO ================= -->
   <div id="modal-backdrop" class="scrim"></div>
