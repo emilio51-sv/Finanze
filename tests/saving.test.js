@@ -80,3 +80,45 @@ describe("risparmio mensile: riepilogo di fine ciclo", () => {
     assert.equal(cycleSummary(load(), snap(1000, undefined)).saving, null);
   });
 });
+
+describe("risparmio mensile: dal prossimo ciclo (v13)", () => {
+  test("migrazione: nessun cambio in attesa; valori non validi tolti", async () => {
+    assert.equal(load().settings.pendingSaving, null);
+    const bad = load((x) => { x.settings.pendingSaving = { cents: -1, afterCycle: "ieri" }; return x; });
+    assert.equal(bad.settings.pendingSaving, null);
+    const ok = migrate({ ...load(), settings: { ...load().settings, pendingSaving: { cents: 40000, afterCycle: "2026-11-27" } } }, NOW).data;
+    assert.deepEqual(ok.settings.pendingSaving, { cents: 40000, afterCycle: "2026-11-27" });
+  });
+
+  test("non entra in vigore nello stesso ciclo, sì quando inizia il successivo", async () => {
+    const { duePendingSaving } = await import("../js/core/budget.js");
+    const d = load();
+    d.settings.monthlySavingCents = 30000;
+    d.settings.pendingSaving = { cents: 40000, afterCycle: "2026-11-27" };
+    assert.equal(duePendingSaving(d.settings, NOW), null);
+    assert.equal(computeFinancials(d, NOW).monthlySavingCents, 30000);
+    d.settings.payrollPayments.push({ date: "2026-12-27", amountCents: 170000 });
+    const next = duePendingSaving(d.settings, new Date(2026, 11, 28));
+    assert.equal(next.monthlySavingCents, 40000);
+    assert.equal(next.pendingSaving, null);
+  });
+
+  test("il ciclo che si chiude tiene il risparmio vecchio, il nuovo parte dal ciclo dopo", async () => {
+    const { Store } = await import("../js/data/store.js");
+    const { memoryStorage } = await import("./fixtures.js");
+    let now = NOW;
+    const s = new Store({ storage: memoryStorage(), now: () => now });
+    s.replaceAll(load());
+    s.data.settings.monthlySavingCents = 30000;
+    s.data.settings.pendingSaving = { cents: 40000, afterCycle: "2026-11-27" };
+    s.closeElapsedCycles();
+    assert.equal(s.data.settings.monthlySavingCents, 30000, "stesso ciclo: nessun cambio");
+    s.upsertPayrollPayment({ date: "2026-12-27", amountCents: 170000 });
+    now = new Date(2026, 11, 28, 9, 0);
+    s.closeElapsedCycles();
+    const nov = s.data.cycleSnapshots.find((x) => x.startDate === "2026-11-27");
+    assert.equal(nov.monthlySavingCents, 30000);
+    assert.equal(s.data.settings.monthlySavingCents, 40000);
+    assert.equal(s.data.settings.pendingSaving, null);
+  });
+});

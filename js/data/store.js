@@ -5,7 +5,7 @@
 import { STORAGE_KEY, LEGACY_KEYS, PREMIGRATION_PREFIX } from "./schema.js";
 import { migrate } from "./migrate.js";
 import { checkBackupShape, MAX_BACKUP_BYTES } from "./validate.js";
-import { closeElapsedCycles } from "../core/budget.js";
+import { closeElapsedCycles, duePendingSaving } from "../core/budget.js";
 import { getPayrollPayments } from "../core/cycle.js";
 import { pendingPostings } from "../core/recurring.js";
 import { toLocalDateString } from "../core/dates.js";
@@ -133,7 +133,17 @@ export class Store {
   closeElapsedCycles() {
     const { snapshots, changed } = closeElapsedCycles(this.data, this.now());
     if (changed) { this.data.cycleSnapshots = snapshots; this.save(); }
+    this.applyPendingSaving();
     return changed;
+  }
+
+  /** Il risparmio scelto "dal prossimo ciclo" entra in vigore se il ciclo è cambiato. @returns {boolean} */
+  applyPendingSaving() {
+    const next = duePendingSaving(this.data.settings, this.now());
+    if (!next) return false;
+    this.data.settings = next;
+    this.save();
+    return true;
   }
 
   /* ---------- backup ---------- */

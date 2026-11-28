@@ -403,6 +403,10 @@
     </header>
     <form id="form-saving" novalidate>
       <div class="field"><label class="label" for="saving-input">Da mettere da parte a ogni ciclo (€)</label><input type="text" id="saving-input" inputmode="decimal" placeholder="300" autocomplete="off"></div>
+      <div class="seg" role="radiogroup" aria-label="Da quando vale" style="--n:2;margin:4px 0 8px">
+        <label><input type="radio" name="saving-when" value="now" checked><span>Da subito</span></label>
+        <label><input type="radio" name="saving-when" value="next"><span>Dal prossimo ciclo</span></label>
+      </div>
       <p class="hint money" id="saving-hint" aria-live="polite"></p>
       <div class="btn-row">
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-saving">Togli</button>
