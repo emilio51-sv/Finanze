@@ -37,7 +37,7 @@ export function checkTransaction(t, i = 0) {
   if (!isValidCents(amountCents)) return { error: "importo non valido" };
   if (!isDateString(t.date)) return { error: "data non valida" };
   if (!TX_TYPES.includes(t.type)) return { error: "tipo non valido" };
-  return {
+  const out = {
     value: {
       ...t,
       id: typeof t.id === "string" && t.id ? t.id : `tx_mig_${i}`,
@@ -47,6 +47,8 @@ export function checkTransaction(t, i = 0) {
       createdAt: Number.isFinite(t.createdAt) ? t.createdAt : 0
     }
   };
+  if (!(typeof t.recurringId === "string" && t.recurringId)) delete out.value.recurringId;
+  return out;
 }
 
 export function checkRecurring(r, i = 0) {
@@ -63,7 +65,10 @@ export function checkRecurring(r, i = 0) {
       /* una frequenza sconosciuta è sempre stata calcolata come mensile */
       frequency: FREQUENCIES.includes(r.frequency) ? r.frequency : "monthly",
       day,
-      categoryId: typeof r.categoryId === "string" && r.categoryId ? r.categoryId : "varie"
+      categoryId: typeof r.categoryId === "string" && r.categoryId ? r.categoryId : "varie",
+      autoPost: r.autoPost === true,
+      startDate: isDateString(r.startDate) ? r.startDate : null,
+      postedThrough: isDateString(r.postedThrough) ? r.postedThrough : null
     }
   };
 }

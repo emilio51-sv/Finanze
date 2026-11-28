@@ -1,10 +1,11 @@
 /** Righe riutilizzate in più schermate: movimento, piano di accumulo, spesa fissa. */
 import { escapeHtml, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, INCOME_COLOR, catColor } from "./icons.js";
+import { ICONS, INCOME_COLOR, REPEAT_ICON, catColor } from "./icons.js";
 import { formatValuta } from "../core/money.js";
 import { parseLocalDateString } from "../core/dates.js";
 import { monthlyShare } from "../core/budget.js";
+import { isAutoPosted, nextDueDate } from "../core/recurring.js";
 
 const FALLBACK_CATEGORY = { nome: "Spesa", key: "varie" };
 const findCategory = (id) => ctx.store.data.categories.find((c) => c.id === id);
@@ -24,11 +25,13 @@ export function createTxElement(tx) {
   const dateFormatted = shortDate(parseLocalDateString(tx.date));
   el.style.setProperty("--c", isInc ? INCOME_COLOR : catColor(cat.key));
   const title = tx.note || (isInc ? "Entrata extra" : cat.nome);
+  const auto = isAutoPosted(tx);
+  const kind = isInc ? "Entrata extra" : auto ? `<span class="auto-tag">${REPEAT_ICON}Fissa automatica</span>` : escapeHtml(cat.nome);
   el.innerHTML = `
         <span class="ic">${isInc ? ICONS.income : (ICONS[cat.key] || ICONS.varie)}</span>
-        <span class="item-meta"><span class="item-title">${escapeHtml(title)}</span><span class="item-sub">${isInc ? "Entrata extra" : escapeHtml(cat.nome)} · ${dateFormatted}</span></span>
+        <span class="item-meta"><span class="item-title">${escapeHtml(title)}</span><span class="item-sub">${kind} · ${dateFormatted}</span></span>
         <span class="item-amt money ${isInc ? "pos" : ""}">${isInc ? "+" : "−"}${formatValuta(tx.amountCents)}</span>`;
-  el.setAttribute("aria-label", `${title}, ${isInc ? "entrata" : "uscita"} di ${formatValuta(tx.amountCents)}, ${dateFormatted}. Modifica`);
+  el.setAttribute("aria-label", `${title}, ${isInc ? "entrata" : auto ? "spesa fissa automatica" : "uscita"} di ${formatValuta(tx.amountCents)}, ${dateFormatted}. Modifica`);
   el.addEventListener("click", () => ctx.actions.openTxModal(tx));
   return el;
 }
@@ -49,7 +52,14 @@ export function goalElement(g) {
   return el;
 }
 
-const FREQUENCY_LABEL = { annual: "Annuale (/12)", quarterly: "Trimestrale (/3)" };
+const FREQUENCY_LABEL = { annual: "Annuale", quarterly: "Trimestrale" };
+
+function recurringSub(r) {
+  const freq = FREQUENCY_LABEL[r.frequency] || "Mensile";
+  const next = nextDueDate(r, new Date());
+  const when = next ? `prossimo ${shortDate(parseLocalDateString(next))}` : `il ${r.day} · indica la data`;
+  return `${freq} · ${when}${r.autoPost ? " · automatica" : ""}`;
+}
 
 export function recurringElement(r) {
   const el = rowElement("item");
@@ -57,7 +67,7 @@ export function recurringElement(r) {
   el.style.setProperty("--c", catColor(cat.key));
   el.innerHTML = `
           <span class="ic">${ICONS[cat.key] || ICONS.varie}</span>
-          <span class="item-meta"><span class="item-title">${escapeHtml(r.name)}</span><span class="item-sub">${FREQUENCY_LABEL[r.frequency] || "Mensile"} · il ${r.day} del mese</span></span>
+          <span class="item-meta"><span class="item-title">${escapeHtml(r.name)}</span><span class="item-sub">${recurringSub(r)}</span></span>
           <span class="item-amt money">${formatValuta(r.amountCents)}${r.frequency !== "monthly" ? `<small>${formatValuta(monthlyShare(r))}/mese</small>` : ""}</span>`;
   el.addEventListener("click", () => ctx.actions.openRecurringModal(r));
   return el;

@@ -10,8 +10,9 @@
  *   3    accrediti in `settings.payrollPayments`, fotografie dei cicli chiusi in `cycleSnapshots`
  *   4    importi interi garantiti, record non validi spostati in `quarantine` invece di essere persi
  *   5    niente più accredito fittizio a zero creato al primo avvio
+ *   6    spese fisse automatiche: `autoPost`, `startDate`, `postedThrough`; movimenti con `recurringId`
  */
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -37,7 +38,7 @@ export const DEFAULT_SETTINGS = {
   quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false
 };
 
-export const DEFAULT_RECURRING = [{ id: "rec_auto", name: "Rata Auto", amountCents: 25000, frequency: "monthly", day: 15, categoryId: "auto", active: true }];
+export const DEFAULT_RECURRING = [{ id: "rec_auto", name: "Rata Auto", amountCents: 25000, frequency: "monthly", day: 15, categoryId: "auto", active: true, autoPost: false, startDate: null, postedThrough: null }];
 export const DEFAULT_GOALS = [{ id: "goal_pac", name: "PAC ETF", targetCents: 1000000, currentCents: 200000, monthlyCents: 20000 }];
 
 const clone = (v) => JSON.parse(JSON.stringify(v));

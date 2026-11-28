@@ -63,6 +63,7 @@
         </div>
 
         <div class="stack">
+          <article class="glass card upcoming hidden" id="upcoming-card" aria-live="polite"></article>
           <article class="glass card">
             <div class="card-h"><h2>Saldo del ciclo</h2><span>tocca e scorri</span></div>
             <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
@@ -256,6 +257,7 @@
       </div>
       <div class="amt zero money" id="tx-amount" role="textbox" aria-readonly="true" aria-label="Importo" aria-live="polite" aria-describedby="tx-amount-error">0,00 €</div>
       <p class="form-error" id="tx-amount-error" role="alert"></p>
+      <p class="hint hidden" id="tx-auto-note">Spesa fissa registrata in automatico: non pesa sulla quota di oggi.</p>
       <div class="after" id="tx-after" data-s="ok"><p id="tx-after-text"></p><div class="mini" aria-hidden="true"><i id="tx-mini-i"></i><u id="tx-mini-u"></u></div></div>
       <div id="modal-category-group">
         <div class="chips" id="category-chips-list" role="radiogroup" aria-label="Categoria"></div>
@@ -290,8 +292,12 @@
           <select id="rec-frequency"><option value="monthly">Mensile</option><option value="quarterly">Trimestrale (/3)</option><option value="annual">Annuale (/12)</option></select></div>
       </div>
       <div class="grid-2">
-        <div class="field"><label class="label" for="rec-day">Giorno addebito</label><input type="number" id="rec-day" min="1" max="31" value="15" inputmode="numeric" required></div>
+        <div class="field"><label class="label" for="rec-start">Prossimo addebito</label><input type="date" id="rec-start" required></div>
         <div class="field"><label class="label" for="rec-category">Categoria</label><select id="rec-category"></select></div>
+      </div>
+      <div class="setting">
+        <div class="setting-copy"><label for="rec-auto">Registra in automatico</label><small>Il giorno dell’addebito compare nei movimenti da sola, con un avviso il giorno prima. Non riduce la quota: è già accantonata.</small></div>
+        <span class="switch"><input type="checkbox" id="rec-auto" role="switch"><span></span></span>
       </div>
       <p class="hint money" id="rec-monthly-hint"></p>
       <div class="btn-row">

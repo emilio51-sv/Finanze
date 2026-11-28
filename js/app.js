@@ -7,6 +7,7 @@
  */
 import { $, $$, prefersReducedMotion, shortDate } from "./ui/dom.js";
 import { computeFinancials } from "./core/budget.js";
+import { formatValuta } from "./core/money.js";
 import { ctx } from "./ui/context.js";
 import { Store } from "./data/store.js";
 import { toLocalDateString } from "./core/dates.js";
@@ -100,15 +101,25 @@ document.addEventListener("visibilitychange", () => {
   if (today === lastDay) return;
   lastDay = today;
   ctx.store.closeElapsedCycles();
+  announcePosted(ctx.store.postDueRecurring());
   renderAll();
 });
 
+/** Avviso delle spese fisse appena registrate in automatico. */
+function announcePosted(posted) {
+  if (!posted.length) return;
+  const total = posted.reduce((a, t) => a + t.amountCents, 0);
+  showToast(posted.length === 1 ? `${posted[0].note} registrata in automatico · ${formatValuta(total)}` : `${posted.length} spese fisse registrate in automatico · ${formatValuta(total)}`);
+}
+
 /* ---------- avvio ---------- */
 ctx.store.closeElapsedCycles();
+const postedAtStart = ctx.store.postDueRecurring();
 applyTheme();
 applyMask();
 applyQuickModeUI();
 renderAll();
+announcePosted(postedAtStart);
 $("#dock").style.setProperty("--i", 0);
 const onScroll = () => document.body.classList.toggle("scrolled", window.scrollY > 6);
 window.addEventListener("scroll", onScroll, { passive: true });

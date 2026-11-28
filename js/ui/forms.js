@@ -5,7 +5,8 @@ import { ICONS, BACKSPACE_ICON, catColor } from "./icons.js";
 import { todayQuota, previewHero, rippleHero } from "./home.js";
 import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
 import { formatValuta, centsToInput, groupThousands } from "../core/money.js";
-import { toLocalDateString } from "../core/dates.js";
+import { toLocalDateString, isDateString, parseLocalDateString, addDays } from "../core/dates.js";
+import { nextDueDate } from "../core/recurring.js";
 import { monthlyShare } from "../core/budget.js";
 import { parseItalianSpokenAmount } from "../core/voice.js";
 import { parseAmountInput } from "../data/validate.js";
@@ -52,7 +53,8 @@ function draftTx() {
     categoryId: isQuick ? (existing ? existing.categoryId : "varie") : picked,
     date: $("#tx-date").value || toLocalDateString(new Date()),
     note: $("#tx-note").value.trim(),
-    createdAt: existing?.createdAt || Date.now()
+    createdAt: existing?.createdAt || Date.now(),
+    ...(existing?.recurringId ? { recurringId: existing.recurringId } : {})
   };
 }
 
@@ -120,12 +122,14 @@ export function openTxModal(tx = null) {
     $("#tx-date").value = tx.date;
     $("#tx-note").value = tx.note || "";
     delBtn.classList.remove("hidden");
+    $("#tx-auto-note").classList.toggle("hidden", !tx.recurringId);
     const rad = document.querySelector(`input[name="tx-type"][value="${tx.type}"]`);
     if (rad) rad.checked = true;
     const catRad = $$('input[name="tx-category"]').find((r) => r.value === tx.categoryId);
     if (catRad) catRad.checked = true;
   } else {
     $("#tx-edit-id").value = "";
+    $("#tx-auto-note").classList.add("hidden");
     buf = "";
     $("#tx-date").value = toLocalDateString(new Date());
     $("#tx-note").value = "";
@@ -269,7 +273,8 @@ export function openRecurringModal(rec = null) {
     $("#rec-name").value = rec.name;
     $("#rec-amount").value = centsToInput(rec.amountCents);
     $("#rec-frequency").value = rec.frequency;
-    $("#rec-day").value = rec.day;
+    $("#rec-start").value = nextDueDate(rec, new Date()) || "";
+    $("#rec-auto").checked = Boolean(rec.autoPost);
     catSelect.value = rec.categoryId;
     delBtn.classList.remove("hidden");
   } else {
@@ -278,7 +283,8 @@ export function openRecurringModal(rec = null) {
     $("#rec-name").value = "";
     $("#rec-amount").value = "";
     $("#rec-frequency").value = "monthly";
-    $("#rec-day").value = 15;
+    $("#rec-start").value = "";
+    $("#rec-auto").checked = true;
     delBtn.classList.add("hidden");
   }
   updateRecHint();
@@ -294,20 +300,29 @@ function submitRecurring(e) {
   const { cents, error } = parseAmountInput($("#rec-amount").value);
   $("#rec-name").parentElement.classList.toggle("is-error", !name);
   $("#rec-amount").parentElement.classList.toggle("is-error", Boolean(error));
-  if (!name || error) return;
+  const start = $("#rec-start").value;
+  $("#rec-start").parentElement.classList.toggle("is-error", !isDateString(start));
+  if (!name || error || !isDateString(start)) return;
   const prev = editId ? store.data.recurring.find((r) => r.id === editId) : null;
+  const dayBefore = toLocalDateString(addDays(parseLocalDateString(start), -1));
+  /* la data scelta diventa il primo addebito; gli addebiti già registrati non si ripetono */
+  const postedThrough = !prev || !prev.postedThrough || dayBefore > prev.postedThrough ? dayBefore : prev.postedThrough;
   store.upsert("recurring", {
     id: editId || `rec_${Date.now()}`,
     name,
     amountCents: cents,
     frequency: $("#rec-frequency").value,
-    day: Math.min(31, Math.max(1, parseInt($("#rec-day").value, 10) || 15)),
+    day: parseLocalDateString(start).getDate(),
     categoryId: $("#rec-category").value,
-    active: prev ? prev.active !== false : true
+    active: prev ? prev.active !== false : true,
+    autoPost: $("#rec-auto").checked,
+    startDate: start,
+    postedThrough
   });
+  const posted = store.postDueRecurring();
   closeAllModals();
   actions.renderAll();
-  actions.showToast(editId ? "Spesa fissa aggiornata" : "Spesa fissa aggiunta");
+  actions.showToast(posted.length ? `${name} registrata in automatico` : editId ? "Spesa fissa aggiornata" : "Spesa fissa aggiunta");
 }
 
 function deleteRecurring() {
