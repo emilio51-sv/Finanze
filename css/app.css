@@ -137,13 +137,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .hg-r b { text-align: right; color: var(--ink); font-weight: 600; }
 .hg-t { position: relative; height: 26px; border-radius: 13px; overflow: hidden; }
 .hg-t > i { position: absolute; left: 4px; top: 4px; bottom: 4px; border-radius: 9px; width: calc((100% - 8px) * var(--v, 1)); transition: width .9s var(--spring); }
-.hg-t.m > i.fill { min-width: 0; background: linear-gradient(180deg, #fbfbfc 0%, #c3c5cb 22%, #8a8d95 44%, #eceef1 56%, #6b6e76 82%, #b9bcc2 100%);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,.95), inset 0 -2px 3px rgba(0,0,0,.25), 0 1px 4px rgba(0,0,0,.18); transform-origin: left center; }
-.hero[data-s="warn"] .hg-t.m > i.fill { background: linear-gradient(180deg, #fff6e6 0%, #f1c27a 22%, #b0712a 44%, #fbe3bd 56%, #94571a 82%, #e0a85a 100%); }
+.hg-t.m > i.fill { min-width: 0; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.14); transform-origin: left center; }
+.hero[data-s="warn"] .hg-t.m > i.fill { background: var(--warn-f); }
 .hg-t.m > i.fill.zero { opacity: 0; }
 .hg-t.m > i.fill.slosh { animation: slosh .9s var(--ease); }
 @keyframes slosh { 25% { transform: scaleX(.985) scaleY(1.12); } 55% { transform: scaleX(1.006) scaleY(.94); } 80% { transform: scaleY(1.03); } }
-.hg-t.h > i { background: repeating-linear-gradient(90deg, var(--ink3) 0 6px, transparent 6px 9px); opacity: .8; }
+.hg-t.h > i { background: repeating-linear-gradient(90deg, #fff 0 6px, transparent 6px 9px); filter: drop-shadow(0 0 .5px rgba(0,0,0,.3)) drop-shadow(0 1px 1.5px rgba(0,0,0,.12)); }
 .hg-t .ghost { left: calc(4px + (100% - 8px) * var(--g1, 1)); width: calc((100% - 8px) * var(--gw, 0)); opacity: 0;
   background: repeating-linear-gradient(135deg, rgb(var(--tint) / .9) 0 4px, transparent 4px 9px); box-shadow: inset 0 0 0 1.5px var(--ink);
   transition: left .35s var(--ease), width .35s var(--ease), opacity .2s; }
