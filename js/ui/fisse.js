@@ -29,9 +29,7 @@ function renderPlanSummary() {
     planRow(CLOCK, "var(--acc)", "Per le spese di ogni giorno", `diviso sui ${fin.totalDays} giorni del ciclo`, formatValuta(fin.budgetVariabilePianificato))
   ];
   const el = $("#plan-summary");
-  el.setAttribute("role", "list");
-  el.setAttribute("aria-label", "Come si divide lo stipendio");
-  el.innerHTML = rows.join("");
+  el.innerHTML = `<div role="list" aria-label="Come si divide lo stipendio">${rows.join("")}</div>`;
 }
 
 function renderSaving() {
