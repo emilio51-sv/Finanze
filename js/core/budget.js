@@ -200,15 +200,27 @@ export function getRecentTransactions(transactions, n = 5) {
     .map(({ t }) => t);
 }
 
-/** Ricerca su nota e nome categoria, più filtro per categoria ("all" = tutte). */
-export function filterTransactions(transactions, categories, { query = "", categoryId = "all" } = {}) {
+/**
+ * Ricerca e filtri sui movimenti.
+ *   query       testo su nota e nome categoria; un numero ("12,50", "12") cerca anche gli importi
+ *   categoryId  "all" oppure l'id di una categoria
+ *   type        "all" · "expense" (uscite variabili) · "income" (entrate extra) · "auto" (fisse automatiche)
+ */
+export function filterTransactions(transactions, categories, { query = "", categoryId = "all", type = "all" } = {}) {
   const q = query.trim().toLowerCase();
+  const amountQ = /^\d+([.,]\d{1,2})?$/.test(q) ? q.replace(".", ",") : null;
   return transactions.filter((tx) => {
-    const matchCat = categoryId === "all" || tx.categoryId === categoryId;
-    if (!q) return matchCat;
+    if (categoryId !== "all" && tx.categoryId !== categoryId) return false;
+    if (type === "expense" && (tx.type !== "expense" || isAutoPosted(tx))) return false;
+    if (type === "income" && tx.type !== "income") return false;
+    if (type === "auto" && !isAutoPosted(tx)) return false;
+    if (!q) return true;
     const cat = categories.find((c) => c.id === tx.categoryId);
     const hay = `${tx.note || ""} ${cat ? cat.nome : ""}`.toLowerCase();
-    return matchCat && hay.includes(q);
+    if (hay.includes(q)) return true;
+    if (!amountQ) return false;
+    const euros = `${Math.floor(tx.amountCents / 100)},${String(tx.amountCents % 100).padStart(2, "0")}`;
+    return amountQ.includes(",") ? euros === amountQ.padEnd(euros.indexOf(",") + 3, "0") || euros.startsWith(amountQ) : euros.split(",")[0] === amountQ;
   });
 }
 

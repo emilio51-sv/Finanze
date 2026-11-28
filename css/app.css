@@ -292,6 +292,11 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .stepper-label b { font-size: 16px; font-weight: 600; text-transform: capitalize; }
 .stepper-label small { font-size: 12.5px; color: var(--ink3); }
 .filters { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 8px; margin: 12px 0 0; }
+.filters-2 { grid-template-columns: minmax(0, 1fr) auto; margin-top: 8px; }
+.export-btn { height: 48px; border-radius: 24px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; color: var(--acc-t); }
+.export-btn svg { width: 18px; height: 18px; }
+.results { font-size: 13px; color: var(--ink3); margin: 12px 4px 0; font-weight: 500; }
+.results:empty { display: none; }
 .field-inline { display: flex; align-items: center; gap: 8px; height: 48px; border-radius: 24px; padding: 0 16px; }
 .field-inline svg { width: 18px; height: 18px; color: var(--ink3); flex: none; }
 .field-inline input { flex: 1; min-width: 0; border: 0; background: none; font-size: 16px; outline: none; }

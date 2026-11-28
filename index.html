@@ -122,6 +122,11 @@
       <section id="view-movimenti" class="view hidden" aria-label="Movimenti">
         <h1 class="title-l">Movimenti</h1>
         <p class="page-sub money" id="mov-sub"></p>
+        <div class="seg" role="radiogroup" aria-label="Dove cercare" style="--n:2;margin-bottom:12px">
+          <label><input type="radio" name="mov-scope" value="cycle" checked><span>Questo ciclo</span></label>
+          <label><input type="radio" name="mov-scope" value="all"><span>Tutti i cicli</span></label>
+        </div>
+        <div id="mov-cycle-only">
         <div class="glass stepper">
           <button type="button" id="btn-month-prev" aria-label="Ciclo precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
           <div class="stepper-label"><b id="label-selected-month">—</b><small id="label-selected-range">—</small></div>
@@ -142,14 +147,22 @@
             <div><span>Entrate extra</span><b class="money pos-txt" id="mov-sum-in">0,00 €</b></div>
           </div>
         </article>
+        </div>
 
         <div class="filters" id="movimenti-filter-row">
           <label class="glass field-inline">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="input-search-tx" placeholder="Cerca nota o categoria" aria-label="Cerca nota o categoria" enterkeyhint="search">
+            <input type="search" id="input-search-tx" placeholder="Cerca nota, categoria o importo" aria-label="Cerca nota, categoria o importo" enterkeyhint="search">
           </label>
-          <select id="select-category-filter" class="glass select-glass" aria-label="Filtra per categoria"><option value="all">Tutte</option></select>
+          <select id="select-type-filter" class="glass select-glass" aria-label="Filtra per tipo">
+            <option value="all">Tutti i tipi</option><option value="expense">Uscite</option><option value="income">Entrate</option><option value="auto">Fisse automatiche</option>
+          </select>
         </div>
+        <div class="filters filters-2">
+          <select id="select-category-filter" class="glass select-glass" aria-label="Filtra per categoria"><option value="all">Tutte le categorie</option></select>
+          <button type="button" class="glass export-btn" id="btn-export-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>Esporta CSV</button>
+        </div>
+        <p class="results money" id="mov-results" aria-live="polite"></p>
 
         <div id="all-transactions-grouped"></div>
         <div id="tx-empty-state" class="glass card empty hidden" style="margin-top:12px"><b>Nessuna voce corrispondente</b>Prova a cambiare ricerca, categoria o ciclo.</div>

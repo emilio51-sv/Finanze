@@ -78,7 +78,8 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 ### B. Scheda "Movimenti"
 - **Selettore ciclo:** `‹ Mese ›` con intervallo date; il calcolo del mese di riferimento non salta più il 29–31.
 - **Spesa giornaliera:** barre dell'intero ciclo selezionato contro la media prevista, totale uscite ed entrate extra.
-- **Filtri:** ricerca su nota e nome categoria, filtro per categoria.
+- **Ricerca e filtri:** nel ciclo scelto o in tutti i cicli; testo su nota, categoria e importo ("12,50" o "250"); tipo (uscite, entrate extra, fisse automatiche) e categoria, con numero di risultati e saldo.
+- **Export CSV** dei movimenti filtrati (`core/csv.js`): separatore `;`, virgola decimale, date gg/mm/aaaa, BOM UTF-8, uscite negative, testi protetti dalle formule.
 - **Lista Raggruppata:** movimenti per giorno con subtotale. Tocco per modificare o eliminare (eliminazione annullabile).
 
 ### C. Scheda "Piano" (spese fisse e PAC)
