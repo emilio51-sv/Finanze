@@ -32,3 +32,5 @@ export const STATE_ICONS = {
 };
 export const STATE_LABELS = { ok: "In linea", warn: "Attenzione", over: "Sforato" };
 export const BACKSPACE_ICON = stroke('<path d="M20 6H9l-5 6 5 6h11zM12.5 9.5l5 5M17.5 9.5l-5 5"/>', 1.9);
+/** Movimento registrato in automatico da una spesa fissa. */
+export const REPEAT_ICON = stroke('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/>', 2.4);

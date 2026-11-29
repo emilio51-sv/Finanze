@@ -16,7 +16,7 @@ export function renderMovimentiView() {
   const current = state.monthOffset === 0;
   drawBars({ plot: $("#mc"), value: $("#mc-v"), sub: $("#mc-s") }, fin, current ? computeTodayQuota(fin, now).quotaCents : null);
   const nTx = fin.cycleTransactions.length;
-  $("#mov-sub").textContent = `${nTx} ${nTx === 1 ? "movimento" : "movimenti"} nel ciclo · uscite ${formatValuta(fin.variableExpensesCents)}`;
+  $("#mov-sub").textContent = `${nTx} ${nTx === 1 ? "movimento" : "movimenti"} nel ciclo · uscite ${formatValuta(fin.variableExpensesCents)}${fin.fixedPostedCents ? ` · fisse automatiche ${formatValuta(fin.fixedPostedCents)}` : ""}`;
   $("#mov-sum-out").textContent = formatValuta(fin.variableExpensesCents);
   $("#mov-sum-in").textContent = formatValuta(fin.extraIncomeCents);
 

@@ -47,13 +47,30 @@ function withDefaults(p, now) {
 
 /**
  * Passi specifici di versione, applicati in ordine a chi parte da una versione inferiore.
- * Per una v5: aggiungere { to: 5, run: (p) => ... } e alzare SCHEMA_VERSION.
+ * Per una nuova versione: aggiungere { to: N, run: (p, now) => ... } e alzare SCHEMA_VERSION.
  */
 const STEPS = [
   /* v4 introduce solo la pulizia di normalize(), che si applica sempre */
   { to: 4, run: (p) => p },
-  { to: 5, run: removeFirstLaunchPlaceholder }
+  { to: 5, run: removeFirstLaunchPlaceholder },
+  { to: 6, run: (p, now) => enableAutoPosting(p, now) }
 ];
+
+/**
+ * v6: le spese fisse mensili diventano automatiche da oggi in poi (mai a ritroso, così niente
+ * doppioni con ciò che l'utente ha già registrato a mano). Trimestrali e annuali restano
+ * manuali finché l'utente non indica la data del prossimo addebito: oggi non sappiamo il mese.
+ */
+export function enableAutoPosting(p, now) {
+  const today = toLocalDateString(now);
+  return {
+    ...p,
+    recurring: (p.recurring || []).map((r) => {
+      if (!isObj(r) || r.autoPost !== undefined) return r;
+      return { ...r, autoPost: (r.frequency || "monthly") === "monthly", startDate: null, postedThrough: today };
+    })
+  };
+}
 
 /** Massima distanza fra l'accredito fittizio e il primo stipendio vero perché lo si consideri un doppione. */
 const PLACEHOLDER_WINDOW_DAYS = 31;
@@ -120,7 +137,7 @@ export function migrate(parsed, now) {
   const fromVersion = detectVersion(parsed);
   const before = Array.isArray(parsed.quarantine) ? parsed.quarantine.length : 0;
   let data = withDefaults(parsed, now);
-  for (const step of STEPS) if (fromVersion < step.to) data = step.run(data);
+  for (const step of STEPS) if (fromVersion < step.to) data = step.run(data, now);
   data = { ...normalize(data), version: Math.max(SCHEMA_VERSION, fromVersion) };
   return { data, fromVersion, migrated: fromVersion < SCHEMA_VERSION, rejected: data.quarantine.length - before };
 }

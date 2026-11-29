@@ -7,6 +7,8 @@ import { migrate } from "./migrate.js";
 import { checkBackupShape, MAX_BACKUP_BYTES } from "./validate.js";
 import { closeElapsedCycles } from "../core/budget.js";
 import { getPayrollPayments } from "../core/cycle.js";
+import { pendingPostings } from "../core/recurring.js";
+import { toLocalDateString } from "../core/dates.js";
 
 export class Store {
   /**
@@ -86,6 +88,23 @@ export class Store {
   remove(listName, id) {
     this.data[listName] = this.data[listName].filter((x) => x.id !== id);
     this.save();
+  }
+
+  /**
+   * Registra gli addebiti automatici delle spese fisse dovuti fino a oggi.
+   * @returns {object[]} i movimenti creati
+   */
+  postDueRecurring() {
+    const now = this.now();
+    const posted = pendingPostings(this.data, now);
+    const today = toLocalDateString(now);
+    let changed = posted.length > 0;
+    this.data.recurring.forEach((r) => {
+      if (r.autoPost && r.postedThrough !== today && (!r.postedThrough || r.postedThrough < today)) { r.postedThrough = today; changed = true; }
+    });
+    if (posted.length) this.data.transactions.unshift(...posted);
+    if (changed) this.save();
+    return posted;
   }
 
   /* ---------- parametri ---------- */

@@ -12,6 +12,8 @@ import {
 } from "../core/budget.js";
 import { createTxElement, goalElement } from "./items.js";
 import { drawBalance, drawBars } from "./charts.js";
+import { upcomingDues, isAutoPosted } from "../core/recurring.js";
+import { toLocalDateString } from "../core/dates.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -143,9 +145,24 @@ export function renderHome() {
   const hasSalary = getPayrollPayments(store.data.settings).some((p) => p.amountCents > 0);
   $("#onboard-card").classList.toggle("hidden", hasSalary);
 
+  renderUpcoming(now);
   renderCategories(fin);
   renderHomeGoals();
   renderRecentList(getRecentTransactions(store.data.transactions, 5));
+}
+
+/* ---------- addebiti automatici: oggi e domani ---------- */
+function renderUpcoming(now) {
+  const { data } = ctx.store;
+  const todayStr = toLocalDateString(now);
+  const today = data.transactions.filter((t) => isAutoPosted(t) && t.date === todayStr);
+  const tomorrow = upcomingDues(data, now, 1);
+  const card = $("#upcoming-card");
+  card.classList.toggle("hidden", !today.length && !tomorrow.length);
+  const cat = (id) => data.categories.find((c) => c.id === id) || { key: "varie" };
+  const row = (name, catId, amount, sub) => `<div class="item" style="--c:${catColor(cat(catId).key)}"><span class="ic">${ICONS[cat(catId).key] || ICONS.varie}</span><span class="item-meta"><span class="item-title">${escapeHtml(name)}</span><span class="item-sub">${sub}</span></span><span class="item-amt money">−${formatValuta(amount)}</span></div>`;
+  card.innerHTML = (tomorrow.length ? `<p class="eyebrow">Domani in automatico</p>${tomorrow.map(({ recurring: r }) => row(r.name, r.categoryId, r.amountCents, "spesa fissa · già accantonata")).join("")}` : "")
+    + (today.length ? `<p class="eyebrow">Registrate oggi in automatico</p>${today.map((t) => row(t.note, t.categoryId, t.amountCents, "non riduce la quota di oggi")).join("")}` : "");
 }
 
 /* ---------- categorie ---------- */

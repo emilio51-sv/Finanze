@@ -31,7 +31,7 @@ describe("migrazioni", () => {
     assert.equal(rejected, 0);
     assert.equal(data.version, SCHEMA_VERSION);
     assert.deepEqual(data.transactions, before.transactions);
-    assert.deepEqual(data.recurring, before.recurring);
+    assert.deepEqual(data.recurring.map(({ autoPost, startDate, postedThrough, ...r }) => r), before.recurring);
     assert.deepEqual(data.goals, before.goals);
     assert.deepEqual(data.settings.payrollPayments, before.settings.payrollPayments);
     const a = computeFinancials(before, NOW), b = computeFinancials(data, NOW);
@@ -270,6 +270,26 @@ describe("Store", () => {
     assert.ok(s.data.settings.lastBackupDate);
     s.clearAll();
     assert.deepEqual(storage.dump(), {});
+  });
+});
+
+describe("v6: spese fisse automatiche", () => {
+  test("le mensili diventano automatiche da oggi, le altre restano manuali", () => {
+    const { data } = migrate(richData(), NOW);
+    const [auto, ann] = data.recurring;
+    assert.deepEqual([auto.autoPost, auto.startDate, auto.postedThrough], [true, null, "2026-11-28"]);
+    assert.deepEqual([ann.autoPost, ann.postedThrough], [false, "2026-11-28"]);
+  });
+
+  test("valori non validi vengono ripuliti, recurringId resta sui movimenti", () => {
+    const d = richData();
+    d.version = 6;
+    d.recurring[0] = { ...d.recurring[0], autoPost: "sì", startDate: "2026-02-31", postedThrough: 5 };
+    d.transactions.push({ id: "auto_x", type: "expense", amountCents: 100, categoryId: "auto", date: "2026-11-15", recurringId: "rec_auto" });
+    const { data } = migrate(d, NOW);
+    assert.deepEqual([data.recurring[0].autoPost, data.recurring[0].startDate, data.recurring[0].postedThrough], [false, null, null]);
+    assert.equal(data.transactions.find((t) => t.id === "auto_x").recurringId, "rec_auto");
+    assert.equal("recurringId" in data.transactions[0], false);
   });
 });
 

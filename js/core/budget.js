@@ -6,10 +6,12 @@
  * Budget di oggi = max(0, disponibile / giorni rimanenti, oggi incluso)
  */
 import { toLocalDateString, addDays, dayIndex } from "./dates.js";
+import { isAutoPosted } from "./recurring.js";
 import { getPayrollPayments, getPayrollCycle, getDaysMetrics, getOffsetDate, cycleEndBefore } from "./cycle.js";
 
 const sum = (list) => list.reduce((acc, t) => acc + t.amountCents, 0);
-const isExpense = (t) => t.type === "expense";
+/** Spesa variabile: le uscite registrate in automatico dalle spese fisse sono già coperte dalla quota fissa. */
+const isExpense = (t) => t.type === "expense" && !isAutoPosted(t);
 const isIncome = (t) => t.type === "income";
 
 /** Quota mensile di una spesa fissa: annuale /12, trimestrale /3, altrimenti mensile. */
@@ -109,6 +111,7 @@ export function computeFinancials(data, refDate) {
   const totalInflow = baseIncome + extraIncomeCents;
   const { risparmiCents, debitoCents } = calculateHistoricalReserves(data, cycle, monthlyFixedCents, monthlyPacCents);
   const availableCents = totalInflow - debitoCents - monthlyPacCents - monthlyFixedCents - variableExpensesCents;
+  const fixedPostedCents = sum(cycleTx.filter(isAutoPosted));
   const dailyBudgetCents = availableCents > 0 ? Math.floor(availableCents / daysRemaining) : 0;
   const budgetVariabilePianificato = Math.max(0, totalInflow - debitoCents - monthlyPacCents - monthlyFixedCents);
   const spesaAttesaAdOggi = budgetVariabilePianificato > 0 ? Math.round((budgetVariabilePianificato / totalDays) * daysPassed) : 0;
@@ -116,7 +119,7 @@ export function computeFinancials(data, refDate) {
   return {
     cycle, totalDays, daysPassed, daysRemaining, baseIncome, extraIncomeCents,
     monthlyPacCents, monthlyFixedCents, variableExpensesCents, risparmiCents, debitoCents, availableCents,
-    dailyBudgetCents, budgetVariabilePianificato, differenzaRitmoCents, cycleTransactions: cycleTx
+    dailyBudgetCents, budgetVariabilePianificato, differenzaRitmoCents, fixedPostedCents, cycleTransactions: cycleTx
   };
 }
 
@@ -216,7 +219,7 @@ export function groupByDay(transactions) {
   return Object.keys(groups).sort().reverse().map((date) => ({
     date,
     items: groups[date],
-    netCents: groups[date].reduce((acc, t) => acc + (isExpense(t) ? t.amountCents : -t.amountCents), 0)
+    netCents: groups[date].reduce((acc, t) => acc + (t.type === "expense" ? t.amountCents : -t.amountCents), 0)
   }));
 }
 
