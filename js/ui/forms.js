@@ -13,6 +13,7 @@ import { goalPlan } from "../core/goals.js";
 import { monthlyShare } from "../core/budget.js";
 import { parseItalianSpokenAmount } from "../core/voice.js";
 import { parseAmountInput } from "../data/validate.js";
+import { previewClosedChange, describeClosedChange, isInClosedCycle, rebuildSnapshots } from "../core/closed.js";
 
 const newId = (prefix) => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : `${prefix}_${Date.now()}`);
 
@@ -61,6 +62,25 @@ function draftTx() {
   };
 }
 
+/**
+ * Anteprima sui cicli già chiusi: il movimento in preparazione (o la sua eliminazione)
+ * tocca un ciclo chiuso? Allora ne ricalcolo il saldo e il riporto.
+ * @returns {object|null} null se non tocca cicli chiusi
+ */
+function closedPreview(draft, remove = false) {
+  const data = ctx.store.data, now = new Date();
+  const existing = data.transactions.find((t) => t.id === draft.id);
+  const touches = isInClosedCycle(data, draft.date, now) || (existing && isInClosedCycle(data, existing.date, now));
+  if (!touches) return null;
+  return previewClosedChange(data, (d) => {
+    d.transactions = d.transactions.filter((t) => t.id !== draft.id);
+    if (!remove && draft.amountCents) d.transactions.unshift(draft);
+  }, now);
+}
+
+/** Dopo un annullamento: le fotografie tornano a seguire i movimenti. */
+function resyncClosed() { ctx.store.setSnapshots(rebuildSnapshots(ctx.store.data, new Date())); }
+
 /** Quota di oggi se il movimento in preparazione fosse già registrato. */
 function quotaWith(draft) {
   const data = ctx.store.data;
@@ -93,6 +113,14 @@ function updateTx() {
   $("#tx-mini-u").style.left = `${Math.min(w0, w1) * 100}%`;
   $("#tx-mini-u").style.width = `${Math.abs(w0 - w1) * 100}%`;
   previewHero(touchesToday ? next : null);
+
+  const pv = closedPreview(draft);
+  const note = $("#tx-closed-note");
+  note.classList.toggle("hidden", !pv);
+  if (pv) {
+    const text = c ? describeClosedChange(pv) : "";
+    note.innerHTML = `<b>Data in un ciclo già chiuso.</b> ${c ? (text ? `Salvando: ${escapeHtml(text)}.` : "Il saldo di quel ciclo non cambia.") : "Salvando, il saldo di quel ciclo e il riporto si ricalcolano."}`;
+  }
 
   const save = $("#btn-save-tx");
   save.disabled = !c;
@@ -156,17 +184,22 @@ function submitTx(e) {
   const txData = draftTx();
   const editing = Boolean($("#tx-edit-id").value);
   const spentBefore = spentByCategory();
+  const pv = closedPreview(txData);
+  const closedText = pv ? describeClosedChange(pv) : "";
   if (editing) {
     store.updateTx(txData);
-    actions.showToast("Movimento aggiornato");
+    if (pv) store.setSnapshots(pv.data.cycleSnapshots);
+    actions.showToast(closedText ? `Movimento aggiornato · ${closedText}` : "Movimento aggiornato");
   } else {
     store.addTx(txData);
+    if (pv) store.setSnapshots(pv.data.cycleSnapshots);
     if (txData.date === toLocalDateString(new Date())) notifyLogged();
     const cat = store.data.categories.find((c) => c.id === txData.categoryId);
     const label = txData.type === "income" ? "Entrata" : (store.data.settings.quickMode || !cat ? "Spesa" : cat.nome);
     const notice = txData.type === "expense" ? limitNotice(spentBefore, txData.categoryId) : "";
-    actions.showToast(`${formatValuta(txData.amountCents)} · ${label}${notice}`, () => {
+    actions.showToast(`${formatValuta(txData.amountCents)} · ${label}${notice}${closedText ? ` · ${closedText}` : ""}`, () => {
       store.removeTx(txData.id);
+      if (pv) resyncClosed();
       actions.renderAll();
     });
   }
@@ -179,12 +212,17 @@ function submitTx(e) {
 function deleteTx() {
   const { store, actions } = ctx;
   const id = $("#tx-edit-id").value;
+  const tx = id && store.findTx(id);
+  const pv = tx ? closedPreview(tx, true) : null;
   const res = id && store.removeTx(id);
   if (!res) return;
+  if (pv) store.setSnapshots(pv.data.cycleSnapshots);
+  const closedText = pv ? describeClosedChange(pv) : "";
   closeAllModals();
   actions.renderAll();
-  actions.showToast("Movimento eliminato", () => {
+  actions.showToast(closedText ? `Movimento eliminato · ${closedText}` : "Movimento eliminato", () => {
     store.restoreTx(res);
+    if (pv) resyncClosed();
     actions.renderAll();
   });
 }

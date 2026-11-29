@@ -126,6 +126,9 @@ export class Store {
     this.data.settings.payrollPayments = payments.sort((a, b) => a.date.localeCompare(b.date));
   }
 
+  /** Sostituisce le fotografie dei cicli chiusi (dopo un ricalcolo per modifiche a posteriori). */
+  setSnapshots(snapshots) { this.data.cycleSnapshots = snapshots; this.save(); }
+
   /** Congela i cicli conclusi fino a oggi. @returns {boolean} vero se ha aggiunto fotografie */
   closeElapsedCycles() {
     const { snapshots, changed } = closeElapsedCycles(this.data, this.now());

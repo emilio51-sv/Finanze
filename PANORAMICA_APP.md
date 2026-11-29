@@ -148,3 +148,6 @@ Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'int
 - **Movimenti**: ciclo selezionato con grafico della spesa giornaliera, archivio "Cicli passati" (tocca per riaprire il riepilogo), ricerca, filtri ed esporta CSV.
 - **Piano**: riepilogo, stipendio e ciclo, risparmio mensile (con i risparmi accantonati), spese fisse, obiettivi, limiti per categoria.
 - **Menu** (avatar): solo preferenze: aspetto, modalità rapida, numerino sull'icona, promemoria, backup, azzeramento.
+
+## Modifiche a cicli chiusi (`core/closed.js`)
+Movimenti e stipendi si possono inserire, modificare o eliminare anche con una data passata. Se toccano un ciclo già chiuso, le fotografie dei cicli (`cycleSnapshots`) si ricalcolano sui movimenti attuali mantenendo le regole di allora (quota delle spese fisse, accantonamento, risparmio mensile); il riporto (risparmi o debito) sui cicli successivi si aggiorna. Uno stipendio con data passata può dividere un ciclo chiuso in due: il nuovo ciclo eredita le regole di quello che lo conteneva. Prima di salvare, il foglio della spesa e il riquadro dello stipendio mostrano cosa cambia; dopo, l'avviso lo ripete (con Annulla per le spese).

@@ -9,6 +9,7 @@ import { parseAmountInput } from "../data/validate.js";
 import { Store } from "../data/store.js";
 import { renderReminder } from "./reminder.js";
 import { renderBadgeSetting } from "./badge.js";
+import { previewClosedChange, describeClosedChange } from "../core/closed.js";
 
 /** Stipendio e ciclo: il riquadro sta nel Piano, la logica di salvataggio resta qui. */
 export function renderSalary() {
@@ -25,6 +26,7 @@ export function renderSalary() {
   const lbl = `Ciclo attuale: ${cycle.start.toLocaleDateString("it-IT", f)} – ${cycle.end.toLocaleDateString("it-IT", f)}`;
   $("#cfg-salary-cycle-label").textContent = lbl;
   $("#menu-cycle").textContent = lbl;
+  renderSalaryNote();
 }
 
 export function renderImpostazioniView() {
@@ -55,6 +57,32 @@ export function applyQuickModeUI() {
   if (isQuick) $("#select-category-filter").value = "all";
 }
 
+/** Lo stipendio scritto nei campi, se valido. */
+function salaryDraft() {
+  const date = $("#cfg-salary-date").value;
+  const raw = $("#cfg-cycle-salary").value.trim();
+  if (!date || !raw) return null;
+  const { cents, error } = parseAmountInput(raw, { allowZero: true });
+  return error ? null : { date, amountCents: cents };
+}
+
+/** Cosa cambia nei cicli chiusi registrando questo stipendio (anche con data passata). */
+function salaryPreview(payment) {
+  if (!payment) return null;
+  return previewClosedChange(ctx.store.data, (d) => {
+    const list = (d.settings.payrollPayments || []).filter((p) => p.date !== payment.date);
+    d.settings.payrollPayments = [...list, payment].sort((a, b) => a.date.localeCompare(b.date));
+  }, new Date());
+}
+
+function renderSalaryNote() {
+  const pv = salaryPreview(salaryDraft());
+  const text = pv ? describeClosedChange(pv) : "";
+  const note = $("#salary-closed-note");
+  note.classList.toggle("hidden", !text);
+  note.innerHTML = text ? `<b>Salvando:</b> ${text}.` : "";
+}
+
 function saveSalarySettings() {
   const { store, actions } = ctx;
   const salaryDate = $("#cfg-salary-date").value;
@@ -71,12 +99,15 @@ function saveSalarySettings() {
     cents = parsed.cents;
   }
   field.classList.remove("is-error");
+  const pv = raw ? salaryPreview({ date: salaryDate, amountCents: cents }) : null;
   if (raw) store.upsertPayrollPayment({ date: salaryDate, amountCents: cents });
-  store.closeElapsedCycles();
+  if (pv && pv.changes.length) store.setSnapshots(pv.data.cycleSnapshots);
+  else store.closeElapsedCycles();
   store.save();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   actions.renderAll();
-  actions.showToast("Parametri salvati");
+  const text = pv ? describeClosedChange(pv) : "";
+  actions.showToast(text ? `Stipendio salvato · ${text}` : "Stipendio salvato");
 }
 
 function downloadBackup() {
@@ -129,7 +160,9 @@ export function initMenu() {
   $("#cfg-salary-date").addEventListener("change", (event) => {
     const existing = getPayrollPayments(store.data.settings).find((p) => p.date === event.target.value);
     $("#cfg-cycle-salary").value = existing ? centsToInput(existing.amountCents) : "";
+    renderSalaryNote();
   });
+  $("#cfg-cycle-salary").addEventListener("input", renderSalaryNote);
 
   $("#cfg-quick-mode").addEventListener("change", (e) => {
     store.setSetting("quickMode", e.target.checked);

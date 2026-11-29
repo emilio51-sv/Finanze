@@ -224,6 +224,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .sum-hero p { color: var(--ink2); font-size: 14.5px; margin-top: 6px; }
 .sum-cats { margin: 12px 0; }
 .sum-cats .row { min-height: 44px; font-size: 15px; }
+.closed-note { font-size: 13.5px; line-height: 1.45; color: var(--ink2); background: var(--field); border-radius: 14px; padding: 10px 12px; margin: 8px 0 4px; }
+.closed-note b { color: var(--ink); }
 .row.total span { font-weight: 600; color: var(--ink); }
 .row.total b { font-size: 19px; }
 .saving-big { font-size: 34px; font-weight: 600; letter-spacing: -.03em; margin: 6px 0 4px; }
