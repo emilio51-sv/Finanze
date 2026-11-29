@@ -3,7 +3,7 @@ import { $, $$, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
 import { ICONS, INCOME_COLOR } from "./icons.js";
 import { formatValuta } from "../core/money.js";
-import { computeFinancials, getMonthlyFixedCents, getSavingSplit } from "../core/budget.js";
+import { computeFinancials, getMonthlyFixedCents, getSavingSplit, SAVING_LATE_DAYS } from "../core/budget.js";
 import { openSheet, closeAllModals } from "./sheets.js";
 import { centsToInput } from "../core/money.js";
 import { parseAmountInput } from "../data/validate.js";
@@ -45,15 +45,23 @@ function renderSaving() {
   if (funded.length) parts.push(`Ne fanno parte: ${funded.map((g) => `${escapeHtml(g.name)} (${formatValuta(g.monthlyCents)})`).join(", ")}.`);
   if (s.exceedsCents) parts.push(`<span class="neg-txt">Gli obiettivi collegati chiedono ${formatValuta(s.exceedsCents)} in più: si accantonano ${formatValuta(s.savingCents)}.</span>`);
   else if (set && funded.length) parts.push(`Restano liberi ${formatValuta(s.freeSavingCents)}.`);
-  if (!set && !funded.length) parts.push("Imposta una cifra e la quota di ogni giorno si abbassa di conseguenza.");
+  if (!set && !funded.length && !data.settings.pendingSaving) parts.push("Imposta una cifra e la quota di ogni giorno si abbassa di conseguenza.");
+  const pending = data.settings.pendingSaving;
+  if (pending) parts.push(`<b>Dal prossimo ciclo: ${pending.cents ? formatValuta(pending.cents) : "nessun risparmio"}.</b>`);
   $("#saving-detail").innerHTML = parts.join(" ");
 }
 
+const savingWhen = () => document.querySelector('input[name="saving-when"]:checked').value;
+
 function openSaving() {
-  const set = ctx.store.data.settings.monthlySavingCents || 0;
-  $("#saving-input").value = set ? centsToInput(set) : "";
+  const { settings } = ctx.store.data;
+  const set = settings.monthlySavingCents || 0;
+  const shown = settings.pendingSaving ? settings.pendingSaving.cents : set;
+  $("#saving-input").value = shown ? centsToInput(shown) : "";
+  const late = computeFinancials(ctx.store.data, new Date()).daysRemaining <= SAVING_LATE_DAYS;
+  document.querySelector(`input[name="saving-when"][value="${late || settings.pendingSaving ? "next" : "now"}"]`).checked = true;
   $("#saving-input").parentElement.classList.remove("is-error");
-  $("#btn-delete-saving").classList.toggle("hidden", !set);
+  $("#btn-delete-saving").classList.toggle("hidden", !set && !settings.pendingSaving);
   savingHint();
   openSheet($("#modal-saving"));
   setTimeout(() => $("#saving-input").focus(), 140);
@@ -65,8 +73,14 @@ function savingHint() {
   const { cents, error } = raw ? parseAmountInput(raw) : { cents: 0, error: null };
   if (error) { $("#saving-hint").textContent = ""; return; }
   const data = ctx.store.data;
+  if (savingWhen() === "next") {
+    const cur = computeFinancials(data, new Date());
+    $("#saving-hint").textContent = `Questo ciclo resta com'è (ancora ${cur.daysRemaining} ${cur.daysRemaining === 1 ? "giorno" : "giorni"}). Dal prossimo stipendio metterai da parte ${formatValuta(cents)} a ciclo.`;
+    return;
+  }
   const fin = computeFinancials({ ...data, settings: { ...data.settings, monthlySavingCents: cents } }, new Date());
-  $("#saving-hint").textContent = `Spendibile nel ciclo: ${formatValuta(fin.budgetVariabilePianificato)}, circa ${formatValuta(Math.floor(fin.budgetVariabilePianificato / fin.totalDays))} al giorno.`;
+  const perDay = fin.availableCents > 0 ? Math.floor(fin.availableCents / fin.daysRemaining) : 0;
+  $("#saving-hint").textContent = `Da subito: spendibile nel ciclo ${formatValuta(fin.budgetVariabilePianificato)}; per i ${fin.daysRemaining} giorni rimasti circa ${formatValuta(perDay)} al giorno.`;
 }
 
 function saveSaving(e) {
@@ -75,10 +89,20 @@ function saveSaving(e) {
   const { cents, error } = raw ? parseAmountInput(raw) : { cents: 0, error: null };
   $("#saving-input").parentElement.classList.toggle("is-error", Boolean(error));
   if (error) return;
-  ctx.store.setSetting("monthlySavingCents", cents);
+  const { store } = ctx;
+  const label = cents ? formatValuta(cents) : "nessun risparmio";
+  if (savingWhen() === "next" && cents !== (store.data.settings.monthlySavingCents || 0)) {
+    const afterCycle = computeFinancials(store.data, new Date()).cycle.startStr;
+    store.setSetting("pendingSaving", { cents, afterCycle });
+    ctx.actions.showToast(`Dal prossimo ciclo: ${label}`);
+  } else {
+    const same = cents === (store.data.settings.monthlySavingCents || 0) && savingWhen() === "next";
+    store.data.settings.pendingSaving = null;
+    store.setSetting("monthlySavingCents", cents);
+    ctx.actions.showToast(same ? "Risparmio mensile invariato" : cents ? `Risparmio mensile: ${label}, da subito` : "Risparmio mensile tolto");
+  }
   closeAllModals();
   ctx.actions.renderAll();
-  ctx.actions.showToast(cents ? `Risparmio mensile: ${formatValuta(cents)}` : "Risparmio mensile tolto");
 }
 
 export function renderFisseView() {
@@ -113,6 +137,7 @@ export function initFisse() {
   $("#btn-open-saving").addEventListener("click", openSaving);
   $("#form-saving").addEventListener("submit", saveSaving);
   $("#saving-input").addEventListener("input", savingHint);
+  document.querySelectorAll('input[name="saving-when"]').forEach((r) => r.addEventListener("change", savingHint));
   $("#btn-delete-saving").addEventListener("click", () => { $("#saving-input").value = ""; $("#form-saving").requestSubmit(); });
   $$("[data-goto]").forEach((b) => b.addEventListener("click", () => {
     ctx.actions.switchTab("fisse");

@@ -71,7 +71,9 @@ const STEPS = [
     ...p,
     settings: { ...p.settings, monthlySavingCents: 0 },
     goals: (p.goals || []).map((g) => (isObj(g) && g.fromSaving === undefined ? { ...g, fromSaving: false } : g))
-  }) }
+  }) },
+  /* v13: nessun cambio di risparmio in attesa */
+  { to: 13, run: (p) => ({ ...p, settings: { ...p.settings, pendingSaving: null } }) }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -149,6 +151,8 @@ export function normalize(p) {
   settings.reminder = cleanReminder(settings.reminder);
   settings.appBadge = settings.appBadge === true;
   if (!isValidCents(settings.monthlySavingCents, { allowZero: true })) settings.monthlySavingCents = 0;
+  const ps = settings.pendingSaving;
+  settings.pendingSaving = isObj(ps) && isValidCents(ps.cents, { allowZero: true }) && isDateString(ps.afterCycle) ? { cents: ps.cents, afterCycle: ps.afterCycle } : null;
   const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected];
   return {
     ...p,

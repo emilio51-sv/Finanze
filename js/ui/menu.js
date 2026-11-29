@@ -101,7 +101,7 @@ function saveSalarySettings() {
   field.classList.remove("is-error");
   const pv = raw ? salaryPreview({ date: salaryDate, amountCents: cents }) : null;
   if (raw) store.upsertPayrollPayment({ date: salaryDate, amountCents: cents });
-  if (pv && pv.changes.length) store.setSnapshots(pv.data.cycleSnapshots);
+  if (pv && pv.changes.length) { store.setSnapshots(pv.data.cycleSnapshots); store.applyPendingSaving(); }
   else store.closeElapsedCycles();
   store.save();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();

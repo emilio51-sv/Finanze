@@ -44,6 +44,22 @@ export function getSavingSplit(data) {
   };
 }
 
+/** Negli ultimi giorni del ciclo un nuovo risparmio parte, di norma, dal ciclo successivo. */
+export const SAVING_LATE_DAYS = 7;
+
+/**
+ * Un risparmio fissato "dal prossimo ciclo" diventa effettivo quando inizia un ciclo dopo
+ * quello in cui è stato scelto. Va applicato dopo aver chiuso i cicli finiti, così il ciclo
+ * che si chiude tiene il risparmio vecchio.
+ * @returns {object|null} le nuove impostazioni, o null se non c'è nulla da applicare
+ */
+export function duePendingSaving(settings, refDate) {
+  const p = settings.pendingSaving;
+  if (!p) return null;
+  if (getPayrollCycle(settings, refDate).startStr <= p.afterCycle) return null;
+  return { ...settings, monthlySavingCents: p.cents, pendingSaving: null };
+}
+
 /** Totale messo da parte a inizio ciclo: risparmio mensile più obiettivi che non ne fanno parte. */
 export function getMonthlyPacCents(data) {
   const s = getSavingSplit(data);

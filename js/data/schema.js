@@ -17,8 +17,9 @@
  *  10    promemoria serale: `settings.reminder` { enabled, hour, endpoint }
  *  11    `settings.appBadge`: quota di oggi sul numerino dell'icona
  *  12    risparmio mensile: `settings.monthlySavingCents`; `goals[].fromSaving` (quota presa dal risparmio)
+ *  13    `settings.pendingSaving` { cents, afterCycle }: nuovo risparmio che parte dal prossimo ciclo
  */
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -42,7 +43,7 @@ export const DEFAULT_CATEGORIES = [
 export const DEFAULT_SETTINGS = {
   salaryDay: 28, monthlyIncomeCents: 0, monthlySalaries: {}, lastBackupDate: null,
   quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false, lastSummarySeen: null,
-  reminder: { enabled: false, hour: 21, endpoint: null }, appBadge: false, monthlySavingCents: 0
+  reminder: { enabled: false, hour: 21, endpoint: null }, appBadge: false, monthlySavingCents: 0, pendingSaving: null
 };
 
 export const DEFAULT_RECURRING = [{ id: "rec_auto", name: "Rata Auto", amountCents: 25000, frequency: "monthly", day: 15, categoryId: "auto", active: true, autoPost: false, startDate: null, postedThrough: null }];
