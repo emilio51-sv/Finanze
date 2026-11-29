@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#D8D9DC">
   <title>APEX</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -38,21 +38,14 @@
   <!-- Apertura: logo APEX animato per circa un secondo, poi dissolvenza (solo CSS, si chiude anche se lo script non parte) -->
   <div class="splash" id="splash" aria-hidden="true">
     <svg class="splash-logo" viewBox="0 0 100 100" width="112" height="112">
-      <defs>
-        <linearGradient id="sp-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DADDE2"/><stop offset=".34" stop-color="#8F949C"/><stop offset=".52" stop-color="#BEC2C8"/><stop offset=".78" stop-color="#6C7179"/><stop offset="1" stop-color="#8D929A"/></linearGradient>
-        <radialGradient id="sp-h" cx=".26" cy=".16" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        <filter id="sp-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#14161B" flood-opacity=".38"/></filter>
-        <clipPath id="sp-k"><rect width="100" height="100" rx="22.4"/></clipPath>
-      </defs>
-      <g clip-path="url(#sp-k)"><rect width="100" height="100" fill="url(#sp-m)"/><rect width="100" height="100" fill="url(#sp-h)"/>
-        <g filter="url(#sp-s)">
-          <path class="sp-leg" d="M28 81L50 22" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
-          <path class="sp-leg sp-leg2" d="M72 81L50 22" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
-          <rect x="24" y="55" width="52" height="15" rx="7.5" fill="rgba(36,40,48,.42)" stroke="rgba(255,255,255,.85)" stroke-width="1.1"/>
-          <rect class="sp-fill" x="27.5" y="58.5" width="28" height="8" rx="4" fill="#fff"/>
-          <rect class="sp-tick" x="58" y="53" width="3.2" height="19" rx="1.6" fill="#D8231A"/>
-        </g></g>
-      <rect x=".4" y=".4" width="99.2" height="99.2" rx="22" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+      <defs><linearGradient id="sp-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9E7E1"/></linearGradient><clipPath id="sp-k"><rect width="100" height="100" rx="22.4"/></clipPath></defs>
+      <g clip-path="url(#sp-k)"><rect width="100" height="100" fill="url(#sp-m)"/>
+        <rect class="sp-coin" style="animation-delay:0.00s" x="18" y="72" width="64" height="10.5" rx="5.25" fill="#0B0B0D"/>
+        <rect class="sp-coin" style="animation-delay:0.11s" x="26" y="58" width="48" height="10.5" rx="5.25" fill="#0B0B0D"/>
+        <rect class="sp-coin" style="animation-delay:0.22s" x="34" y="44" width="32" height="10.5" rx="5.25" fill="#0B0B0D"/>
+        <rect class="sp-coin" style="animation-delay:0.33s" x="42" y="30" width="16" height="10.5" rx="5.25" fill="#D8231A"/>
+      </g>
+      <rect x=".4" y=".4" width="99.2" height="99.2" rx="22" fill="none" stroke="#000" stroke-opacity=".08" stroke-width=".8"/>
     </svg>
     <span class="splash-word">APEX</span>
   </div>
@@ -95,6 +88,15 @@
             <div class="backup-nav"><button type="button" class="btn" id="backup-card-later">Più tardi</button><button type="button" class="btn btn-primary" id="backup-card-save">Salva backup</button></div>
           </article>
           <article class="glass card upcoming hidden" id="upcoming-card" aria-live="polite"></article>
+          <article class="glass card saved-card" id="saved-card" aria-labelledby="saved-title">
+            <div class="card-h"><h2 id="saved-title">Risparmiato finora</h2><small id="saved-cycles"></small></div>
+            <p class="saved-big money" id="saved-total">0,00 €</p>
+            <div class="saved-split" id="saved-split">
+              <div><span>Risparmio mensile tenuto</span><b class="money" id="saved-saving">0,00 €</b></div>
+              <div><span>Avanzi dei cicli</span><b class="money" id="saved-surplus">0,00 €</b></div>
+            </div>
+            <p class="card-note hidden" id="saved-empty">Cresce a ogni ciclo chiuso: il risparmio mensile che riesci a tenere più quello che avanza.</p>
+          </article>
           <article class="glass card">
             <div class="card-h"><span class="card-h-start"><h2>Saldo del ciclo</h2><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></span><span>tocca e scorri</span></div>
             <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
@@ -175,15 +177,15 @@
         <div class="filters" id="movimenti-filter-row">
           <label class="glass field-inline">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="input-search-tx" placeholder="Cerca nota, categoria o importo" aria-label="Cerca nota, categoria o importo" enterkeyhint="search">
+            <input type="search" id="input-search-tx" placeholder="Cerca movimenti" aria-label="Cerca per nota, categoria o importo" enterkeyhint="search">
           </label>
-          <select id="select-type-filter" class="glass select-glass" aria-label="Filtra per tipo">
-            <option value="all">Tutti i tipi</option><option value="expense">Uscite</option><option value="income">Entrate</option><option value="auto">Fisse automatiche</option>
-          </select>
+          <button type="button" class="glass export-btn" id="btn-export-csv" aria-label="Esporta in CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></button>
         </div>
         <div class="filters filters-2">
-          <select id="select-category-filter" class="glass select-glass" aria-label="Filtra per categoria"><option value="all">Tutte le categorie</option></select>
-          <button type="button" class="glass export-btn" id="btn-export-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>Esporta CSV</button>
+          <span class="select-box"><select id="select-type-filter" class="glass select-glass" aria-label="Filtra per tipo">
+            <option value="all">Tipo</option><option value="expense">Uscite</option><option value="income">Entrate</option><option value="auto">Automatiche</option>
+          </select></span>
+          <span class="select-box"><select id="select-category-filter" class="glass select-glass" aria-label="Filtra per categoria"><option value="all">Categoria</option></select></span>
         </div>
         <p class="results money" id="mov-results" aria-live="polite"></p>
 

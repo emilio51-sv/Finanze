@@ -23,7 +23,7 @@ describe("riepilogo di fine ciclo", () => {
     assert.deepEqual(s.categories.map((c) => [c.id, c.cents, c.prevCents]), [["carburante", 2000, 0]]);
     assert.deepEqual(s.rising.map((c) => c.id), ["carburante"]);
     assert.equal(s.tip.kind, "rising");
-    assert.match(s.tip.text, /Benzina è cresciuta di 20,00 €/);
+    assert.match(s.tip.text, /Benzina è cresciuta di 20,00\s€/);
   });
 
   test("ciclo in rosso: consiglio sulla voce più pesante", () => {
