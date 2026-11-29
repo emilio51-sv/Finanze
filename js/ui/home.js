@@ -7,6 +7,7 @@ import { ctx } from "./context.js";
 import { ICONS, STATE_ICONS, STATE_BADGES, STATE_LABELS, catColor } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { renderHelpHint } from "./tour.js";
+import { cumulativeSavings } from "../core/summary.js";
 import { renderBackupCard } from "./backup.js";
 import {
   computeFinancials, computeForecast, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
@@ -135,6 +136,7 @@ export function renderHome() {
 
   $("#val-sum-entrate").textContent = formatValuta(fin.baseIncome + fin.extraIncomeCents);
   $("#val-risparmi-accantonati").textContent = formatValuta(fin.risparmiCents);
+  renderSaved(fin);
   const debt = $("#val-debito-precedente");
   debt.textContent = fin.debitoCents > 0 ? `−${formatValuta(fin.debitoCents)}` : formatValuta(0);
   debt.className = `money ${fin.debitoCents > 0 ? "neg-txt" : "muted"}`;
@@ -151,6 +153,17 @@ export function renderHome() {
   renderUpcoming(now);
   renderCategories(fin);
   renderRecentList(getRecentTransactions(store.data.transactions, 5));
+}
+
+/* ---------- risparmiato finora ---------- */
+function renderSaved(fin) {
+  const s = cumulativeSavings(ctx.store.data.cycleSnapshots, fin.cycle.startStr, fin.risparmiCents);
+  $("#saved-total").textContent = formatValuta(s.totalCents);
+  $("#saved-saving").textContent = formatValuta(s.savingCents);
+  $("#saved-surplus").textContent = formatValuta(s.surplusCents);
+  $("#saved-cycles").textContent = s.cycles ? `${s.cycles} ${s.cycles === 1 ? "ciclo chiuso" : "cicli chiusi"}` : "";
+  $("#saved-split").classList.toggle("hidden", !s.cycles);
+  $("#saved-empty").classList.toggle("hidden", s.cycles > 0);
 }
 
 /* ---------- addebiti automatici: oggi e domani ---------- */

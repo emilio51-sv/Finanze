@@ -106,6 +106,10 @@ initTour();
 initBackup();
 $$(".dock-slot").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
+/* niente zoom: doppio tocco e pizzico (Safari ignora user-scalable, quindi blocco i gesti) */
+document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
+["gesturestart", "gesturechange"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+
 /* righe con role="button" utilizzabili da tastiera */
 document.addEventListener("keydown", (e) => {
   if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('[role="button"][tabindex="0"]')) {

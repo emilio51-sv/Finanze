@@ -45,7 +45,10 @@ export function drawBalance(els, fin) {
   const d = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("");
   const last = pts[pts.length - 1];
   const bad = projEnd < 0;
-  const grid = [...new Set([hi, Math.round(hi / 2), 0])].map((v) => `<line class="grid" x1="0" x2="${W - pr + 6}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${W}" y="${Y(v) + 4}" text-anchor="end">${axisEur(v)}</text>`).join("");
+  /* etichette dell'asse ad almeno 14 px l'una dall'altra, così non si accavallano */
+  const ticks = [];
+  for (const v of [0, hi, Math.round(hi / 2)]) if (ticks.every((t) => Math.abs(Y(t) - Y(v)) >= 14)) ticks.push(v);
+  const grid = ticks.map((v) => `<line class="grid" x1="0" x2="${W - pr + 6}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${W}" y="${Y(v) + 4}" text-anchor="end">${axisEur(v)}</text>`).join("");
   const projY = Y(projEnd);
   el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo disponibile del ciclo: ora ${formatValuta(bal[dayN])}, a fine ciclo stimato ${formatValuta(projEnd)}">
       <defs><linearGradient id="lcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
@@ -118,7 +121,7 @@ export function drawBars(els, fin, quotaCents = null) {
   }
   el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spesa giornaliera del ciclo, media prevista ${formatValuta(Math.round(plan))} al giorno">
       <defs><pattern id="hp-${el.id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="5" fill="var(--over)"/></pattern></defs>
-      <line class="grid" x1="0" x2="${W - pr + 6}" y1="${base}" y2="${base}"/><text class="ax" x="${W}" y="${base + 4}" text-anchor="end">0</text>
+      <line class="grid" x1="0" x2="${W - pr + 6}" y1="${base}" y2="${base}"/>${plan > 0 && base - Y(plan) < 14 ? "" : `<text class="ax" x="${W}" y="${base + 4}" text-anchor="end">0</text>`}
       ${b.replaceAll('class="hatch"', `class="hatch" fill="url(#hp-${el.id})"`)}
       ${plan > 0 ? `<line class="avg" x1="0" x2="${W - pr + 6}" y1="${Y(plan)}" y2="${Y(plan)}"/><text class="ax b" x="${W}" y="${Y(plan) + 4}" text-anchor="end">${axisEur(plan)}</text>` : ""}
       <text class="ax" x="0" y="${H - 6}">${shortLabel(fin.cycle.start, 0)}</text>
