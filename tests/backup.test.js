@@ -50,6 +50,6 @@ describe("promemoria backup (v14)", () => {
     assert.equal(backupAgeText(st({ lastBackupDate: daysAgo(0, 1) }), NOW), "Ultimo backup: oggi");
     assert.equal(backupAgeText(st({ lastBackupDate: daysAgo(1) }), NOW), "Ultimo backup: ieri");
     assert.equal(backupAgeText(st({ lastBackupDate: daysAgo(9) }), NOW), "Ultimo backup: 9 giorni fa");
-    assert.equal(backupFileName(NOW), "finanze-backup-2026-11-28.json");
+    assert.equal(backupFileName(NOW), "apex-backup-2026-11-28.json");
   });
 });

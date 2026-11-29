@@ -1,4 +1,4 @@
-/* Finanze · Capsula (iOS 27, vetro liquido su mercurio) — token, materiale vetro, componenti. */
+/* APEX · Capsula (iOS 27, vetro liquido su mercurio) — token, materiale vetro, componenti. */
 
 /* =========================================================
    TOKEN
@@ -507,6 +507,26 @@ html.touring { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 12px); s
 #tour-prev { background: var(--field); color: var(--ink); }
 
 /* =========================================================
+   APERTURA (logo APEX): 0,85 s di animazione + 0,28 s di dissolvenza.
+   Tutto in CSS, così la schermata si chiude anche se lo script si ferma.
+   ========================================================= */
+.splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; padding-bottom: 6vh; pointer-events: none;
+  background: radial-gradient(70% 40% at 22% 10%, color-mix(in srgb, #fff 55%, var(--bg)), transparent 70%), radial-gradient(60% 45% at 90% 60%, color-mix(in srgb, #000 18%, var(--bg)), transparent 70%), var(--bg);
+  animation: splashOut .28s var(--ease) .9s forwards; }
+.splash-logo { width: 112px; height: 112px; filter: drop-shadow(0 16px 24px rgba(0,0,0,.22)); animation: splashTile .5s var(--ease) both; }
+.splash-word { font-size: 22px; font-weight: 600; letter-spacing: .16em; padding-left: .16em; color: var(--ink); animation: splashWord .45s var(--ease) .32s both; }
+.splash .sp-leg { transform-box: fill-box; transform-origin: 50% 100%; animation: spLeg .4s var(--ease) both; }
+.splash .sp-leg2 { animation-delay: .08s; }
+.splash .sp-fill { transform-box: fill-box; transform-origin: 0 50%; animation: spFill .55s var(--spring) .3s both; }
+.splash .sp-tick { transform-box: fill-box; transform-origin: 50% 50%; animation: spTick .45s var(--spring) .5s both; }
+@keyframes splashOut { to { opacity: 0; transform: scale(1.06); visibility: hidden; } }
+@keyframes splashTile { from { opacity: 0; transform: scale(.86); } }
+@keyframes splashWord { from { opacity: 0; transform: translateY(10px); } }
+@keyframes spLeg { from { transform: scaleY(0); } }
+@keyframes spFill { from { transform: scaleX(0); } }
+@keyframes spTick { from { transform: scale(0); } }
+
+/* =========================================================
    IMPORTI NASCOSTI, ACCESSIBILITÀ, MOVIMENTO
    ========================================================= */
 body.is-masked .money { filter: blur(9px); }
@@ -514,7 +534,11 @@ body.is-masked .money { filter: blur(9px); }
 @media (hover: hover) { .item:hover, .cat-row:hover, .goal:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  /* apertura: logo fermo e solo una breve dissolvenza */
+  .splash *, .splash *::before, .splash *::after { animation: none !important; }
+  .splash { animation: splashFade .2s linear .35s forwards !important; }
 }
+@keyframes splashFade { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-transparency: reduce) {
   .glass, .sheet, .toast, .edge, .tabs::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--solid); }
 }

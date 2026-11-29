@@ -3,7 +3,7 @@
  * Ogni modifica a un file dell'app richiede di alzare CACHE, così il nuovo insieme
  * di file viene scaricato per intero e mai mescolato con quello precedente.
  */
-const CACHE = "finanze-v38";
+const CACHE = "apex-v39";
 const ASSETS = [
   "./",
   "./index.html",
@@ -47,7 +47,11 @@ const ASSETS = [
   "./js/ui/tour-steps.js",
   "./js/ui/backup.js",
   "./js/core/backup.js",
-  "./js/ui/textsize.js"
+  "./js/ui/textsize.js",
+  "./icons/apex.svg",
+  "./icons/apple-touch-icon.png",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png"
 ];
 
 self.addEventListener("install", (e) => {
@@ -71,7 +75,7 @@ self.addEventListener("fetch", (e) => {
 
 /* ---------- promemoria serale (vedi worker/LEGGIMI.md) ---------- */
 self.addEventListener("push", (e) => {
-  e.waitUntil(self.registration.showNotification("Finanze", {
+  e.waitUntil(self.registration.showNotification("APEX", {
     body: "Hai registrato le spese di oggi? Bastano pochi secondi.",
     tag: "promemoria-serale"
   }));
