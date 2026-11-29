@@ -88,6 +88,37 @@ export function createPool(canvas) {
     gl.uniform1f(U.uLight, st.light); gl.uniform1f(U.uDark, st.dark);
     gl.uniform2f(U.uTilt, st.tilt[0], st.tilt[1]); gl.uniform4fv(U.uRip, rp); gl.uniform3fv(U.uAcc, st.acc);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    tint();
+  }
+  /* iOS 27: in modalità standalone il canvas fixed non viene più dipinto sotto la barra di stato,
+     lì si vede solo lo sfondo di html/body. Campioniamo il bordo alto del mercurio e lo copiamo
+     su html/body (gradiente orizzontale) e su theme-color, così la fascia combacia. */
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const px = new Uint8Array(4);
+  let lastTint = 0, lastCss = "";
+  function tint() {
+    const now = performance.now();
+    if (now - lastTint < 400) return;
+    lastTint = now;
+    try {
+      const probe = document.getElementById("sat-probe");
+      const inset = probe ? probe.getBoundingClientRect().height : 0;
+      /* riga visibile più alta del canvas: subito sotto la barra di stato, in coordinate GL (origine in basso) */
+      const cy = Math.max(0, Math.min(canvas.height - 1, Math.round(canvas.height - (inset + 2 - top) * scale)));
+      const cols = [];
+      for (let i = 0; i < 5; i++) {
+        const cx = Math.min(canvas.width - 1, Math.round(((i + 0.5) / 5) * canvas.width));
+        gl.readPixels(cx, cy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        cols.push("rgb(" + px[0] + " " + px[1] + " " + px[2] + ")");
+      }
+      const css = "linear-gradient(to right," + cols.join(",") + ")";
+      if (css === lastCss) return;
+      lastCss = css;
+      const root = document.documentElement.style;
+      root.setProperty("--top-bg", css);
+      root.setProperty("--top-solid", cols[2]);
+      if (meta) meta.setAttribute("content", cols[2]);
+    } catch (e) { /* lettura non disponibile: resta lo sfondo statico */ }
   }
   function size() {
     /* misure reali del canvas: in CSS sborda sopra e sotto della barra di stato (vedi #pool in app.css) */
