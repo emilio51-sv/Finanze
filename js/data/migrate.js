@@ -56,7 +56,9 @@ const STEPS = [
   { to: 5, run: removeFirstLaunchPlaceholder },
   { to: 6, run: (p, now) => enableAutoPosting(p, now) },
   /* v7: nessun riepilogo ancora visto; si aprirà solo quello dell'ultimo ciclo, se chiuso da poco */
-  { to: 7, run: (p) => ({ ...p, settings: { ...p.settings, lastSummarySeen: null } }) }
+  { to: 7, run: (p) => ({ ...p, settings: { ...p.settings, lastSummarySeen: null } }) },
+  /* v8: gli obiettivi esistenti restano senza scadenza */
+  { to: 8, run: (p) => ({ ...p, goals: (p.goals || []).map((g) => (isObj(g) && g.deadline === undefined ? { ...g, deadline: null } : g)) }) }
 ];
 
 /**

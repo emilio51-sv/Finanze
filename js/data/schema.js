@@ -12,8 +12,9 @@
  *   5    niente più accredito fittizio a zero creato al primo avvio
  *   6    spese fisse automatiche: `autoPost`, `startDate`, `postedThrough`; movimenti con `recurringId`
  *   7    `settings.lastSummarySeen`: inizio dell'ultimo ciclo di cui è stato mostrato il riepilogo
+ *   8    obiettivi di risparmio: `goals[].deadline` (data entro cui raggiungere `targetCents`)
  */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -40,7 +41,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const DEFAULT_RECURRING = [{ id: "rec_auto", name: "Rata Auto", amountCents: 25000, frequency: "monthly", day: 15, categoryId: "auto", active: true, autoPost: false, startDate: null, postedThrough: null }];
-export const DEFAULT_GOALS = [{ id: "goal_pac", name: "PAC ETF", targetCents: 1000000, currentCents: 200000, monthlyCents: 20000 }];
+export const DEFAULT_GOALS = [{ id: "goal_pac", name: "PAC ETF", targetCents: 1000000, currentCents: 200000, monthlyCents: 20000, deadline: null }];
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 

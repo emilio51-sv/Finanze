@@ -1,7 +1,8 @@
 /** Righe riutilizzate in più schermate: movimento, piano di accumulo, spesa fissa. */
 import { escapeHtml, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, INCOME_COLOR, REPEAT_ICON, catColor } from "./icons.js";
+import { ICONS, INCOME_COLOR, REPEAT_ICON, STATE_ICONS, catColor } from "./icons.js";
+import { goalPlan } from "../core/goals.js";
 import { formatValuta } from "../core/money.js";
 import { parseLocalDateString } from "../core/dates.js";
 import { monthlyShare } from "../core/budget.js";
@@ -36,6 +37,22 @@ export function createTxElement(tx) {
   return el;
 }
 
+const monthYear = (str) => parseLocalDateString(str).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+
+/** Una riga sullo stato dell'obiettivo: icona e parole, mai solo il colore. */
+function goalPlanLine(g) {
+  const p = goalPlan(g, new Date());
+  const line = (s, html) => `<p class="goal-plan money" data-s="${s}">${STATE_ICONS[s]}<span>${html}</span></p>`;
+  if (p.status === "done") return line("ok", "Obiettivo raggiunto");
+  if (p.status === "late") return line("over", `Scadenza passata: mancano ${formatValuta(p.missingCents)}`);
+  if (p.neededCents !== null) {
+    return p.status === "on-track"
+      ? line("ok", `In linea: servono ${formatValuta(p.neededCents)} a ciclo per ${p.cyclesLeft} ${p.cyclesLeft === 1 ? "ciclo" : "cicli"}`)
+      : line("warn", `Servono ${formatValuta(p.neededCents)} a ciclo, ${formatValuta(p.neededCents - (g.monthlyCents || 0))} in più`);
+  }
+  return p.finishDate ? line("ok", `Con questa quota ci arrivi a ${monthYear(p.finishDate)}`) : "";
+}
+
 export function goalElement(g) {
   const el = rowElement("goal");
   const cur = g.currentCents || 0;
@@ -44,10 +61,10 @@ export function goalElement(g) {
   el.innerHTML = `
         <div class="goal-head">
           <span class="ic">${ICONS.goal}</span>
-          <span class="item-meta"><span class="item-title">${escapeHtml(g.name)}</span><span class="item-sub money">Quota: ${formatValuta(g.monthlyCents)}/mese</span></span>
+          <span class="item-meta"><span class="item-title">${escapeHtml(g.name)}</span><span class="item-sub money">Quota: ${formatValuta(g.monthlyCents)} a ciclo</span></span>
           <span class="item-amt money">${formatValuta(cur)}${hasTarget ? `<small>${pct}%</small>` : ""}</span>
         </div>
-        ${hasTarget ? `<div class="bar"><i style="width:${pct}%"></i></div><div class="goal-foot money"><span>${formatValuta(cur)}</span><span>obiettivo ${formatValuta(g.targetCents)}</span></div>` : ""}`;
+        ${hasTarget ? `<div class="bar"><i style="width:${pct}%"></i></div><div class="goal-foot money"><span>${formatValuta(cur)}</span><span>obiettivo ${formatValuta(g.targetCents)}${g.deadline ? ` entro ${monthYear(g.deadline)}` : ""}</span></div>${goalPlanLine(g)}` : ""}`;
   el.addEventListener("click", () => ctx.actions.openGoalModal(g));
   return el;
 }

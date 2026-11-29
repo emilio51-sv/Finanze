@@ -229,6 +229,11 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .tip { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 20px; background: var(--field); font-size: 14.5px; line-height: 1.45; }
 .tip .ic { --c: var(--acc); }
 
+.goal-suggest { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 16px; background: var(--field); font-size: 14px; }
+.goal-suggest .link-btn { margin: 0; min-height: 40px; flex: none; }
+.goal-plan { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sc, var(--ink2)); margin-top: 6px; font-weight: 500; }
+.goal-plan svg { width: 15px; height: 15px; flex: none; }
+
 /* Categorie */
 .cat-stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; margin: 2px 0 10px; }
 .cat-stack i { background: var(--c); }

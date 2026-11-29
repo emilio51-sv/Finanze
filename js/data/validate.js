@@ -82,6 +82,7 @@ export function checkGoal(g, i = 0) {
     if (!isValidCents(c, { allowZero: true })) return { error: `${k} non valido` };
     out[k] = c;
   }
+  out.deadline = isDateString(g.deadline) ? g.deadline : null;
   return { value: out };
 }
 
