@@ -22,7 +22,7 @@ Questo è un Cloudflare Worker minimo (piano gratuito) che:
    ```
    e incolla il JSON stampato da `genera-chiavi.mjs`.
 5. Pubblica: `npx wrangler deploy`. Annota l'indirizzo che stampa (es. `https://finanze-promemoria.<tuo-nome>.workers.dev`).
-6. In `js/config.js` dell'app inserisci quell'indirizzo in `PUSH_SERVER_URL` e la chiave pubblica in `VAPID_PUBLIC_KEY`, alza `CACHE` in `sw.js` e pubblica l'app.
+6. In `js/config.js` dell'app inserisci quell'indirizzo in `PUSH_SERVER_URL` e la chiave pubblica in `VAPID_PUBLIC_KEY`, esegui `npm run sw` e pubblica l'app.
 7. Sull'iPhone (iOS 16.4 o successivo, app aggiunta alla schermata Home): Menu → Promemoria serale → attiva e consenti le notifiche.
 
 ## Note

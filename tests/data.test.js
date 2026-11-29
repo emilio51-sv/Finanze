@@ -7,6 +7,7 @@ import { migrate, normalize } from "../js/data/migrate.js";
 import { SCHEMA_VERSION, STORAGE_KEY, PREMIGRATION_PREFIX, createInitialData } from "../js/data/schema.js";
 import { parseAmountInput, checkBackupShape, checkTransaction } from "../js/data/validate.js";
 import { Store } from "../js/data/store.js";
+import { buildSw } from "../scripts/build-sw.mjs";
 import { computeFinancials } from "../js/core/budget.js";
 import { richData, tx, NOW, memoryStorage } from "./fixtures.js";
 
@@ -313,6 +314,11 @@ describe("v11: numero sull'icona", () => {
 });
 
 describe("service worker", () => {
+  test("sw.js è aggiornato: elenco dei file e versione generati da npm run sw", () => {
+    const root = fileURLToPath(new URL("..", import.meta.url));
+    assert.ok(readFileSync(join(root, "sw.js"), "utf8") === buildSw(root), "sw.js non è aggiornato: esegui npm run sw");
+  });
+
   test("mette in cache ogni file JS e CSS dell'app", () => {
     const root = fileURLToPath(new URL("..", import.meta.url));
     const sw = readFileSync(join(root, "sw.js"), "utf8");

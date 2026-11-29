@@ -1,0 +1,124 @@
+/**
+ * Test end-to-end su schermo da telefono: l'app vera, in un browser vero.
+ * Coprono quello che i test di logica non vedono: avvio, archivio sul dispositivo, offline, backup.
+ */
+import { test, expect } from "@playwright/test";
+import { richData, NOW } from "../fixtures.js";
+
+const KEY = "finanze_pwa_master_v3";
+
+/** Legge una chiave dall'IndexedDB dell'app. */
+function readIdb(page, key) {
+  return page.evaluate((k) => new Promise((resolve, reject) => {
+    const r = indexedDB.open("apex", 1);
+    r.onerror = () => reject(r.error);
+    r.onsuccess = () => {
+      const g = r.result.transaction("kv").objectStore("kv").get(k);
+      g.onsuccess = () => { r.result.close(); resolve(g.result ?? null); };
+      g.onerror = () => reject(g.error);
+    };
+  }), key);
+}
+
+/** Aspetta che lo stato salvato in IndexedDB soddisfi una condizione. */
+async function expectIdb(page, check) {
+  await expect.poll(async () => {
+    const raw = await readIdb(page, KEY);
+    return raw ? check(JSON.parse(raw)) : false;
+  }).toBe(true);
+}
+
+/** Con dati di cicli passati l'app apre il riepilogo dell'ultimo ciclo chiuso: lo si chiude. */
+async function closeSummary(page) {
+  await expect(page.locator("#modal-summary")).toHaveClass(/open/);
+  await page.locator("#btn-summary-ok").click();
+  await expect(page.locator("#modal-summary")).not.toHaveClass(/open/);
+}
+
+async function openMovimenti(page) {
+  await page.locator('.dock-slot[data-tab="movimenti"]').click();
+  await expect(page.locator("#view-movimenti")).toBeVisible();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  page.on("pageerror", (e) => { throw e; });
+});
+
+test("primo avvio: l'app si apre e mostra la giornata", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator("#header-date")).toContainText("novembre");
+  await expect(page.locator("#btn-open-modal")).toBeVisible();
+});
+
+test("dati esistenti in localStorage: passano a IndexedDB senza perdite", async ({ page }) => {
+  /* stato di un telefono con la versione precedente dell'app: dati solo in localStorage */
+  const old = JSON.stringify(richData());
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, old]);
+
+  await page.goto("./");
+  await closeSummary(page);
+  await openMovimenti(page);
+  await expect(page.locator("#view-movimenti")).toContainText("Caffè");
+
+  await expectIdb(page, (d) => d.transactions.length === 9 && d.transactions.some((t) => t.note === "Gomme"));
+  expect(await readIdb(page, "finanze_pwa_premigration_vidb"), "copia fissa dei dati com'erano").toBe(old);
+  const backup = await page.evaluate((k) => localStorage.getItem(k), KEY);
+  expect(JSON.parse(backup).transactions.length, "localStorage resta come copia di riserva").toBe(9);
+
+  /* al riavvio i dati sono gli stessi */
+  await page.reload();
+  await openMovimenti(page);
+  await expect(page.locator("#view-movimenti")).toContainText("Caffè");
+});
+
+test("una spesa registrata resta dopo il riavvio", async ({ page }) => {
+  await page.goto("./");
+  await page.locator("#btn-open-modal").click();
+  const sheet = page.locator("#modal-add");
+  await expect(sheet).toHaveClass(/open/);
+  for (const k of ["1", "2", ",", "5"]) await sheet.locator(`#tx-keys [data-k="${k}"]`).click();
+  await expect(sheet.locator("#tx-amount")).toContainText("12,5");
+  await sheet.locator("#tx-note").fill("Pranzo di prova");
+  await sheet.locator("#btn-save-tx").click();
+  await expect(sheet).not.toHaveClass(/open/);
+
+  await expectIdb(page, (d) => d.transactions.some((t) => t.note === "Pranzo di prova" && t.amountCents === 1250));
+  await page.reload();
+  await openMovimenti(page);
+  await expect(page.locator("#view-movimenti")).toContainText("Pranzo di prova");
+});
+
+test("un backup di una versione vecchia si importa ancora", async ({ page }) => {
+  await page.goto("./");
+  page.on("dialog", (d) => d.accept());
+  await page.locator("#utility-profile").click();
+  await expect(page.locator("#view-impostazioni")).toBeVisible();
+  await page.locator("#import-json-input").setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(richData())) });
+  await page.waitForEvent("load");
+  await closeSummary(page);
+  await openMovimenti(page);
+  await expect(page.locator("#view-movimenti")).toContainText("Caffè");
+  await expectIdb(page, (d) => d.transactions.length === 9);
+});
+
+test("senza IndexedDB l'app funziona come prima su localStorage", async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(window, "indexedDB", { value: undefined }); });
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
+  await page.goto("./");
+  await closeSummary(page);
+  await openMovimenti(page);
+  await expect(page.locator("#view-movimenti")).toContainText("Caffè");
+});
+
+test("funziona offline dopo la prima apertura", async ({ page, context }) => {
+  await page.goto("./");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 15000 }).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator("#header-date")).toContainText("novembre");
+  await openMovimenti(page);
+});

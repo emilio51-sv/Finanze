@@ -2,7 +2,7 @@
  * Punto di ingresso. Crea lo store, collega i moduli dell'interfaccia e avvia il primo rendering.
  *
  *   core/   calcolo puro (importi, date, cicli, budget, voce): nessun DOM, testato in Node
- *   data/   schema versionato, migrazioni, validazione, accesso a localStorage
+ *   data/   schema versionato, migrazioni, validazione, archivio (IndexedDB con copia in localStorage)
  *   ui/     rendering e gestori di eventi, una schermata per modulo
  */
 import { $, $$, prefersReducedMotion, shortDate } from "./ui/dom.js";
@@ -10,6 +10,7 @@ import { computeFinancials } from "./core/budget.js";
 import { formatValuta } from "./core/money.js";
 import { ctx } from "./ui/context.js";
 import { Store } from "./data/store.js";
+import { openStorage } from "./data/persist.js";
 import { toLocalDateString } from "./core/dates.js";
 import { showToast, initToast } from "./ui/toast.js";
 import { initSheets } from "./ui/sheets.js";
@@ -28,7 +29,9 @@ import { initTour } from "./ui/tour.js";
 import { initBackup } from "./ui/backup.js";
 import { initTextSize } from "./ui/textsize.js";
 
-ctx.store = new Store({ onSaveError: () => showToast("Spazio di archiviazione pieno: esporta un backup") });
+const storageFull = () => showToast("Spazio di archiviazione pieno: esporta un backup");
+const storage = await openStorage({ onWriteError: () => showToast("Salvataggio non riuscito: esporta un backup") });
+ctx.store = new Store({ storage, onSaveError: storageFull });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* non supportato */ }
 
 function updateHeaderDate() {
@@ -164,9 +167,10 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController || reloaded) return;
     reloaded = true;
-    location.reload();
+    ctx.store.flush().then(() => location.reload());
   });
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((err) => console.error("SW register error", err));
-  });
+  const register = () => navigator.serviceWorker.register("./sw.js").catch((err) => console.error("SW register error", err));
+  /* l'archivio si apre in modo asincrono: a quel punto la pagina può aver già finito di caricare */
+  if (document.readyState === "complete") register();
+  else window.addEventListener("load", register);
 }
