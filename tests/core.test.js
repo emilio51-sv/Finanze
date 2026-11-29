@@ -7,12 +7,12 @@ import { parseItalianSpokenAmount } from "../js/core/voice.js";
 
 describe("importi", () => {
   test("formatValuta: migliaia con punto, decimali con virgola, meno tipografico", () => {
-    assert.equal(formatValuta(123456), "1.234,56 €");
-    assert.equal(formatValuta(-4500), "−45,00 €");
-    assert.equal(formatValuta(5), "0,05 €");
-    assert.equal(formatValuta(0), "0,00 €");
-    assert.equal(formatValuta(undefined), "0,00 €");
-    assert.equal(formatValuta(100000000), "1.000.000,00 €");
+    assert.equal(formatValuta(123456), "1.234,56\u00A0€");
+    assert.equal(formatValuta(-4500), "−45,00\u00A0€");
+    assert.equal(formatValuta(5), "0,05\u00A0€");
+    assert.equal(formatValuta(0), "0,00\u00A0€");
+    assert.equal(formatValuta(undefined), "0,00\u00A0€");
+    assert.equal(formatValuta(100000000), "1.000.000,00\u00A0€");
   });
 
   test("parseEuroToCents accetta i formati italiano e inglese", () => {
