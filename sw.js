@@ -3,7 +3,7 @@
  * Ogni modifica a un file dell'app richiede di alzare CACHE, così il nuovo insieme
  * di file viene scaricato per intero e mai mescolato con quello precedente.
  */
-const CACHE = "finanze-v24";
+const CACHE = "finanze-v25";
 const ASSETS = [
   "./",
   "./index.html",
@@ -36,7 +36,8 @@ const ASSETS = [
   "./js/ui/forms.js",
   "./js/ui/charts.js",
   "./js/ui/pool.js",
-  "./js/ui/summary.js"
+  "./js/ui/summary.js",
+  "./js/ui/limits.js"
 ];
 
 self.addEventListener("install", (e) => {

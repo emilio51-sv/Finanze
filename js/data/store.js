@@ -107,6 +107,14 @@ export class Store {
     return posted;
   }
 
+  /** Limite di spesa per ciclo di una categoria; null lo toglie. */
+  setCategoryLimit(id, limitCents) {
+    const c = this.data.categories.find((x) => x.id === id);
+    if (!c) return;
+    c.limitCents = limitCents > 0 ? limitCents : null;
+    this.save();
+  }
+
   /* ---------- parametri ---------- */
   setSetting(key, value) { this.data.settings[key] = value; this.save(); }
 

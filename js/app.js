@@ -21,6 +21,7 @@ import { renderImpostazioniView, renderProfilePhoto, applyQuickModeUI, initMenu 
 import { openTxModal, openRecurringModal, openGoalModal, initForms } from "./ui/forms.js";
 import { createPool } from "./ui/pool.js";
 import { initSummary, maybeShowSummary } from "./ui/summary.js";
+import { initLimits } from "./ui/limits.js";
 
 ctx.store = new Store({ onSaveError: () => showToast("Spazio di archiviazione pieno: esporta un backup") });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* non supportato */ }
@@ -77,8 +78,9 @@ Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openR
 /* ---------- collegamento dei moduli ---------- */
 ctx.pool = createPool($("#pool"));
 initToast();
-initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary")]);
+initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit")]);
 initSummary();
+initLimits();
 initTheme();
 initHome();
 initMovimenti();

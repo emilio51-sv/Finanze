@@ -3,6 +3,7 @@ import { $, $$, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
 import { ICONS, BACKSPACE_ICON, catColor } from "./icons.js";
 import { todayQuota, previewHero, rippleHero } from "./home.js";
+import { limitNotice, spentByCategory } from "./limits.js";
 import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
 import { formatValuta, centsToInput, groupThousands } from "../core/money.js";
 import { toLocalDateString, isDateString, parseLocalDateString, addDays } from "../core/dates.js";
@@ -153,6 +154,7 @@ function submitTx(e) {
   if (error) { showAmountError(error === "Inserisci un importo valido" ? "Inserisci un importo maggiore di zero" : error); return; }
   const txData = draftTx();
   const editing = Boolean($("#tx-edit-id").value);
+  const spentBefore = spentByCategory();
   if (editing) {
     store.updateTx(txData);
     actions.showToast("Movimento aggiornato");
@@ -160,7 +162,8 @@ function submitTx(e) {
     store.addTx(txData);
     const cat = store.data.categories.find((c) => c.id === txData.categoryId);
     const label = txData.type === "income" ? "Entrata" : (store.data.settings.quickMode || !cat ? "Spesa" : cat.nome);
-    actions.showToast(`${formatValuta(txData.amountCents)} · ${label}`, () => {
+    const notice = txData.type === "expense" ? limitNotice(spentBefore, txData.categoryId) : "";
+    actions.showToast(`${formatValuta(txData.amountCents)} · ${label}${notice}`, () => {
       store.removeTx(txData.id);
       actions.renderAll();
     });

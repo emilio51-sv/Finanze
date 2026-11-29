@@ -235,6 +235,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .goal-plan svg { width: 15px; height: 15px; flex: none; }
 
 /* Categorie */
+.cat-row[data-s="warn"] .bar i { background: var(--warn-f); }
+.cat-row[data-s="over"] .bar { box-shadow: inset 0 0 0 1.5px var(--over); }
+.cat-row[data-s="over"] .bar i { background: repeating-linear-gradient(135deg, var(--over) 0 3px, color-mix(in srgb, var(--over) 45%, transparent) 3px 6px); }
+.lim { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--sc); font-weight: 600; }
+.lim svg { width: 14px; height: 14px; }
+.cat-sub { font-size: 12.5px; color: var(--ink3); margin-top: 4px; display: flex; justify-content: space-between; gap: 8px; }
 .cat-stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; margin: 2px 0 10px; }
 .cat-stack i { background: var(--c); }
 .cat-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; cursor: pointer; border-radius: 4px; }

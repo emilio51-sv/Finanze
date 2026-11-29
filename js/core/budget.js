@@ -259,3 +259,34 @@ export function dailyExpenses(fin) {
 
 /** Disponibile a inizio ciclo, dopo stipendio, debito, PAC e spese fisse (può essere negativo). */
 export const cycleStartAvailable = (fin) => fin.availableCents + fin.variableExpensesCents;
+
+/** Soglia di avviso dei limiti per categoria (percentuale del limite). */
+export const CATEGORY_WARN_PCT = 80;
+
+/** Stato di un limite: "ok" · "warn" (dall'80%) · "over" (oltre il 100%). */
+export const limitStatus = (cents, limitCents) =>
+  cents > limitCents ? "over" : cents * 100 >= limitCents * CATEGORY_WARN_PCT ? "warn" : "ok";
+
+/** Spesa del ciclo contro il limite di ciascuna categoria che ne ha uno. */
+export function categoryBudgets(fin, categories) {
+  const { rows } = categoryBreakdown(fin, categories);
+  return rows
+    .filter((r) => r.category.limitCents > 0)
+    .map(({ category, cents }) => ({
+      category, cents, limitCents: category.limitCents,
+      pct: Math.round((cents / category.limitCents) * 100),
+      status: limitStatus(cents, category.limitCents)
+    }));
+}
+
+/**
+ * Soglia superata passando da `beforeCents` ad `afterCents` su un limite: 100, 80 oppure null.
+ * Serve ad avvisare una volta sola, nel momento in cui la soglia viene attraversata.
+ */
+export function crossedLimit(beforeCents, afterCents, limitCents) {
+  if (!(limitCents > 0) || afterCents <= beforeCents) return null;
+  if (beforeCents <= limitCents && afterCents > limitCents) return 100;
+  const warn = (limitCents * CATEGORY_WARN_PCT) / 100;
+  if (beforeCents < warn && afterCents >= warn) return CATEGORY_WARN_PCT;
+  return null;
+}

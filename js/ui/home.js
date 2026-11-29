@@ -8,7 +8,7 @@ import { ICONS, STATE_ICONS, STATE_LABELS, catColor } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { getPayrollPayments } from "../core/cycle.js";
 import {
-  computeFinancials, computeForecast, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions
+  computeFinancials, computeForecast, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
 import { createTxElement, goalElement } from "./items.js";
 import { drawBalance, drawBars } from "./charts.js";
@@ -177,18 +177,25 @@ export function renderCategories(fin) {
   const stack = total
     ? `<div class="cat-stack" aria-hidden="true">${rows.filter((r) => r.cents).map((r) => `<i style="--c:${catColor(r.category.key)};flex:${r.cents}"></i>`).join("")}</div>`
     : `<p class="empty"><b>Nessuna spesa in questo ciclo</b>Le categorie si riempiono man mano che registri.</p>`;
-  const zeroCount = rows.filter((r) => !r.cents).length;
-  const visible = state.showAllCats || !total ? rows : rows.filter((r) => r.cents);
+  const zeroCount = rows.filter((r) => !r.cents && !(r.category.limitCents > 0)).length;
+  const visible = state.showAllCats || !total ? rows : rows.filter((r) => r.cents || r.category.limitCents > 0);
   const more = total && zeroCount
     ? `<button type="button" class="cat-more" id="cat-more">${state.showAllCats ? "Mostra solo quelle con spese" : `Mostra tutte (${zeroCount} senza spese)`}</button>`
     : "";
   $("#rings-scroll-list").innerHTML = stack + visible.map(({ category: c, cents: v }) => {
     const pct = total ? Math.round((v / total) * 100) : 0;
-    return `<div class="cat-row ${v ? "" : "is-zero"}" role="button" tabindex="0" data-cat-filter="${escapeHtml(c.id)}" style="--c:${catColor(c.key)}" aria-label="${escapeHtml(c.nome)}: ${formatValuta(v)}, apri i movimenti">
+    const lim = c.limitCents > 0 ? c.limitCents : null;
+    const st = lim ? limitStatus(v, lim) : null;
+    const width = lim ? Math.min(100, (v / lim) * 100) : (v / max) * 100;
+    const limLine = lim
+      ? `<div class="cat-sub money"><span>${st === "ok" ? `limite ${formatValuta(lim)}` : `<span class="lim" data-s="${st}">${STATE_ICONS[st]}${st === "over" ? `oltre il limite di ${formatValuta(v - lim)}` : `${Math.round((v / lim) * 100)}% del limite`}</span>`}</span><span>${v <= lim ? `restano ${formatValuta(lim - v)}` : `limite ${formatValuta(lim)}`}</span></div>`
+      : "";
+    const aria = lim ? `, ${Math.round((v / lim) * 100)}% del limite di ${formatValuta(lim)}` : "";
+    return `<div class="cat-row ${v ? "" : "is-zero"}" ${st ? `data-s="${st}"` : ""} role="button" tabindex="0" data-cat-filter="${escapeHtml(c.id)}" style="--c:${catColor(c.key)}" aria-label="${escapeHtml(c.nome)}: ${formatValuta(v)}${aria}, apri i movimenti">
           <span class="ic">${ICONS[c.key] || ICONS.varie}</span>
           <div class="cat-main">
-            <div class="cat-line"><span>${escapeHtml(c.nome)}</span>${v ? `<small>${pct}%</small>` : ""}<b class="money">${formatValuta(v)}</b></div>
-            <div class="bar"><i style="width:${(v / max) * 100}%"></i></div>
+            <div class="cat-line"><span>${escapeHtml(c.nome)}</span>${v && !lim ? `<small>${pct}%</small>` : ""}<b class="money">${formatValuta(v)}</b></div>
+            <div class="bar"><i style="width:${width}%"></i></div>${limLine}
           </div>
         </div>`;
   }).join("") + more;
