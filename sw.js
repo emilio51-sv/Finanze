@@ -74,8 +74,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      /* solo le cache di APEX: sullo stesso dominio (github.io) possono esserci quelle di altre app, come APEX Rosa */
-      Promise.all(keys.filter((k) => k.startsWith("apex-") && !k.startsWith("apex-rosa-") && k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
