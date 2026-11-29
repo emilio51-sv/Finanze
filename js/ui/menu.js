@@ -41,6 +41,7 @@ export function applyQuickModeUI() {
   const isQuick = Boolean(ctx.store.data.settings.quickMode);
   $("#modal-category-group").classList.toggle("hidden", isQuick);
   $("#select-category-filter").classList.toggle("hidden", isQuick);
+  $("#select-category-filter").parentElement.style.gridTemplateColumns = isQuick ? "1fr" : "";
   if (isQuick) $("#select-category-filter").value = "all";
 }
 

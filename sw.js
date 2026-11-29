@@ -3,7 +3,7 @@
  * Ogni modifica a un file dell'app richiede di alzare CACHE, così il nuovo insieme
  * di file viene scaricato per intero e mai mescolato con quello precedente.
  */
-const CACHE = "finanze-v25";
+const CACHE = "finanze-v26";
 const ASSETS = [
   "./",
   "./index.html",
@@ -18,6 +18,7 @@ const ASSETS = [
   "./js/core/recurring.js",
   "./js/core/summary.js",
   "./js/core/goals.js",
+  "./js/core/csv.js",
   "./js/data/schema.js",
   "./js/data/validate.js",
   "./js/data/migrate.js",

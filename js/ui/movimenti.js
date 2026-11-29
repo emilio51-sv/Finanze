@@ -3,7 +3,8 @@ import { $, shortDate } from "./dom.js";
 import { drawBars } from "./charts.js";
 import { ctx } from "./context.js";
 import { formatValuta } from "../core/money.js";
-import { parseLocalDateString } from "../core/dates.js";
+import { parseLocalDateString, toLocalDateString } from "../core/dates.js";
+import { transactionsToCsv } from "../core/csv.js";
 import { computeFinancialsForOffset, computeTodayQuota, filterTransactions, groupByDay } from "../core/budget.js";
 import { createTxElement } from "./items.js";
 import { openSummary } from "./summary.js";
@@ -24,15 +25,22 @@ export function renderMovimentiView() {
   $("#mov-sum-out").textContent = formatValuta(fin.variableExpensesCents);
   $("#mov-sum-in").textContent = formatValuta(fin.extraIncomeCents);
 
-  const filtered = filterTransactions(fin.cycleTransactions, store.data.categories, {
-    query: $("#input-search-tx").value,
-    categoryId: $("#select-category-filter").value
-  });
+  const all = document.querySelector('input[name="mov-scope"]:checked').value === "all";
+  $("#mov-cycle-only").classList.toggle("hidden", all);
+  const filters = { query: $("#input-search-tx").value, categoryId: $("#select-category-filter").value, type: $("#select-type-filter").value };
+  const filtered = filterTransactions(all ? store.data.transactions : fin.cycleTransactions, store.data.categories, filters);
+  state.filteredTx = filtered;
+  const active = all || filters.query.trim() || filters.categoryId !== "all" || filters.type !== "all";
+  const net = filtered.reduce((a, t) => a + (t.type === "income" ? t.amountCents : -t.amountCents), 0);
+  $("#mov-results").textContent = active ? `${filtered.length} ${filtered.length === 1 ? "risultato" : "risultati"} · saldo ${net > 0 ? "+" : ""}${formatValuta(net)}` : "";
+  $("#btn-export-csv").disabled = !filtered.length;
 
   const container = $("#all-transactions-grouped");
   container.innerHTML = "";
   $("#tx-empty-state").classList.toggle("hidden", filtered.length > 0);
-  groupByDay(filtered).forEach(({ date, items, netCents }) => {
+  const groups = groupByDay(filtered);
+  const shown = state.showAllGroups ? groups : groups.slice(0, MAX_GROUPS);
+  shown.forEach(({ date, items, netCents }) => {
     const raw = parseLocalDateString(date).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
     const label = raw.charAt(0).toUpperCase() + raw.slice(1);
     const head = document.createElement("p");
@@ -43,6 +51,32 @@ export function renderMovimentiView() {
     items.forEach((tx) => card.appendChild(createTxElement(tx)));
     container.append(head, card);
   });
+  if (shown.length < groups.length) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "cat-more";
+    more.textContent = `Mostra altri ${groups.length - shown.length} giorni`;
+    more.addEventListener("click", () => { state.showAllGroups = true; renderMovimentiView(); });
+    container.append(more);
+  }
+}
+
+/** Giorni mostrati prima di "Mostra altri" quando si cerca in tutti i cicli. */
+const MAX_GROUPS = 60;
+
+function exportCsv() {
+  const list = ctx.state.filteredTx || [];
+  if (!list.length) return;
+  const csv = transactionsToCsv(list, ctx.store.data.categories);
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `finanze-movimenti-${toLocalDateString(new Date())}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  ctx.actions.showToast(`Esportati ${list.length} movimenti in CSV`);
 }
 
 export function initMovimenti() {
@@ -52,4 +86,7 @@ export function initMovimenti() {
   $("#btn-month-next").addEventListener("click", () => { state.monthOffset++; renderMovimentiView(); });
   $("#input-search-tx").addEventListener("input", renderMovimentiView);
   $("#select-category-filter").addEventListener("change", renderMovimentiView);
+  $("#select-type-filter").addEventListener("change", renderMovimentiView);
+  document.querySelectorAll('input[name="mov-scope"]').forEach((r) => r.addEventListener("change", () => { state.showAllGroups = false; renderMovimentiView(); }));
+  $("#btn-export-csv").addEventListener("click", exportCsv);
 }
