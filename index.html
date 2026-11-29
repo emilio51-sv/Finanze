@@ -22,6 +22,8 @@
         var t = (d.settings && d.settings.theme) || "auto";
         var dark = t === "dark" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
+        var tint = d.settings && d.settings.tint;
+        if (tint && tint !== "rosso") document.documentElement.dataset.tint = tint;
       } catch (e) { document.documentElement.dataset.theme = "light"; }
     })();
   </script>
@@ -30,6 +32,11 @@
   <style>
     .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; pointer-events: none; background: #D8D9DC; color: #0A0A0C; font: 600 22px -apple-system, system-ui, sans-serif; }
     :root[data-theme="dark"] .splash { background: #060607; color: #F5F5F7; }
+    .sp-acc { fill: #D8231A; }
+    :root[data-tint="rosa"] .splash { background: #EAD9DF; } :root[data-tint="rosa"][data-theme="dark"] .splash { background: #0A0608; } :root[data-tint="rosa"] .sp-acc { fill: #D6246E; }
+    :root[data-tint="viola"] .splash { background: #DFDAEA; } :root[data-tint="viola"][data-theme="dark"] .splash { background: #08060C; } :root[data-tint="viola"] .sp-acc { fill: #7C3AED; }
+    :root[data-tint="blu"] .splash { background: #D7DEEA; } :root[data-tint="blu"][data-theme="dark"] .splash { background: #05070B; } :root[data-tint="blu"] .sp-acc { fill: #1F5FD6; }
+    :root[data-tint="turchese"] .splash { background: #D3E4E3; } :root[data-tint="turchese"][data-theme="dark"] .splash { background: #040908; } :root[data-tint="turchese"] .sp-acc { fill: #0E7C78; }
     .splash-logo { width: 112px; height: 112px; }
   </style>
   <link rel="stylesheet" href="css/app.css">
@@ -43,7 +50,7 @@
         <rect class="sp-coin" style="animation-delay:0.00s" x="18" y="72" width="64" height="10.5" rx="5.25" fill="#0B0B0D"/>
         <rect class="sp-coin" style="animation-delay:0.11s" x="26" y="58" width="48" height="10.5" rx="5.25" fill="#0B0B0D"/>
         <rect class="sp-coin" style="animation-delay:0.22s" x="34" y="44" width="32" height="10.5" rx="5.25" fill="#0B0B0D"/>
-        <rect class="sp-coin" style="animation-delay:0.33s" x="42" y="30" width="16" height="10.5" rx="5.25" fill="#D8231A"/>
+        <rect class="sp-coin sp-acc" style="animation-delay:0.33s" x="42" y="30" width="16" height="10.5" rx="5.25" fill="#D8231A"/>
       </g>
       <rect x=".4" y=".4" width="99.2" height="99.2" rx="22" fill="none" stroke="#000" stroke-opacity=".08" stroke-width=".8"/>
     </svg>
@@ -263,6 +270,14 @@
               <label><input type="radio" name="cfg-theme" value="light"><span>Chiaro</span></label>
               <label><input type="radio" name="cfg-theme" value="dark"><span>Scuro</span></label>
             </div>
+            <fieldset class="tints">
+              <legend>Tinta</legend>
+              <label style="--c:#D8231A"><input type="radio" name="cfg-tint" value="rosso"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Rosso</span></label>
+              <label style="--c:#D6246E"><input type="radio" name="cfg-tint" value="rosa"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Rosa</span></label>
+              <label style="--c:#7C3AED"><input type="radio" name="cfg-tint" value="viola"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Viola</span></label>
+              <label style="--c:#1F5FD6"><input type="radio" name="cfg-tint" value="blu"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Blu</span></label>
+              <label style="--c:#0E7C78"><input type="radio" name="cfg-tint" value="turchese"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Turchese</span></label>
+            </fieldset>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-quick-mode">Modalità rapida</label><small>Nessuna categoria: inserisci solo la cifra al volo</small></div>
               <span class="switch"><input type="checkbox" id="cfg-quick-mode" role="switch"><span></span></span>

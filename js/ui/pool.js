@@ -3,13 +3,15 @@
  * Si ferma quando l'app è nascosta o con "riduci movimento"; senza WebGL resta il colore di fondo.
  *   set(r)        luce del filo d'accento in base alla quota rimasta (0–1)
  *   ripple(x, y)  onda dopo una registrazione
+ * Lo studio riflesso prende la tinta dell'app (TINT_COLORS in theme.js), letta da data-tint.
  */
+import { TINT_COLORS } from "./theme.js";
 const RM = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isDark = () => document.documentElement.dataset.theme === "dark";
 const NOOP = { ripple() {}, set() {}, frame() {} };
 
 const FS = `precision highp float;
-uniform vec2 uRes;uniform float uScale,uT,uLight,uDark;uniform vec2 uTilt;uniform vec4 uRip[8];uniform vec3 uAcc;uniform vec2 uBand;
+uniform vec2 uRes;uniform float uScale,uT,uLight,uDark;uniform vec2 uTilt;uniform vec4 uRip[8];uniform vec3 uAcc;uniform vec2 uBand;uniform vec3 uBgL,uBgD;
 float RIP(vec2 p){float h=0.;for(int i=0;i<8;i++){vec4 r=uRip[i];float dt=uT-r.z;
  if(r.w>0.&&dt>0.&&dt<7.){float d=distance(p,r.xy);float f=dt*240.;float x=d-f;float w=38.+dt*30.;
   float fall=exp(-dt*.55)*(150./(150.+d));
@@ -21,8 +23,8 @@ float SW(vec2 p){float t=uT;
       +1.7*sin(p.y*.0128-t*.31+sin(p.x*.0085-t*.15)*1.7)
       +.7*sin((p.x-p.y)*.019+t*.55);}
 vec3 env(vec2 c){
- vec3 lo=mix(vec3(.80,.81,.83),vec3(.018,.018,.022),uDark);
- vec3 hi=mix(vec3(.97,.97,.98),vec3(.10,.10,.115),uDark);
+ vec3 lo=mix(uBgL-.045,uBgD*.77,uDark);
+ vec3 hi=mix(mix(uBgL,vec3(1.),.8),uBgD+vec3(.077,.077,.09)+(uBgD-dot(uBgD,vec3(1./3.)))*2.5,uDark);
  vec3 col=mix(hi,lo,smoothstep(.0,1.,c.y));
  float d=dot(c-vec2(.62,.22),normalize(vec2(.42,1.)));
  float box=smoothstep(.15,.02,abs(d));
@@ -49,7 +51,7 @@ void main(){
  float sp=pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),420.);
  col+=vec3(1.)*sp*mix(.6,.9,uDark);
  vec2 v=p/uRes-.5;col*=1.-dot(v,v)*mix(.18,.6,uDark);
- col=mix(mix(vec3(216.,217.,220.)/255.,vec3(6.,6.,7.)/255.,uDark),col,smoothstep(uBand.x,uBand.y,p.y));
+ col=mix(mix(uBgL,uBgD,uDark),col,smoothstep(uBand.x,uBand.y,p.y));
  gl_FragColor=vec4(col,1.);}`;
 const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 
@@ -58,7 +60,9 @@ export function createPool(canvas) {
   let gl = null;
   try { gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" }); } catch (e) { gl = null; }
   if (!gl) { canvas.remove(); return NOOP; }
-  const st = { light: 1, lightT: 1, dark: isDark() ? 1 : 0, tilt: [0, 0], tiltT: [0, 0], rip: [], t0: performance.now(), input: 0, acc: [1, 0.16, 0.11] };
+  const st = { light: 1, lightT: 1, dark: isDark() ? 1 : 0, tilt: [0, 0], tiltT: [0, 0], rip: [], t0: performance.now(), input: 0 };
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const tint = () => TINT_COLORS[document.documentElement.dataset.tint] || TINT_COLORS.rosso;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS));
@@ -72,7 +76,7 @@ export function createPool(canvas) {
   gl.enableVertexAttribArray(a);
   gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ["uRes", "uScale", "uT", "uLight", "uDark", "uTilt", "uRip", "uAcc", "uBand"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+  ["uRes", "uScale", "uT", "uLight", "uDark", "uTilt", "uRip", "uAcc", "uBand", "uBgL", "uBgD"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
   let W = 0, H = 0, top = 0, inset = 0, scale = 1;
 
   function draw() {
@@ -87,7 +91,8 @@ export function createPool(canvas) {
     st.rip.forEach((r, i) => rp.set(r, i * 4));
     gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uT, t);
     gl.uniform1f(U.uLight, st.light); gl.uniform1f(U.uDark, st.dark);
-    gl.uniform2f(U.uTilt, st.tilt[0], st.tilt[1]); gl.uniform4fv(U.uRip, rp); gl.uniform3fv(U.uAcc, st.acc);
+    gl.uniform2f(U.uTilt, st.tilt[0], st.tilt[1]); gl.uniform4fv(U.uRip, rp); const tc = tint();
+    gl.uniform3fv(U.uAcc, tc.acc); gl.uniform3fv(U.uBgL, rgb(tc.light)); gl.uniform3fv(U.uBgD, rgb(tc.dark));
     gl.uniform2f(U.uBand, inset - top, inset - top + 72);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -106,7 +111,7 @@ export function createPool(canvas) {
   window.addEventListener("resize", size);
   size();
   requestAnimationFrame(loop);
-  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-tint"] });
   window.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     st.input = 1;

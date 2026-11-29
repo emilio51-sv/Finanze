@@ -6,7 +6,7 @@
 import { getCycleRange } from "../core/cycle.js";
 import { toLocalDateString, addDays, parseLocalDateString } from "../core/dates.js";
 import {
-  SCHEMA_VERSION, DEFAULT_SETTINGS, DEFAULT_CATEGORIES, DEFAULT_RECURRING, DEFAULT_GOALS, THEMES, createInitialData
+  SCHEMA_VERSION, DEFAULT_SETTINGS, DEFAULT_CATEGORIES, DEFAULT_RECURRING, DEFAULT_GOALS, THEMES, TINTS, createInitialData
 } from "./schema.js";
 import { isDateString } from "../core/dates.js";
 import { isValidCents } from "../core/money.js";
@@ -75,7 +75,9 @@ const STEPS = [
   /* v13: nessun cambio di risparmio in attesa */
   { to: 13, run: (p) => ({ ...p, settings: { ...p.settings, pendingSaving: null } }) },
   /* v14: promemoria settimanale del backup, acceso */
-  { to: 14, run: (p) => ({ ...p, settings: { ...p.settings, backupReminder: { enabled: true, snoozeUntil: null } } }) }
+  { to: 14, run: (p) => ({ ...p, settings: { ...p.settings, backupReminder: { enabled: true, snoozeUntil: null } } }) },
+  /* v15: tinta dell'app, il rosso di sempre */
+  { to: 15, run: (p) => ({ ...p, settings: { ...p.settings, tint: "rosso" } }) }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -148,6 +150,7 @@ export function normalize(p) {
   const settings = { ...p.settings, payrollPayments: pay.valid };
   const categories = (p.categories || []).map((c) => (isObj(c) ? { ...c, limitCents: isValidCents(c.limitCents) ? c.limitCents : null } : c));
   if (!THEMES.includes(settings.theme)) settings.theme = "auto";
+  if (!TINTS.includes(settings.tint)) settings.tint = "rosso";
   if (!Number.isInteger(settings.salaryDay) || settings.salaryDay < 1 || settings.salaryDay > 31) settings.salaryDay = 28;
   if (!isDateString(settings.lastSummarySeen)) settings.lastSummarySeen = null;
   settings.reminder = cleanReminder(settings.reminder);
