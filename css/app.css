@@ -119,9 +119,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
     color-mix(in srgb, var(--bg) 60%, transparent) calc(env(safe-area-inset-top, 0px) + 28px),
     color-mix(in srgb, var(--bg) 25%, transparent) calc(env(safe-area-inset-top, 0px) + 46px),
     transparent 100%);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), rgb(0 0 0 / .85) calc(100% - 32px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 56px), rgb(0 0 0 / .85) calc(100% - 32px), transparent); }
+  /* niente backdrop-filter: in WebKit la sfocatura lascia un filo chiaro sul bordo */ }
 /* a riposo non copre l'intestazione: compare solo quando la pagina è scorsa */
 body.scrolled .scroll-edge { opacity: 1; }
 .edge span { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: calc(15px * var(--ts)); font-weight: 600; }
