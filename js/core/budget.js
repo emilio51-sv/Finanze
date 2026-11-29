@@ -219,3 +219,40 @@ export function groupByDay(transactions) {
     netCents: groups[date].reduce((acc, t) => acc + (isExpense(t) ? t.amountCents : -t.amountCents), 0)
   }));
 }
+
+/**
+ * Quota di oggi: il disponibile a inizio giornata diviso per i giorni che restano (oggi incluso).
+ * Resta fissa per tutta la giornata, così ciò che spendi oggi la consuma invece di ricalcolarla.
+ *   status: "ok" (in linea) · "warn" (resta meno del 30%) · "over" (quota superata o ciclo in deficit)
+ */
+export function computeTodayQuota(fin, refDate) {
+  const todayStr = toLocalDateString(refDate);
+  const spentTodayCents = sum(fin.cycleTransactions.filter((t) => isExpense(t) && t.date === todayStr));
+  const startOfDayCents = fin.availableCents + spentTodayCents;
+  const quotaCents = startOfDayCents > 0 ? Math.floor(startOfDayCents / fin.daysRemaining) : 0;
+  const remainingCents = quotaCents - spentTodayCents;
+  const ratio = quotaCents > 0 ? remainingCents / quotaCents : 0;
+  const status = fin.availableCents < 0 || remainingCents < 0 ? "over" : (quotaCents === 0 || ratio < 0.3 ? "warn" : "ok");
+  const tomorrowCents = fin.daysRemaining > 1 && fin.availableCents > 0 ? Math.floor(fin.availableCents / (fin.daysRemaining - 1)) : null;
+  return { quotaCents, spentTodayCents, remainingCents, ratio, status, tomorrowCents };
+}
+
+/** Prima e ultima ora della "giornata di spesa" usata dalla clessidra. */
+export const DAY_START_HOUR = 6;
+export const DAY_END_HOUR = 24;
+
+/** Quanta giornata resta (0–1) e quante ore, contando dalle 6 a mezzanotte. */
+export function dayLeft(refDate) {
+  const h = Math.max(DAY_START_HOUR, refDate.getHours() + refDate.getMinutes() / 60);
+  const hoursLeft = Math.max(0, DAY_END_HOUR - h);
+  return { fraction: Math.min(1, hoursLeft / (DAY_END_HOUR - DAY_START_HOUR)), hoursLeft };
+}
+
+/** Spesa variabile di ciascun giorno del ciclo (indice 0 = primo giorno). */
+export function dailyExpenses(fin) {
+  const cum = cumulativeDailyExpenses(fin);
+  return cum.map((v, i) => v - (i ? cum[i - 1] : 0));
+}
+
+/** Disponibile a inizio ciclo, dopo stipendio, debito, PAC e spese fisse (può essere negativo). */
+export const cycleStartAvailable = (fin) => fin.availableCents + fin.variableExpensesCents;

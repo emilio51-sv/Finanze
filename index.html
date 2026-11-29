@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#EEF0FF">
+  <meta name="theme-color" content="#D8D9DC">
   <title>Finanze</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finanze">
   <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235B6CFF'/%3E%3Cstop offset='1' stop-color='%23C35CFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='%23fff' stroke-opacity='.9' stroke-width='9'/%3E%3Cpath d='M90 40a50 50 0 0 1 50 50' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='90' r='13' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235B6CFF'/%3E%3Cstop offset='1' stop-color='%23C35CFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='%23fff' stroke-opacity='.9' stroke-width='9'/%3E%3Cpath d='M90 40a50 50 0 0 1 50 50' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='90' r='13' fill='%23fff'/%3E%3C/svg%3E">
@@ -29,293 +29,262 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <div class="scene" aria-hidden="true"><i class="sc-a"></i><i class="sc-b"></i><i class="sc-c"></i><i class="sc-d"></i></div>
+  <canvas id="pool" aria-hidden="true"></canvas>
+  <div class="status-veil" aria-hidden="true"></div>
+  <div class="edge" aria-hidden="true"><span id="edge-title">Oggi</span></div>
 
   <div class="app" id="app">
-    <!-- HEADER -->
-    <header class="hdr">
-      <div class="hdr-meta">
-        <span class="eyebrow" id="header-date">—</span>
-        <span class="chip gl" id="label-periodo">—</span>
-      </div>
-      <div class="hdr-bar">
-        <button type="button" class="avatar" id="utility-profile" aria-label="Apri menu e profilo">FM</button>
-        <label class="search gl">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" id="utility-search-input" placeholder="Cerca movimenti" aria-label="Cerca nei movimenti" enterkeyhint="search">
-        </label>
-        <button type="button" class="icon-btn gl" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-        <button type="button" class="icon-btn accent" id="utility-add" aria-label="Aggiungi movimento">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
+    <header class="top">
+      <div class="when"><p class="eyebrow" id="header-cycle">—</p><b id="header-date">—</b></div>
+      <div class="top-actions">
+        <button type="button" class="ibtn glass" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button>
+        <button type="button" class="avatar glass" id="utility-profile" aria-label="Apri menu e profilo">FM</button>
       </div>
     </header>
 
     <main>
       <!-- ================= OGGI ================= -->
       <section id="view-oggi" class="view" aria-label="Oggi">
-        <article class="gl card onboard hidden" id="onboard-card">
+        <article class="glass card onboard hidden" id="onboard-card">
           <b>Imposta il tuo stipendio</b>
           <p>Finché non lo inserisci, il disponibile parte in negativo perché PAC e spese fisse sono già sottratti.</p>
           <button type="button" class="btn btn-primary btn-block" id="onboard-go">Vai ai parametri</button>
         </article>
 
-        <article class="gl card hero" id="hero">
-          <div class="hero-top">
-            <span class="label">Disponibile del mese</span>
-            <span class="tag" id="hero-badge-status">—</span>
+        <div class="hero" id="hero" data-s="ok">
+          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Puoi spendere oggi</p><span class="state glass" id="hero-state"></span></div>
+          <h1 class="big money" id="hero-num"></h1>
+          <p class="sub" id="hero-sub"></p>
+          <div class="hg" id="hourglass">
+            <div class="hg-r"><span>Quota rimasta</span><span class="hg-t m glass" id="hg-money"><i class="fill" id="hg-fill"></i><i class="ghost" id="hg-ghost"></i></span><b class="money" id="hg-money-v">—</b></div>
+            <div class="hg-r"><span>Giornata rimasta</span><span class="hg-t h glass"><i id="hg-day"></i></span><b id="hg-day-v">—</b></div>
           </div>
-          <div class="amount money" aria-live="polite">
-            <span class="sign" id="val-disp-sign" hidden>−</span><span id="val-disp-int">0</span><span class="dec" id="val-disp-dec">,00</span><span class="cur">€</span>
-          </div>
-          <p class="hero-sub" id="label-speso-mese">—</p>
-          <div class="chart-wrap">
-            <svg class="chart money" id="hero-chart" viewBox="0 0 320 138" role="img" aria-label="Andamento della spesa nel ciclo"></svg>
-          </div>
-          <div class="legend" aria-hidden="true">
-            <span class="lg-a"><i></i>Speso</span><span class="lg-b"><i></i>Budget</span><span class="lg-c"><i></i>Proiezione</span>
-          </div>
-          <div class="track" role="progressbar" aria-label="Budget variabile allocato" aria-valuemin="0" aria-valuemax="100" id="progress-bar"><i id="progress-fill"></i></div>
-          <div class="track-labels"><span id="label-track-spent">0% allocato</span><span id="val-giorni-rimasti">—</span></div>
-        </article>
-
-        <div class="tiles">
-          <div class="gl tile"><span class="label">Budget oggi</span><b class="money" id="val-budget-oggi">—</b><small>consigliato</small></div>
-          <div class="gl tile"><span class="label">Ritmo mese</span><b class="money" id="val-ritmo-spesa">—</b><small id="val-ritmo-dettaglio">—</small></div>
-          <div class="gl tile"><span class="label">Spesa a fine ciclo</span><b class="money" id="forecast-end">—</b><small>proiezione</small></div>
-          <div class="gl tile"><span class="label">Resto stimato</span><b class="money" id="forecast-remaining">—</b><small>a fine ciclo</small></div>
+          <p class="hg-v" id="hg-verdict"></p>
+          <p class="sr-only" id="hero-live" aria-live="polite"></p>
         </div>
 
-        <article class="gl card savings">
-          <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M17 12h4v4h-4a2 2 0 0 1 0-4z"/></svg></span>
-          <div><span class="label">Risparmi accantonati</span><b class="money" id="val-risparmi-accantonati">0,00 €</b><small>Avanzi dei cicli conclusi</small></div>
-        </article>
+        <div class="stack">
+          <article class="glass card">
+            <div class="card-h"><h2>Saldo del ciclo</h2><span>tocca e scorri</span></div>
+            <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
+            <div class="plot money" id="lc"></div>
+            <div class="legend" aria-hidden="true"><span><i></i>Disponibile</span><span><i class="dash"></i>Proiezione</span><span><i class="ref"></i>Ritmo previsto</span></div>
+          </article>
 
-        <section id="home-goals-wrap" class="hidden">
-          <h2 class="sec-title">Piani di accumulo <button type="button" class="link-btn" data-goto="pac">Gestisci</button></h2>
-          <div class="gl card list" id="home-goals" style="margin-top:10px"></div>
-        </section>
+          <article class="glass card">
+            <div class="kpis">
+              <div class="kpi"><span class="k">Ritmo</span><b class="v money" id="val-ritmo-spesa">—</b><span class="h" id="val-ritmo-dettaglio">—</span></div>
+              <div class="kpi"><span class="k">Spesa prevista</span><b class="v money" id="forecast-end">—</b><span class="h">a fine ciclo</span></div>
+              <div class="kpi"><span class="k">Resto stimato</span><b class="v money" id="forecast-remaining">—</b><span class="h" id="val-giorni-rimasti">—</span></div>
+            </div>
+          </article>
 
-        <section id="section-spese-categoria">
-          <h2 class="sec-title">Spese per categoria <small id="cat-total"></small></h2>
-          <div class="gl card" id="rings-scroll-list" style="margin-top:10px;padding:14px 12px"></div>
-        </section>
+          <article class="glass card">
+            <div class="card-h"><h2>Spesa giornaliera</h2><span>tocca una barra</span></div>
+            <p class="ch-v money" id="bc-v"></p><p class="ch-s money" id="bc-s"></p>
+            <div class="plot money" id="bc"></div>
+            <div class="legend" aria-hidden="true"><span><i class="box"></i>Spesa del giorno</span><span><i class="hb"></i>Oltre la media</span><span><i class="ref"></i>Media prevista</span></div>
+          </article>
 
-        <article class="gl card rows">
-          <div class="row-title">Composizione ciclo</div>
-          <div class="row"><span>Entrate previste</span><b class="money pos-txt" id="val-sum-entrate">0,00 €</b></div>
-          <div class="row"><span>Debito riportato</span><b class="money" id="val-debito-precedente">0,00 €</b></div>
-          <div class="row"><span>PAC &amp; risparmio protetto</span><b class="money" id="val-sum-pac">0,00 €</b></div>
-          <div class="row"><span>Spese fisse ammortizzate</span><b class="money" id="val-sum-fisse">0,00 €</b></div>
-          <div class="row"><span>Uscite variabili registrate</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
-        </article>
+          <article class="glass card savings">
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M17 12h4v4h-4a2 2 0 0 1 0-4z"/></svg></span>
+            <div><span class="label">Risparmi accantonati</span><b class="money" id="val-risparmi-accantonati">0,00 €</b><small>Avanzi dei cicli conclusi</small></div>
+          </article>
 
-        <section>
-          <h2 class="sec-title">Attività recenti <small id="badge-totale-movimenti">0</small></h2>
-          <div class="gl card list" style="margin-top:10px">
+          <article class="glass card hidden" id="home-goals-wrap">
+            <div class="card-h"><h2>Piani di accumulo</h2><button type="button" class="link-btn" data-goto="pac">Gestisci</button></div>
+            <div id="home-goals"></div>
+          </article>
+
+          <article class="glass card" id="section-spese-categoria">
+            <div class="card-h"><h2>Spese per categoria</h2><small class="money" id="cat-total"></small></div>
+            <div id="rings-scroll-list"></div>
+          </article>
+
+          <article class="glass card">
+            <div class="card-h"><h2>Composizione ciclo</h2></div>
+            <div class="row"><span>Entrate</span><b class="money pos-txt" id="val-sum-entrate">0,00 €</b></div>
+            <div class="row"><span>Debito riportato</span><b class="money" id="val-debito-precedente">0,00 €</b></div>
+            <div class="row"><span>PAC e risparmio protetto</span><b class="money" id="val-sum-pac">0,00 €</b></div>
+            <div class="row"><span>Spese fisse ammortizzate</span><b class="money" id="val-sum-fisse">0,00 €</b></div>
+            <div class="row"><span>Uscite variabili</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
+          </article>
+
+          <article class="glass card">
+            <div class="card-h"><h2>Ultimi movimenti</h2><small id="badge-totale-movimenti">0</small></div>
             <div id="recent-transactions-list"></div>
-            <div id="recent-empty-state" class="empty hidden"><b>Nessun movimento in questo ciclo</b>Tocca + per registrare la prima spesa.</div>
-          </div>
-        </section>
+            <div id="recent-empty-state" class="empty hidden"><b>Nessun movimento</b>Tocca + per registrare la prima spesa.</div>
+          </article>
+        </div>
       </section>
 
       <!-- ================= MOVIMENTI ================= -->
       <section id="view-movimenti" class="view hidden" aria-label="Movimenti">
-        <div class="gl stepper">
-          <button type="button" id="btn-month-prev" aria-label="Ciclo precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <h1 class="title-l">Movimenti</h1>
+        <p class="page-sub money" id="mov-sub"></p>
+        <div class="glass stepper">
+          <button type="button" id="btn-month-prev" aria-label="Ciclo precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
           <div class="stepper-label"><b id="label-selected-month">—</b><small id="label-selected-range">—</small></div>
-          <button type="button" id="btn-month-next" aria-label="Ciclo successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+          <button type="button" id="btn-month-next" aria-label="Ciclo successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
 
-        <article class="gl card" id="card-chart-movimenti">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
-            <span class="label">Andamento spese</span>
-            <span class="money" id="chart-movimenti-avg" style="font-size:12.5px;color:var(--ink2);font-weight:600">Media: 0 €/g</span>
-          </div>
-          <div class="bars-chart money" id="movimenti-bar-chart" role="img" aria-label="Spese degli ultimi 14 giorni del ciclo"></div>
+        <article class="glass card">
+          <div class="card-h"><h2>Spesa giornaliera</h2><span>tocca una barra</span></div>
+          <p class="ch-v money" id="mc-v"></p><p class="ch-s money" id="mc-s"></p>
+          <div class="plot money" id="mc"></div>
           <div class="sum-pair">
-            <div><span class="label">Uscite</span><b class="money" id="mov-sum-out">0,00 €</b></div>
-            <div><span class="label">Entrate extra</span><b class="money pos-txt" id="mov-sum-in">0,00 €</b></div>
+            <div><span>Uscite</span><b class="money" id="mov-sum-out">0,00 €</b></div>
+            <div><span>Entrate extra</span><b class="money pos-txt" id="mov-sum-in">0,00 €</b></div>
           </div>
         </article>
 
         <div class="filters" id="movimenti-filter-row">
-          <label class="gl field-inline">
+          <label class="glass field-inline">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="text" id="input-search-tx" placeholder="Cerca nota o voce" aria-label="Cerca nota o voce">
+            <input type="search" id="input-search-tx" placeholder="Cerca nota o categoria" aria-label="Cerca nota o categoria" enterkeyhint="search">
           </label>
-          <select id="select-category-filter" class="gl select-glass" aria-label="Filtra per categoria"><option value="all">Tutte</option></select>
+          <select id="select-category-filter" class="glass select-glass" aria-label="Filtra per categoria"><option value="all">Tutte</option></select>
         </div>
 
-        <div class="gl card list" style="padding:8px">
-          <div id="all-transactions-grouped"></div>
-          <div id="tx-empty-state" class="empty hidden"><b>Nessuna voce corrispondente</b>Prova a cambiare ricerca, categoria o ciclo.</div>
-        </div>
+        <div id="all-transactions-grouped"></div>
+        <div id="tx-empty-state" class="glass card empty hidden" style="margin-top:12px"><b>Nessuna voce corrispondente</b>Prova a cambiare ricerca, categoria o ciclo.</div>
       </section>
 
-      <!-- ================= FISSE & PAC ================= -->
-      <section id="view-fisse" class="view hidden" aria-label="Spese fisse e PAC">
-        <div class="gl seg" role="tablist" aria-label="Sezione">
-          <button type="button" class="subnav-btn" role="tab" data-sub="sub-fisse" aria-selected="true">Spese fisse</button>
-          <button type="button" class="subnav-btn" role="tab" data-sub="sub-pac" aria-selected="false">PAC &amp; obiettivi</button>
-        </div>
+      <!-- ================= PIANO (spese fisse e PAC) ================= -->
+      <section id="view-fisse" class="view hidden" aria-label="Piano">
+        <h1 class="title-l">Piano</h1>
+        <p class="page-sub">Le spese fisse e il PAC escono dallo stipendio prima di calcolare la quota del giorno.</p>
+        <article class="glass card" id="plan-summary"></article>
 
-        <div id="sub-fisse" class="subnav-pane">
-          <article class="gl card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="label">Spese ricorrenti</span>
-              <button type="button" class="link-btn" id="btn-open-recurring-modal">+ Aggiungi</button>
-            </div>
-            <p class="muted" style="font-size:12.5px;line-height:1.45;margin:4px 0 6px">Quota auto e spese annualizzate (/12) accantonate a monte.</p>
-            <div class="list" style="padding:0;margin:0 -8px" id="recurring-list"></div>
-            <div id="recurring-empty" class="empty hidden"><b>Nessuna spesa fissa</b>Aggiungi affitto, rate o abbonamenti annuali.</div>
-            <div class="sum-pair" style="grid-template-columns:1fr"><div><span class="label">Totale mensile accantonato</span><b class="money" id="recurring-total">0,00 €</b></div></div>
-          </article>
-        </div>
+        <article class="glass card" id="sub-fisse" style="margin-top:12px">
+          <div class="card-h"><h2>Spese fisse</h2><button type="button" class="link-btn" id="btn-open-recurring-modal">Aggiungi</button></div>
+          <p class="card-note">Rate, abbonamenti e spese annuali, accantonati a quote mensili.</p>
+          <div id="recurring-list"></div>
+          <div id="recurring-empty" class="empty hidden"><b>Nessuna spesa fissa</b>Aggiungi affitto, rate o abbonamenti.</div>
+          <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Totale mensile accantonato</span><b class="money" id="recurring-total">0,00 €</b></div></div>
+        </article>
 
-        <div id="sub-pac" class="subnav-pane hidden">
-          <article class="gl card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="label">Piani di accumulo &amp; risparmio</span>
-              <button type="button" class="link-btn" id="btn-open-goal-modal">+ Aggiungi</button>
-            </div>
-            <p class="muted" style="font-size:12.5px;line-height:1.45;margin:4px 0 6px">Quote accantonate a inizio ciclo prima del calcolo della spesa libera.</p>
-            <div class="list" style="padding:0;margin:0 -8px" id="goals-list"></div>
-            <div id="goals-empty" class="empty hidden"><b>Nessun obiettivo PAC configurato</b>Aggiungi un piano per proteggere una quota ogni mese.</div>
-            <div class="sum-pair" style="grid-template-columns:1fr"><div><span class="label">Quota mensile protetta</span><b class="money" id="goals-total">0,00 €</b></div></div>
-          </article>
-        </div>
+        <article class="glass card" id="sub-pac" style="margin-top:12px">
+          <div class="card-h"><h2>PAC e obiettivi</h2><button type="button" class="link-btn" id="btn-open-goal-modal">Aggiungi</button></div>
+          <p class="card-note">Quote messe da parte a inizio ciclo, prima della spesa libera.</p>
+          <div id="goals-list"></div>
+          <div id="goals-empty" class="empty hidden"><b>Nessun piano</b>Aggiungi un piano per proteggere una quota ogni mese.</div>
+          <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Quota mensile protetta</span><b class="money" id="goals-total">0,00 €</b></div></div>
+        </article>
       </section>
 
       <!-- ================= MENU ================= -->
       <section id="view-impostazioni" class="view hidden" aria-label="Menu">
-        <article class="gl card profile">
-          <button type="button" class="avatar" id="menu-avatar" aria-label="Cambia foto profilo">FM</button>
-          <div style="flex:1;min-width:0">
-            <b>Il tuo profilo</b>
-            <small id="menu-cycle">—</small>
-            <div><button type="button" class="link-btn" id="btn-change-photo" style="padding:0">Cambia foto</button></div>
-          </div>
-          <input type="file" id="utility-profile-input" accept="image/*" hidden>
-        </article>
+        <h1 class="title-l">Menu</h1>
+        <div class="stack" style="margin-top:8px">
+          <article class="glass card profile">
+            <button type="button" class="avatar" id="menu-avatar" aria-label="Cambia foto profilo">FM</button>
+            <div style="flex:1;min-width:0">
+              <b>Il tuo profilo</b>
+              <small id="menu-cycle">—</small>
+              <button type="button" class="link-btn" id="btn-change-photo" style="margin:0;min-height:36px;padding:0">Cambia foto</button>
+            </div>
+            <input type="file" id="utility-profile-input" accept="image/*" hidden>
+          </article>
 
-        <article class="gl card" style="padding-top:8px;padding-bottom:8px">
-          <div class="row-title">Aspetto</div>
-          <div class="gl seg solid" role="radiogroup" aria-label="Tema" style="margin:8px 0 10px;box-shadow:none">
-            <label><input type="radio" name="cfg-theme" value="auto"><span>Automatico</span></label>
-            <label><input type="radio" name="cfg-theme" value="light"><span>Chiaro</span></label>
-            <label><input type="radio" name="cfg-theme" value="dark"><span>Scuro</span></label>
-          </div>
-          <div class="setting">
-            <div class="setting-copy"><label for="cfg-quick-mode">Modalità rapida</label><small>Nessuna categoria: inserisci solo la cifra al volo</small></div>
-            <span class="switch"><input type="checkbox" id="cfg-quick-mode" role="switch"><span></span></span>
-          </div>
-        </article>
+          <article class="glass card">
+            <div class="row-title" id="theme-label">Aspetto</div>
+            <div class="seg" role="radiogroup" aria-labelledby="theme-label" style="margin:10px 0 6px">
+              <label><input type="radio" name="cfg-theme" value="auto"><span>Automatico</span></label>
+              <label><input type="radio" name="cfg-theme" value="light"><span>Chiaro</span></label>
+              <label><input type="radio" name="cfg-theme" value="dark"><span>Scuro</span></label>
+            </div>
+            <div class="setting">
+              <div class="setting-copy"><label for="cfg-quick-mode">Modalità rapida</label><small>Nessuna categoria: inserisci solo la cifra al volo</small></div>
+              <span class="switch"><input type="checkbox" id="cfg-quick-mode" role="switch"><span></span></span>
+            </div>
+          </article>
 
-        <article class="gl card" style="padding-top:8px">
-          <div class="row-title">Parametri ciclo</div>
-          <div class="grid-2" style="margin-top:10px">
-            <div class="field"><label class="label" for="cfg-salary-date">Data stipendio</label><input type="date" id="cfg-salary-date"></div>
-            <div class="field"><label class="label" for="cfg-cycle-salary">Importo (€)</label><input type="text" id="cfg-cycle-salary" inputmode="decimal" placeholder="1800" autocomplete="off"></div>
-          </div>
-          <p id="cfg-salary-cycle-label" class="muted" style="font-size:12px;margin-top:10px;font-weight:600"></p>
-          <p class="muted" style="font-size:12px;margin-top:6px;line-height:1.5">Registra ogni accredito con la sua data e il suo importo. Il ciclo si chiude quando registri lo stipendio successivo: l’avanzo passa ai risparmi e il disavanzo viene riportato.</p>
-          <button type="button" class="btn btn-primary btn-block" id="btn-save-settings" style="margin-top:14px">Salva parametri</button>
-        </article>
+          <article class="glass card">
+            <div class="row-title">Parametri ciclo</div>
+            <div class="grid-2" style="margin-top:10px">
+              <div class="field"><label class="label" for="cfg-salary-date">Data stipendio</label><input type="date" id="cfg-salary-date"></div>
+              <div class="field"><label class="label" for="cfg-cycle-salary">Importo (€)</label><input type="text" id="cfg-cycle-salary" inputmode="decimal" placeholder="1800" autocomplete="off"></div>
+            </div>
+            <p id="cfg-salary-cycle-label" class="muted" style="font-size:13px;margin-top:10px;font-weight:600"></p>
+            <p class="muted" style="font-size:13px;margin-top:6px;line-height:1.5">Registra ogni accredito con la sua data e il suo importo. Il ciclo si chiude quando registri lo stipendio successivo: l’avanzo passa ai risparmi e il disavanzo viene riportato.</p>
+            <button type="button" class="btn btn-primary btn-block" id="btn-save-settings" style="margin-top:14px">Salva parametri</button>
+          </article>
 
-        <article class="gl card" style="padding-top:8px;padding-bottom:6px">
-          <div class="row-title">Dati &amp; salvataggio</div>
-          <button type="button" class="action" id="btn-export-json">
-            <span class="ic" style="--c:#3B82F6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></span>
-            <span class="setting-copy"><b>Copia di backup</b><small id="backup-status-text">Ultimo backup: mai</small></span><span class="chev">›</span>
-          </button>
-          <button type="button" class="action" id="btn-import-json">
-            <span class="ic" style="--c:#8B5CF6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg></span>
-            <span class="setting-copy"><b>Ripristina da backup</b><small>Importa un file JSON esportato</small></span><span class="chev">›</span>
-          </button>
-          <input type="file" id="import-json-input" accept="application/json,.json" hidden>
-        </article>
+          <article class="glass card" style="padding-block:6px">
+            <button type="button" class="action" id="btn-export-json">
+              <span class="ic" style="--c:#3B82F6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></span>
+              <span class="setting-copy"><b>Copia di backup</b><small id="backup-status-text">Ultimo backup: mai</small></span><span class="chev" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="action" id="btn-import-json">
+              <span class="ic" style="--c:#8B5CF6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg></span>
+              <span class="setting-copy"><b>Ripristina da backup</b><small>Importa un file JSON esportato</small></span><span class="chev" aria-hidden="true">›</span>
+            </button>
+            <input type="file" id="import-json-input" accept="application/json,.json" hidden>
+          </article>
+        </div>
 
-        <button type="button" class="gl danger-btn" id="btn-reset-data">Azzera tutti i dati</button>
-        <p class="foot-note">I dati restano solo su questo dispositivo. Fai un backup regolare per non perderli.<br>Finanze · v4</p>
+        <button type="button" class="glass danger-btn" id="btn-reset-data">Azzera tutti i dati</button>
+        <p class="foot-note">I dati restano solo su questo dispositivo. Fai un backup regolare per non perderli.<br>Finanze · v5 Capsula</p>
       </section>
     </main>
-
-    <!-- DOCK -->
-    <div class="dock-wrap">
-      <nav class="gl dock" id="dock" aria-label="Navigazione principale">
-        <span class="dock-lens" aria-hidden="true"></span>
-        <button type="button" class="dock-slot" data-tab="oggi" aria-current="page">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Oggi</span>
-        </button>
-        <button type="button" class="dock-slot" data-tab="movimenti">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4"/></svg><span>Movimenti</span>
-        </button>
-        <button type="button" class="dock-slot" data-tab="fisse">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><span>Fisse &amp; PAC</span>
-        </button>
-        <button type="button" class="dock-slot" data-tab="impostazioni">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span>
-        </button>
-      </nav>
-      <button type="button" class="gl fab" id="btn-open-modal" aria-label="Nuovo movimento">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
-    </div>
   </div>
+
+  <!-- TAB BAR -->
+  <nav class="tabs" aria-label="Sezioni">
+    <div class="tabbar glass" id="dock">
+      <span class="lens" aria-hidden="true"></span>
+      <button type="button" class="tab dock-slot" data-tab="oggi" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>Oggi</button>
+      <button type="button" class="tab dock-slot" data-tab="movimenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Movimenti</button>
+      <button type="button" class="tab dock-slot" data-tab="fisse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Piano</button>
+    </div>
+    <button type="button" class="fab" id="btn-open-modal" aria-label="Registra una spesa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </nav>
 
   <!-- ================= FOGLIO MOVIMENTO ================= -->
   <div id="modal-backdrop" class="scrim"></div>
-  <section id="modal-add" class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-tx-title">
+  <section id="modal-add" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-tx-title">
     <div class="handle" aria-hidden="true"></div>
     <header class="sheet-head">
-      <h2 class="sheet-title" id="modal-tx-title">Nuova uscita</h2>
-      <button type="button" class="sheet-close" id="btn-modal-close">Chiudi</button>
+      <h2 class="sheet-title" id="modal-tx-title">Nuova spesa</h2>
+      <button type="button" class="sheet-close" id="btn-modal-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <form id="form-add-transaction" novalidate>
       <input type="hidden" id="tx-edit-id" value="">
-      <div class="seg solid" role="radiogroup" aria-label="Tipo di movimento">
+      <div class="seg" role="radiogroup" aria-label="Tipo di movimento">
         <label><input type="radio" name="tx-type" value="expense" checked><span>Uscita</span></label>
         <label><input type="radio" name="tx-type" value="income"><span>Entrata extra</span></label>
       </div>
-      <div class="amount-input" id="amount-box">
-        <span aria-hidden="true">€</span>
-        <input type="text" id="tx-amount" name="amount" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Importo in euro" aria-describedby="tx-amount-error" enterkeyhint="done">
-      </div>
+      <div class="amt zero money" id="tx-amount" role="textbox" aria-readonly="true" aria-label="Importo" aria-live="polite" aria-describedby="tx-amount-error">0,00 €</div>
       <p class="form-error" id="tx-amount-error" role="alert"></p>
-      <div class="voice">
-        <button type="button" class="voice-btn" id="voice-input-btn" aria-label="Inserisci importo a voce">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
-        </button>
-        <div><b>Inserimento vocale</b><small id="voice-status">Dì l’importo, per esempio “venticinque e cinquanta”</small></div>
-      </div>
+      <div class="after" id="tx-after" data-s="ok"><p id="tx-after-text"></p><div class="mini" aria-hidden="true"><i id="tx-mini-i"></i><u id="tx-mini-u"></u></div></div>
       <div id="modal-category-group">
-        <span class="label">Categoria</span>
-        <div class="cat-grid" id="category-chips-list" role="radiogroup" aria-label="Categoria"></div>
+        <div class="chips" id="category-chips-list" role="radiogroup" aria-label="Categoria"></div>
       </div>
-      <div class="grid-2">
+      <div class="keys" id="tx-keys"></div>
+      <div class="tx-extra">
         <div class="field"><label class="label" for="tx-date">Data</label><input type="date" id="tx-date" name="date" required></div>
         <div class="field"><label class="label" for="tx-note">Descrizione</label><input type="text" id="tx-note" name="note" placeholder="Opzionale" maxlength="40" autocomplete="off"></div>
+        <button type="button" class="voice-btn" id="voice-input-btn" aria-label="Detta l’importo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button>
       </div>
+      <p class="voice-status" id="voice-status" aria-live="polite"></p>
       <div class="btn-row">
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-tx">Elimina</button>
-        <button type="submit" class="btn btn-primary" id="btn-save-tx">Salva operazione</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-tx" disabled>Inserisci l’importo</button>
       </div>
     </form>
   </section>
 
   <!-- ================= FOGLIO SPESA FISSA ================= -->
-  <section id="modal-recurring" class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-recurring-title">
+  <section id="modal-recurring" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-recurring-title">
     <div class="handle" aria-hidden="true"></div>
     <header class="sheet-head">
-      <h2 class="sheet-title" id="modal-recurring-title">Spesa ricorrente</h2>
-      <button type="button" class="sheet-close" id="btn-modal-recurring-close">Chiudi</button>
+      <h2 class="sheet-title" id="modal-recurring-title">Spesa fissa</h2>
+      <button type="button" class="sheet-close" id="btn-modal-recurring-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <form id="form-recurring" novalidate>
       <input type="hidden" id="rec-edit-id" value="">
-      <div class="field"><label class="label" for="rec-name">Denominazione</label><input type="text" id="rec-name" placeholder="Es. Rata auto" required autocomplete="off"></div>
+      <div class="field"><label class="label" for="rec-name">Nome</label><input type="text" id="rec-name" placeholder="Es. Rata auto" required autocomplete="off"></div>
       <div class="grid-2">
         <div class="field"><label class="label" for="rec-amount">Importo (€)</label><input type="text" id="rec-amount" inputmode="decimal" placeholder="250" required autocomplete="off"></div>
         <div class="field"><label class="label" for="rec-frequency">Frequenza</label>
@@ -325,20 +294,20 @@
         <div class="field"><label class="label" for="rec-day">Giorno addebito</label><input type="number" id="rec-day" min="1" max="31" value="15" inputmode="numeric" required></div>
         <div class="field"><label class="label" for="rec-category">Categoria</label><select id="rec-category"></select></div>
       </div>
-      <p class="muted" id="rec-monthly-hint" style="font-size:12.5px;text-align:center;min-height:16px"></p>
+      <p class="hint money" id="rec-monthly-hint"></p>
       <div class="btn-row">
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-recurring">Rimuovi</button>
-        <button type="submit" class="btn btn-primary">Memorizza spesa</button>
+        <button type="submit" class="btn btn-primary">Salva spesa</button>
       </div>
     </form>
   </section>
 
   <!-- ================= FOGLIO PAC ================= -->
-  <section id="modal-goal" class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
+  <section id="modal-goal" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
     <div class="handle" aria-hidden="true"></div>
     <header class="sheet-head">
       <h2 class="sheet-title" id="modal-goal-title">Piano di accumulo</h2>
-      <button type="button" class="sheet-close" id="btn-modal-goal-close">Chiudi</button>
+      <button type="button" class="sheet-close" id="btn-modal-goal-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <form id="form-goal" novalidate>
       <input type="hidden" id="goal-edit-id" value="">
@@ -356,7 +325,7 @@
   </section>
 
   <!-- TOAST -->
-  <div id="toast-undo" class="toast" role="status" aria-live="polite">
+  <div id="toast-undo" class="toast glass" role="status" aria-live="polite">
     <span id="toast-message">Registrazione completata</span>
     <button type="button" id="btn-toast-undo">Annulla</button>
   </div>

@@ -5,7 +5,8 @@
  *   data/   schema versionato, migrazioni, validazione, accesso a localStorage
  *   ui/     rendering e gestori di eventi, una schermata per modulo
  */
-import { $, $$, prefersReducedMotion } from "./ui/dom.js";
+import { $, $$, prefersReducedMotion, shortDate } from "./ui/dom.js";
+import { computeFinancials } from "./core/budget.js";
 import { ctx } from "./ui/context.js";
 import { Store } from "./data/store.js";
 import { toLocalDateString } from "./core/dates.js";
@@ -17,12 +18,17 @@ import { renderMovimentiView, initMovimenti } from "./ui/movimenti.js";
 import { renderFisseView, initFisse } from "./ui/fisse.js";
 import { renderImpostazioniView, renderProfilePhoto, applyQuickModeUI, initMenu } from "./ui/menu.js";
 import { openTxModal, openRecurringModal, openGoalModal, initForms } from "./ui/forms.js";
+import { createPool } from "./ui/pool.js";
 
 ctx.store = new Store({ onSaveError: () => showToast("Spazio di archiviazione pieno: esporta un backup") });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* non supportato */ }
 
 function updateHeaderDate() {
-  $("#header-date").textContent = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }).toUpperCase();
+  const now = new Date();
+  const label = now.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+  $("#header-date").textContent = label.charAt(0).toUpperCase() + label.slice(1);
+  const fin = computeFinancials(ctx.store.data, now);
+  $("#header-cycle").textContent = `Giorno ${fin.daysPassed} di ${fin.totalDays} · ${shortDate(fin.cycle.start)} – ${shortDate(fin.cycle.end)}`;
 }
 
 /** Ridisegna tutte le schermate; un errore in una non blocca le altre. */
@@ -35,8 +41,11 @@ function renderAll() {
 }
 
 /* ---------- navigazione ---------- */
+/* tre schede nella tab bar; il Menu si apre dall'avatar in alto */
 const TABS = ["oggi", "movimenti", "fisse", "impostazioni"];
-const TAB_RENDER = { movimenti: renderMovimentiView, fisse: renderFisseView, impostazioni: renderImpostazioniView };
+const DOCK_TABS = ["oggi", "movimenti", "fisse"];
+const TAB_TITLES = { oggi: "Oggi", movimenti: "Movimenti", fisse: "Piano", impostazioni: "Menu" };
+const TAB_RENDER = { oggi: renderHome, movimenti: renderMovimentiView, fisse: renderFisseView, impostazioni: renderImpostazioniView };
 
 function switchTab(target, opts = {}) {
   if (!TABS.includes(target)) return;
@@ -46,7 +55,10 @@ function switchTab(target, opts = {}) {
     if (b.dataset.tab === target) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   });
-  $("#dock").style.setProperty("--i", TABS.indexOf(target));
+  const dockIdx = DOCK_TABS.indexOf(target);
+  $("#dock").toggleAttribute("data-none", dockIdx < 0);
+  if (dockIdx >= 0) $("#dock").style.setProperty("--i", dockIdx);
+  $("#edge-title").textContent = TAB_TITLES[target];
   TABS.forEach((t) => {
     const v = $(`#view-${t}`);
     v.classList.toggle("hidden", t !== target);
@@ -61,6 +73,7 @@ function switchTab(target, opts = {}) {
 Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openRecurringModal, openGoalModal });
 
 /* ---------- collegamento dei moduli ---------- */
+ctx.pool = createPool($("#pool"));
 initToast();
 initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal")]);
 initTheme();
@@ -97,6 +110,8 @@ applyMask();
 applyQuickModeUI();
 renderAll();
 $("#dock").style.setProperty("--i", 0);
+const onScroll = () => document.body.classList.toggle("scrolled", window.scrollY > 6);
+window.addEventListener("scroll", onScroll, { passive: true });
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
