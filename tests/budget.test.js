@@ -4,7 +4,7 @@ import {
   computeFinancials, computeFinancialsForOffset, computeForecast, spentPercent, paceStatus, closeElapsedCycles,
   calculateHistoricalReserves, getMonthlyFixedCents, getMonthlyPacCents, monthlyShare, cumulativeDailyExpenses,
   recentDailyTotals, categoryBreakdown, getRecentTransactions, filterTransactions, groupByDay,
-  computeTodayQuota, dayLeft, dailyExpenses, cycleStartAvailable
+  computeTodayQuota, dayLeft, dailyExpenses, cycleStartAvailable, badgeEuros
 } from "../js/core/budget.js";
 import { richData, tx, NOW, CATEGORIES } from "./fixtures.js";
 
@@ -230,5 +230,13 @@ describe("quota di oggi e clessidra", () => {
     assert.equal(per.length, 30);
     assert.deepEqual(per.slice(0, 3), [4550, 2189, 0]);
     assert.equal(cycleStartAvailable(fin), 145000);
+  });
+});
+
+describe("numero sull'icona", () => {
+  test("euro interi rimasti, zero se la quota è finita", () => {
+    assert.equal(badgeEuros({ remainingCents: 2654 }), 26);
+    assert.equal(badgeEuros({ remainingCents: 99 }), 0);
+    assert.equal(badgeEuros({ remainingCents: -500 }), 0);
   });
 });

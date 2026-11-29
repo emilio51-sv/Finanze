@@ -63,7 +63,9 @@ const STEPS = [
   /* v9: nessun limite per categoria finché l'utente non lo imposta */
   { to: 9, run: (p) => ({ ...p, categories: (p.categories || []).map((c) => (isObj(c) && c.limitCents === undefined ? { ...c, limitCents: null } : c)) }) },
   /* v10: promemoria serale spento finché l'utente non lo attiva */
-  { to: 10, run: (p) => ({ ...p, settings: { ...p.settings, reminder: { enabled: false, hour: 21, endpoint: null } } }) }
+  { to: 10, run: (p) => ({ ...p, settings: { ...p.settings, reminder: { enabled: false, hour: 21, endpoint: null } } }) },
+  /* v11: numero sull'icona spento finché l'utente non lo attiva */
+  { to: 11, run: (p) => ({ ...p, settings: { ...p.settings, appBadge: false } }) }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -139,6 +141,7 @@ export function normalize(p) {
   if (!Number.isInteger(settings.salaryDay) || settings.salaryDay < 1 || settings.salaryDay > 31) settings.salaryDay = 28;
   if (!isDateString(settings.lastSummarySeen)) settings.lastSummarySeen = null;
   settings.reminder = cleanReminder(settings.reminder);
+  settings.appBadge = settings.appBadge === true;
   const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected];
   return {
     ...p,
