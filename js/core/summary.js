@@ -97,3 +97,15 @@ export function summaryToShow(data, today) {
   if (todayStr < closedOn || daysBetween(closedOn, todayStr) > SUMMARY_WINDOW_DAYS) return null;
   return last;
 }
+
+/**
+ * Quanto è stato messo da parte finora, per la scheda in Oggi: la parte di risparmio mensile
+ * davvero tenuta nei cicli chiusi (vedi `savingCheck`) più gli avanzi accumulati (`risparmiCents`
+ * di `computeFinancials`, già al netto dei disavanzi). Solo cicli chiusi prima di `cycleStartStr`.
+ */
+export function cumulativeSavings(snapshots, cycleStartStr, surplusCents) {
+  const closed = (snapshots || []).filter((s) => s.endDate < cycleStartStr);
+  const savingCents = closed.reduce((a, s) => a + (savingCheck(s)?.keptCents || 0), 0);
+  const surplus = Math.max(0, surplusCents || 0);
+  return { totalCents: savingCents + surplus, savingCents, surplusCents: surplus, cycles: closed.length };
+}
