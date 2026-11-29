@@ -25,6 +25,8 @@
         var tint = d.settings && d.settings.tint;
         if (tint && tint !== "rosso") document.documentElement.dataset.tint = tint;
       } catch (e) { document.documentElement.dataset.theme = "light"; }
+      /* ricarica per una versione nuova appena scaricata: il logo è già passato, niente seconda apertura */
+      try { if (sessionStorage.getItem("apex-sw-reload")) { sessionStorage.removeItem("apex-sw-reload"); document.documentElement.classList.add("no-splash"); } } catch (e) { /* ignorato */ }
     })();
   </script>
 
@@ -47,6 +49,7 @@
     :root[data-tint="volt"] .splash { background: #E2E6D2; } :root[data-tint="volt"][data-theme="dark"] .splash { background: #070803; } :root[data-tint="volt"] .sp-acc { fill: #556600; }
     :root[data-tint="laser"] .splash { background: #D6DAEC; } :root[data-tint="laser"][data-theme="dark"] .splash { background: #03040C; } :root[data-tint="laser"] .sp-acc { fill: #2F55FF; }
     .splash-logo { width: 112px; height: 112px; }
+    .no-splash .splash { display: none; }
   </style>
   <link rel="stylesheet" href="css/app.css">
 </head>

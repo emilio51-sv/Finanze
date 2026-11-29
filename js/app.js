@@ -165,6 +165,8 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController || reloaded) return;
     reloaded = true;
+    /* la pagina ricaricata salta il logo: altrimenti all'apertura dopo un aggiornamento si vede due volte */
+    try { sessionStorage.setItem("apex-sw-reload", "1"); } catch (e) { /* ignorato */ }
     ctx.store.flush().then(() => location.reload());
   });
   const register = () => navigator.serviceWorker.register("./sw.js").catch((err) => console.error("SW register error", err));
