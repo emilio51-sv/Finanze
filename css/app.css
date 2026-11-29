@@ -46,8 +46,8 @@
    BASE
    ========================================================= */
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { background: var(--bg); text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
-body { margin: 0; min-height: 100dvh; font-family: var(--font); color: var(--ink); background: var(--bg); font-size: calc(16px * var(--ts)); line-height: 1.35;
+html { background: var(--top-solid, var(--bg)); background-image: var(--top-bg, none); background-repeat: no-repeat; background-size: 100% calc(env(safe-area-inset-top, 0px) + 40px); text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; font-family: var(--font); color: var(--ink); background: transparent; font-size: calc(16px * var(--ts)); line-height: 1.35;
   -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; letter-spacing: -.01em; overflow-x: hidden; }
 h1, h2, h3, p { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
@@ -64,6 +64,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 /* Il canvas sborda di una barra di stato sopra e sotto. Nelle app dalla Home con iOS 26 gli elementi fissi
    con top: 0 partono sotto la barra di stato (con iOS 18 e precedenti partono dal bordo): così lo sfondo
    arriva sopra la Dynamic Island in entrambi i casi, e la parte in eccesso resta fuori schermo. */
+#sat-probe { position: fixed; top: 0; left: 0; width: 0; height: env(safe-area-inset-top, 0px); visibility: hidden; pointer-events: none; }
 #pool { position: fixed; left: 0; right: 0; top: calc(0px - env(safe-area-inset-top, 0px)); width: 100%; height: calc(100% + 2 * env(safe-area-inset-top, 0px)); z-index: 0; display: block; pointer-events: none; }
 /* App aggiunta alla Home: la barra di stato è trasparente (black-translucent) e il contenuto va fino ai bordi,
    anche intorno alla Dynamic Island. Le scritte di sistema sono bianche: nel tema chiaro una velatura leggera,
