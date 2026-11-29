@@ -61,14 +61,17 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .neg-txt { color: var(--over); }
 .warn-txt { color: var(--warn); }
 
-#pool { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; pointer-events: none; }
+/* Il canvas sborda di una barra di stato sopra e sotto. Nelle app dalla Home con iOS 26 gli elementi fissi
+   con top: 0 partono sotto la barra di stato (con iOS 18 e precedenti partono dal bordo): così lo sfondo
+   arriva sopra la Dynamic Island in entrambi i casi, e la parte in eccesso resta fuori schermo. */
+#pool { position: fixed; left: 0; right: 0; top: calc(0px - env(safe-area-inset-top, 0px)); width: 100%; height: calc(100% + 2 * env(safe-area-inset-top, 0px)); z-index: 0; display: block; pointer-events: none; }
 /* App aggiunta alla Home: la barra di stato è trasparente (black-translucent) e il contenuto va fino ai bordi,
    anche intorno alla Dynamic Island. Le scritte di sistema sono bianche: nel tema chiaro una velatura leggera,
    alta quanto la barra di stato, le tiene leggibili. */
 .status-veil { display: none; }
 @media (display-mode: standalone) {
-  .status-veil { display: block; position: fixed; z-index: 30; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) + 6px); pointer-events: none;
-    background: linear-gradient(rgb(0 0 0 / .28), rgb(0 0 0 / 0)); }
+  .status-veil { display: block; position: fixed; z-index: 30; left: 0; right: 0; top: calc(0px - env(safe-area-inset-top, 0px)); height: calc(2 * env(safe-area-inset-top, 0px) + 6px); pointer-events: none;
+    background: linear-gradient(rgb(0 0 0 / .28) 50%, rgb(0 0 0 / 0)); }
   :root[data-theme="dark"] .status-veil { display: none; }
 }
 .app { position: relative; z-index: 1; max-width: 440px; margin: 0 auto;

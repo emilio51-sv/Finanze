@@ -72,7 +72,7 @@ export function createPool(canvas) {
   gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   const U = {};
   ["uRes", "uScale", "uT", "uLight", "uDark", "uTilt", "uRip", "uAcc"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
-  let W = 0, H = 0, scale = 1;
+  let W = 0, H = 0, top = 0, scale = 1;
 
   function draw() {
     const rm = RM(), t = rm ? 14 : (performance.now() - st.t0) / 1000;
@@ -90,7 +90,9 @@ export function createPool(canvas) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function size() {
-    W = document.documentElement.clientWidth; H = window.innerHeight;
+    /* misure reali del canvas: in CSS sborda sopra e sotto della barra di stato (vedi #pool in app.css) */
+    const r = canvas.getBoundingClientRect();
+    W = Math.round(r.width) || document.documentElement.clientWidth; H = Math.round(r.height) || window.innerHeight; top = r.top;
     /* risoluzione ridotta: il riflesso è morbido e la batteria ringrazia */
     scale = Math.min(window.devicePixelRatio || 1, 2) * (W > 700 ? 0.5 : 0.62);
     canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
@@ -108,7 +110,7 @@ export function createPool(canvas) {
     st.tiltT = [(e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1];
   });
   return {
-    ripple(x, y, amp) { if (!RM()) st.rip.push([x, y, (performance.now() - st.t0) / 1000, amp]); },
+    ripple(x, y, amp) { if (!RM()) st.rip.push([x, y - top, (performance.now() - st.t0) / 1000, amp]); },
     set(light) { st.lightT = light; if (RM()) draw(); },
     frame: draw
   };
