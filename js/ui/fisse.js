@@ -9,6 +9,7 @@ import { centsToInput } from "../core/money.js";
 import { parseAmountInput } from "../data/validate.js";
 import { goalElement, recurringElement } from "./items.js";
 import { renderLimits } from "./limits.js";
+import { renderSalary } from "./menu.js";
 
 const CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>`;
 
@@ -24,7 +25,7 @@ function renderPlanSummary() {
     fin.debitoCents ? planRow(ICONS.varie, "#8E8E93", "Debito riportato", "dal ciclo precedente", `−${formatValuta(fin.debitoCents)}`) : "",
     planRow(ICONS.auto, "#3B82F6", "Spese fisse", "quote mensili", `−${formatValuta(fin.monthlyFixedCents)}`),
     fin.monthlySavingCents ? planRow(ICONS.saving || ICONS.goal, "#10B981", "Risparmio mensile", "messo da parte a ogni stipendio", `−${formatValuta(fin.monthlySavingCents)}`) : "",
-    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#06B6D4", "Obiettivi e PAC", "quote a parte dal risparmio", `−${formatValuta(fin.monthlyGoalsCents)}`) : "",
+    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#06B6D4", "Obiettivi e PAC", "messi da parte a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`) : "",
     planRow(CLOCK, "var(--acc)", "Per le spese di ogni giorno", `diviso sui ${fin.totalDays} giorni del ciclo`, formatValuta(fin.budgetVariabilePianificato))
   ];
   const el = $("#plan-summary");
@@ -83,6 +84,7 @@ function saveSaving(e) {
 export function renderFisseView() {
   const { store } = ctx;
   renderPlanSummary();
+  renderSalary();
   renderSaving();
   const recList = $("#recurring-list");
   recList.innerHTML = "";

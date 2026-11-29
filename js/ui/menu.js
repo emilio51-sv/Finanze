@@ -10,7 +10,8 @@ import { Store } from "../data/store.js";
 import { renderReminder } from "./reminder.js";
 import { renderBadgeSetting } from "./badge.js";
 
-export function renderImpostazioniView() {
+/** Stipendio e ciclo: il riquadro sta nel Piano, la logica di salvataggio resta qui. */
+export function renderSalary() {
   const { store } = ctx;
   const now = new Date();
   const todayStr = toLocalDateString(now);
@@ -24,6 +25,11 @@ export function renderImpostazioniView() {
   const lbl = `Ciclo attuale: ${cycle.start.toLocaleDateString("it-IT", f)} – ${cycle.end.toLocaleDateString("it-IT", f)}`;
   $("#cfg-salary-cycle-label").textContent = lbl;
   $("#menu-cycle").textContent = lbl;
+}
+
+export function renderImpostazioniView() {
+  const { store } = ctx;
+  renderSalary();
   $("#cfg-quick-mode").checked = Boolean(store.data.settings.quickMode);
   $("#backup-status-text").textContent = store.data.settings.lastBackupDate
     ? `Ultimo backup: ${new Date(store.data.settings.lastBackupDate).toLocaleDateString("it-IT")}`
