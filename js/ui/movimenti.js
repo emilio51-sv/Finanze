@@ -6,12 +6,16 @@ import { formatValuta } from "../core/money.js";
 import { parseLocalDateString } from "../core/dates.js";
 import { computeFinancialsForOffset, computeTodayQuota, filterTransactions, groupByDay } from "../core/budget.js";
 import { createTxElement } from "./items.js";
+import { openSummary } from "./summary.js";
 
 export function renderMovimentiView() {
   const { store, state } = ctx;
   const fin = computeFinancialsForOffset(store.data, new Date(), state.monthOffset);
   $("#label-selected-month").textContent = fin.cycle.start.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
   $("#label-selected-range").textContent = `${shortDate(fin.cycle.start)} – ${shortDate(fin.cycle.end)}${state.monthOffset === 0 ? " · ciclo attuale" : ""}`;
+  const snap = (store.data.cycleSnapshots || []).find((x) => x.startDate === fin.cycle.startStr) || null;
+  state.summarySnap = snap;
+  $("#btn-open-summary").classList.toggle("hidden", !snap);
   const now = new Date();
   const current = state.monthOffset === 0;
   drawBars({ plot: $("#mc"), value: $("#mc-v"), sub: $("#mc-s") }, fin, current ? computeTodayQuota(fin, now).quotaCents : null);
@@ -43,6 +47,7 @@ export function renderMovimentiView() {
 
 export function initMovimenti() {
   const { state } = ctx;
+  $("#btn-open-summary").addEventListener("click", () => openSummary(state.summarySnap));
   $("#btn-month-prev").addEventListener("click", () => { state.monthOffset--; renderMovimentiView(); });
   $("#btn-month-next").addEventListener("click", () => { state.monthOffset++; renderMovimentiView(); });
   $("#input-search-tx").addEventListener("input", renderMovimentiView);

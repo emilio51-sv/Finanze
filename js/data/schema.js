@@ -11,8 +11,9 @@
  *   4    importi interi garantiti, record non validi spostati in `quarantine` invece di essere persi
  *   5    niente più accredito fittizio a zero creato al primo avvio
  *   6    spese fisse automatiche: `autoPost`, `startDate`, `postedThrough`; movimenti con `recurringId`
+ *   7    `settings.lastSummarySeen`: inizio dell'ultimo ciclo di cui è stato mostrato il riepilogo
  */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -35,7 +36,7 @@ export const DEFAULT_CATEGORIES = [
 
 export const DEFAULT_SETTINGS = {
   salaryDay: 28, monthlyIncomeCents: 0, monthlySalaries: {}, lastBackupDate: null,
-  quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false
+  quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false, lastSummarySeen: null
 };
 
 export const DEFAULT_RECURRING = [{ id: "rec_auto", name: "Rata Auto", amountCents: 25000, frequency: "monthly", day: 15, categoryId: "auto", active: true, autoPost: false, startDate: null, postedThrough: null }];

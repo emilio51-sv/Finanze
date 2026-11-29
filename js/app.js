@@ -20,6 +20,7 @@ import { renderFisseView, initFisse } from "./ui/fisse.js";
 import { renderImpostazioniView, renderProfilePhoto, applyQuickModeUI, initMenu } from "./ui/menu.js";
 import { openTxModal, openRecurringModal, openGoalModal, initForms } from "./ui/forms.js";
 import { createPool } from "./ui/pool.js";
+import { initSummary, maybeShowSummary } from "./ui/summary.js";
 
 ctx.store = new Store({ onSaveError: () => showToast("Spazio di archiviazione pieno: esporta un backup") });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* non supportato */ }
@@ -76,7 +77,8 @@ Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openR
 /* ---------- collegamento dei moduli ---------- */
 ctx.pool = createPool($("#pool"));
 initToast();
-initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal")]);
+initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary")]);
+initSummary();
 initTheme();
 initHome();
 initMovimenti();
@@ -103,6 +105,7 @@ document.addEventListener("visibilitychange", () => {
   ctx.store.closeElapsedCycles();
   announcePosted(ctx.store.postDueRecurring());
   renderAll();
+  maybeShowSummary();
 });
 
 /** Avviso delle spese fisse appena registrate in automatico. */
@@ -120,6 +123,7 @@ applyMask();
 applyQuickModeUI();
 renderAll();
 announcePosted(postedAtStart);
+maybeShowSummary();
 $("#dock").style.setProperty("--i", 0);
 const onScroll = () => document.body.classList.toggle("scrolled", window.scrollY > 6);
 window.addEventListener("scroll", onScroll, { passive: true });

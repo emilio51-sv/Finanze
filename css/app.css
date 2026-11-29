@@ -214,6 +214,21 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .auto-tag { display: inline-flex; align-items: center; gap: 3px; }
 .auto-tag svg { width: 12px; height: 12px; }
 
+.summary-link { border-radius: 26px; padding: 0 16px; margin-bottom: 12px; border-top: 0; }
+:root[data-theme="dark"] .summary-link .ic { color: #0A0A0C; }
+.sum-hero { text-align: center; padding: 6px 0 14px; }
+.sum-hero .eyebrow { margin-bottom: 4px; }
+.sum-hero .big { justify-content: center; font-size: 52px; font-weight: 300; }
+.sum-hero[data-s="ok"] .big { color: var(--ok); }
+.sum-hero[data-s="over"] .big { color: var(--over); }
+.sum-hero p { color: var(--ink2); font-size: 14.5px; margin-top: 6px; }
+.sum-cats { margin: 12px 0; }
+.sum-cats .row { min-height: 44px; font-size: 15px; }
+.delta { font-size: 12.5px; font-weight: 600; margin-left: 6px; }
+.delta.up { color: var(--over); } .delta.down { color: var(--ok); }
+.tip { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 20px; background: var(--field); font-size: 14.5px; line-height: 1.45; }
+.tip .ic { --c: var(--acc); }
+
 /* Categorie */
 .cat-stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; margin: 2px 0 10px; }
 .cat-stack i { background: var(--c); }
