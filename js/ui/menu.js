@@ -7,6 +7,7 @@ import { toLocalDateString } from "../core/dates.js";
 import { getPayrollPayments, getPayrollCycle } from "../core/cycle.js";
 import { parseAmountInput } from "../data/validate.js";
 import { Store } from "../data/store.js";
+import { renderReminder } from "./reminder.js";
 
 export function renderImpostazioniView() {
   const { store } = ctx;
@@ -27,6 +28,7 @@ export function renderImpostazioniView() {
     ? `Ultimo backup: ${new Date(store.data.settings.lastBackupDate).toLocaleDateString("it-IT")}`
     : "Ultimo backup: mai";
   applyTheme();
+  renderReminder();
 }
 
 export function renderProfilePhoto() {

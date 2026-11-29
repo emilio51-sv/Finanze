@@ -61,8 +61,20 @@ const STEPS = [
   /* v8: gli obiettivi esistenti restano senza scadenza */
   { to: 8, run: (p) => ({ ...p, goals: (p.goals || []).map((g) => (isObj(g) && g.deadline === undefined ? { ...g, deadline: null } : g)) }) },
   /* v9: nessun limite per categoria finché l'utente non lo imposta */
-  { to: 9, run: (p) => ({ ...p, categories: (p.categories || []).map((c) => (isObj(c) && c.limitCents === undefined ? { ...c, limitCents: null } : c)) }) }
+  { to: 9, run: (p) => ({ ...p, categories: (p.categories || []).map((c) => (isObj(c) && c.limitCents === undefined ? { ...c, limitCents: null } : c)) }) },
+  /* v10: promemoria serale spento finché l'utente non lo attiva */
+  { to: 10, run: (p) => ({ ...p, settings: { ...p.settings, reminder: { enabled: false, hour: 21, endpoint: null } } }) }
 ];
+
+/** Impostazioni del promemoria sempre ben formate. */
+function cleanReminder(r) {
+  const ok = isObj(r);
+  return {
+    enabled: ok && r.enabled === true,
+    hour: ok && Number.isInteger(r.hour) && r.hour >= 0 && r.hour <= 23 ? r.hour : 21,
+    endpoint: ok && typeof r.endpoint === "string" && r.endpoint.startsWith("https://") ? r.endpoint : null
+  };
+}
 
 /**
  * v6: le spese fisse mensili diventano automatiche da oggi in poi (mai a ritroso, così niente
@@ -126,6 +138,7 @@ export function normalize(p) {
   if (!THEMES.includes(settings.theme)) settings.theme = "auto";
   if (!Number.isInteger(settings.salaryDay) || settings.salaryDay < 1 || settings.salaryDay > 31) settings.salaryDay = 28;
   if (!isDateString(settings.lastSummarySeen)) settings.lastSummarySeen = null;
+  settings.reminder = cleanReminder(settings.reminder);
   const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected];
   return {
     ...p,

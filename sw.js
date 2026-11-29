@@ -3,13 +3,14 @@
  * Ogni modifica a un file dell'app richiede di alzare CACHE, così il nuovo insieme
  * di file viene scaricato per intero e mai mescolato con quello precedente.
  */
-const CACHE = "finanze-v26";
+const CACHE = "finanze-v27";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./css/app.css",
   "./js/app.js",
+  "./js/config.js",
   "./js/core/money.js",
   "./js/core/dates.js",
   "./js/core/cycle.js",
@@ -38,7 +39,8 @@ const ASSETS = [
   "./js/ui/charts.js",
   "./js/ui/pool.js",
   "./js/ui/summary.js",
-  "./js/ui/limits.js"
+  "./js/ui/limits.js",
+  "./js/ui/reminder.js"
 ];
 
 self.addEventListener("install", (e) => {
@@ -58,4 +60,20 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
+});
+
+/* ---------- promemoria serale (vedi worker/LEGGIMI.md) ---------- */
+self.addEventListener("push", (e) => {
+  e.waitUntil(self.registration.showNotification("Finanze", {
+    body: "Hai registrato le spese di oggi? Bastano pochi secondi.",
+    tag: "promemoria-serale"
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => "focus" in c);
+    return open ? open.focus() : self.clients.openWindow("./");
+  }));
 });

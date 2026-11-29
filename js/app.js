@@ -22,6 +22,7 @@ import { openTxModal, openRecurringModal, openGoalModal, initForms } from "./ui/
 import { createPool } from "./ui/pool.js";
 import { initSummary, maybeShowSummary } from "./ui/summary.js";
 import { initLimits } from "./ui/limits.js";
+import { initReminder } from "./ui/reminder.js";
 
 ctx.store = new Store({ onSaveError: () => showToast("Spazio di archiviazione pieno: esporta un backup") });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* non supportato */ }
@@ -81,6 +82,7 @@ initToast();
 initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit")]);
 initSummary();
 initLimits();
+initReminder();
 initTheme();
 initHome();
 initMovimenti();

@@ -4,6 +4,7 @@ import { ctx } from "./context.js";
 import { ICONS, BACKSPACE_ICON, catColor } from "./icons.js";
 import { todayQuota, previewHero, rippleHero } from "./home.js";
 import { limitNotice, spentByCategory } from "./limits.js";
+import { notifyLogged } from "./reminder.js";
 import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
 import { formatValuta, centsToInput, groupThousands } from "../core/money.js";
 import { toLocalDateString, isDateString, parseLocalDateString, addDays } from "../core/dates.js";
@@ -160,6 +161,7 @@ function submitTx(e) {
     actions.showToast("Movimento aggiornato");
   } else {
     store.addTx(txData);
+    if (txData.date === toLocalDateString(new Date())) notifyLogged();
     const cat = store.data.categories.find((c) => c.id === txData.categoryId);
     const label = txData.type === "income" ? "Entrata" : (store.data.settings.quickMode || !cat ? "Spesa" : cat.nome);
     const notice = txData.type === "expense" ? limitNotice(spentBefore, txData.categoryId) : "";

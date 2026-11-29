@@ -89,8 +89,9 @@ describe("migrazioni", () => {
   });
 
   test("dati di una versione futura non vengono retrocessi", () => {
-    const { data, migrated } = migrate({ ...richData(), version: 9 }, NOW);
-    assert.equal(data.version, 9);
+    const future = SCHEMA_VERSION + 5;
+    const { data, migrated } = migrate({ ...richData(), version: future }, NOW);
+    assert.equal(data.version, future);
     assert.equal(migrated, false);
   });
 
