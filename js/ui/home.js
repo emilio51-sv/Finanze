@@ -4,7 +4,7 @@
  */
 import { $, escapeHtml, prefersReducedMotion } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, STATE_ICONS, STATE_LABELS, catColor } from "./icons.js";
+import { ICONS, STATE_ICONS, STATE_BADGES, STATE_LABELS, catColor } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { renderHelpHint } from "./tour.js";
 import {
@@ -51,7 +51,7 @@ function renderHero(q, now) {
   const prev = lastQuota;
   lastQuota = q;
   hero.dataset.s = q.status;
-  $("#hero-state").innerHTML = `${STATE_ICONS[q.status]}<span>${STATE_LABELS[q.status]}</span>`;
+  $("#hero-state").innerHTML = `${STATE_BADGES[q.status]}<span>${STATE_LABELS[q.status]}</span>`;
   const over = q.remainingCents < 0;
   $("#hero-eyebrow").textContent = over ? "Oltre la quota di oggi" : "Puoi spendere oggi";
   setHeroAmount(q.remainingCents);
