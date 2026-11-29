@@ -10,10 +10,11 @@ export const MAX_AMOUNT_CENTS = 1_000_000_000;
 export const groupThousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 /** Formato euro coerente ovunque: 1.234,56 € · −45,00 € (segno meno tipografico). */
+/** "1.234,56 €" con spazio non separabile prima di €, così il simbolo non va mai a capo da solo. */
 export function formatValuta(cents) {
   const c = Math.round(cents || 0);
   const abs = Math.abs(c);
-  return `${c < 0 ? "−" : ""}${groupThousands(Math.floor(abs / 100))},${String(abs % 100).padStart(2, "0")} €`;
+  return `${c < 0 ? "−" : ""}${groupThousands(Math.floor(abs / 100))},${String(abs % 100).padStart(2, "0")}\u00A0€`;
 }
 
 /** Divide i centesimi in parti per l'importo grande dell'hero. */
