@@ -487,9 +487,11 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 /* =========================================================
    TOAST
    ========================================================= */
-.toast { position: fixed; z-index: 120; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -160%); border-radius: 26px; min-height: 52px; padding: 8px 8px 8px 18px;
-  display: flex; align-items: center; gap: 14px; font-size: calc(15px * var(--ts)); width: max-content; max-width: calc(100% - 24px); transition: transform .55s var(--spring); --ga: calc(.62 + var(--g) * .3); }
-.toast.show { transform: translate(-50%, 0); }
+.toast { position: fixed; z-index: 120; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); transform: translate(-50%, calc(-100% - 40px - 2 * env(safe-area-inset-top, 0px))); visibility: hidden; border-radius: 26px; min-height: 52px; padding: 8px 8px 8px 18px;
+  display: flex; align-items: center; gap: 14px; font-size: calc(15px * var(--ts)); width: max-content; max-width: calc(100% - 24px); transition: transform .55s var(--spring), visibility 0s linear .55s; --ga: calc(.62 + var(--g) * .3); }
+/* da nascosto il toast esce del tutto dallo schermo e diventa invisibile: con la barra di stato
+   trasparente il vecchio -160% lo lasciava spuntare sopra l'ora */
+.toast.show { transform: translate(-50%, 0); visibility: visible; transition: transform .55s var(--spring), visibility 0s; }
 .toast button { height: 38px; padding: 0 14px; border-radius: 19px; background: var(--field); font-weight: 600; color: var(--acc-t); flex: none; }
 .toast:not(:has(button:not(.hidden))) { padding-right: 18px; }
 
