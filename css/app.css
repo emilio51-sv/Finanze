@@ -42,6 +42,19 @@
   color-scheme: dark;
 }
 
+/* Tinta scelta in Menu › Aspetto (settings.tint). Il rosso è quella di base, definita sopra.
+   Ogni tinta cambia accento e sfondo; i colori di stato (--ok, --warn, --over) restano gli stessi,
+   così uno sforamento si legge sempre come tale. Testo su accento e accento su sfondo: almeno 4,5:1.
+   Gli stessi sfondi stanno in ui/theme.js (barra di stato e mercurio). */
+:root[data-tint="rosa"]:not([data-theme="dark"]) { --bg: #EAD9DF; --solid: #F7EEF1; --sh: rgba(70,10,40,.16); --acc: #D6246E; --acc-t: #A8124F; }
+:root[data-tint="rosa"][data-theme="dark"] { --bg: #0A0608; --solid: #22181C; --tint: 36 25 30; --acc: #DA2A73; --acc-t: #FF7EB3; }
+:root[data-tint="viola"]:not([data-theme="dark"]) { --bg: #DFDAEA; --solid: #F2EFF8; --sh: rgba(40,20,80,.16); --acc: #7C3AED; --acc-t: #6427D4; }
+:root[data-tint="viola"][data-theme="dark"] { --bg: #08060C; --solid: #1D1924; --tint: 30 26 38; --acc: #7C3AED; --acc-t: #B9A2FF; }
+:root[data-tint="blu"]:not([data-theme="dark"]) { --bg: #D7DEEA; --solid: #EEF2F8; --sh: rgba(10,30,70,.16); --acc: #1F5FD6; --acc-t: #1A4FB8; }
+:root[data-tint="blu"][data-theme="dark"] { --bg: #05070B; --solid: #171C24; --tint: 25 30 38; --acc: #2563EB; --acc-t: #7EAEFF; }
+:root[data-tint="turchese"]:not([data-theme="dark"]) { --bg: #D3E4E3; --solid: #ECF5F4; --sh: rgba(5,50,50,.16); --acc: #0E7C78; --acc-t: #0B6663; }
+:root[data-tint="turchese"][data-theme="dark"] { --bg: #040908; --solid: #152020; --tint: 22 34 33; --acc: #0F7F7A; --acc-t: #4FD1C5; }
+
 /* =========================================================
    BASE
    ========================================================= */
@@ -363,6 +376,18 @@ body.scrolled .scroll-edge { opacity: 1; }
 .seg input:checked + span { background: rgb(var(--tint) / .95); box-shadow: 0 2px 8px -2px var(--sh); font-weight: 600; }
 :root[data-theme="dark"] .seg input:checked + span { background: rgba(255,255,255,.16); }
 .seg input:focus-visible + span { outline: 2.5px solid var(--acc); outline-offset: 1px; }
+/* scelta della tinta: cerchi di colore con il nome sotto, la scelta ha l'anello e la spunta */
+.tints { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 6px 0 8px; border: 0; padding: 0; }
+.tints legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--ts)); color: var(--ink2); }
+.tints label { position: relative; display: grid; justify-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-size: calc(12.5px * var(--ts)); color: var(--ink2); }
+.tints input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.tints .dot { width: 34px; height: 34px; border-radius: 50%; background: var(--c); display: grid; place-items: center; color: #fff;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 0 0 2px rgb(var(--tint) / .9), 0 0 0 3.5px transparent; transition: box-shadow .2s var(--ease); }
+.tints .dot svg { width: 16px; height: 16px; opacity: 0; transition: opacity .15s; }
+.tints input:checked ~ .dot { box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 0 0 2px rgb(var(--tint) / .9), 0 0 0 4px var(--c); }
+.tints input:checked ~ .dot svg { opacity: 1; }
+.tints input:checked ~ span:last-child { color: var(--ink); font-weight: 600; }
+.tints input:focus-visible ~ .dot { outline: 2.5px solid var(--ink); outline-offset: 5px; }
 
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; padding-block: 8px; }
 .setting + .setting { border-top: .5px solid var(--line); }

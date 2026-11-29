@@ -19,8 +19,9 @@
  *  12    risparmio mensile: `settings.monthlySavingCents`; `goals[].fromSaving` (quota presa dal risparmio)
  *  13    `settings.pendingSaving` { cents, afterCycle }: nuovo risparmio che parte dal prossimo ciclo
  *  14    `settings.backupReminder` { enabled, snoozeUntil }: promemoria settimanale del backup
+ *  15    `settings.tint`: tinta dell'app (accento e sfondo), una di TINTS
  */
-export const SCHEMA_VERSION = 14;
+export const SCHEMA_VERSION = 15;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -28,6 +29,8 @@ export const PREMIGRATION_PREFIX = "finanze_pwa_premigration_v";
 
 export const FREQUENCIES = ["monthly", "quarterly", "annual"];
 export const THEMES = ["auto", "light", "dark"];
+/** Tinte dell'app: la prima è quella di base. */
+export const TINTS = ["rosso", "rosa", "viola", "blu", "turchese"];
 export const TX_TYPES = ["expense", "income"];
 
 export const DEFAULT_CATEGORIES = [
@@ -45,7 +48,7 @@ export const DEFAULT_SETTINGS = {
   salaryDay: 28, monthlyIncomeCents: 0, monthlySalaries: {}, lastBackupDate: null,
   quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false, lastSummarySeen: null,
   reminder: { enabled: false, hour: 21, endpoint: null }, appBadge: false, monthlySavingCents: 0, pendingSaving: null,
-  backupReminder: { enabled: true, snoozeUntil: null }
+  backupReminder: { enabled: true, snoozeUntil: null }, tint: "rosso"
 };
 
 export const DEFAULT_RECURRING = [{ id: "rec_auto", name: "Rata Auto", amountCents: 25000, frequency: "monthly", day: 15, categoryId: "auto", active: true, autoPost: false, startDate: null, postedThrough: null }];
