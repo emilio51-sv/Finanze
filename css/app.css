@@ -61,7 +61,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .muted { color: var(--ink3); }
 .pos-txt { color: var(--ok); }
 .neg-txt { color: var(--over); }
-.warn-txt { color: var(--warn); }
 
 /* Il canvas sborda di una barra di stato sopra e sotto. Nelle app dalla Home con iOS 26 gli elementi fissi
    con top: 0 partono sotto la barra di stato (con iOS 18 e precedenti partono dal bordo): così lo sfondo
@@ -109,10 +108,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 #btn-help { position: relative; width: 36px; height: 36px; border-radius: 18px; }
 #btn-help::before { content: ""; position: absolute; inset: -4px; border-radius: 22px; }
 #btn-help svg { width: 18px; height: 18px; }
-.edge { position: fixed; z-index: 15; left: 0; right: 0; top: 0; height: calc(64px + env(safe-area-inset-top, 0px)); pointer-events: none; opacity: 0; transition: opacity .2s;
-  background: linear-gradient(rgb(var(--tint) / .85), rgb(var(--tint) / .6) 65%, rgb(var(--tint) / 0)); }
-/* Niente fascia in alto: il contenuto scorre libero sotto l'intestazione */
-.edge { display: none; }
 /* Bordo di scorrimento (come lo scroll edge di iOS 26/27): il contenuto che sale sotto la barra
    dell'orologio sfuma nel colore della barra (--bg, lo stesso di theme-color), senza un taglio netto. */
 .scroll-edge { position: fixed; z-index: 16; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) + 56px); pointer-events: none; opacity: 0; transition: opacity .25s;
@@ -124,7 +119,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   /* niente backdrop-filter: in WebKit la sfocatura lascia un filo chiaro sul bordo */ }
 /* a riposo non copre l'intestazione: compare solo quando la pagina è scorsa */
 body.scrolled .scroll-edge { opacity: 1; }
-.edge span { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: calc(15px * var(--ts)); font-weight: 600; }
 
 /* =========================================================
    VISTE
@@ -155,7 +149,6 @@ body.scrolled .scroll-edge { opacity: 1; }
 .mask-btn[aria-pressed="true"] { background: var(--ink); color: rgb(var(--tint) / 1); }
 .card-note { font-size: calc(13px * var(--ts)); color: var(--ink3); line-height: 1.45; margin: -4px 0 6px; }
 .link-btn { color: var(--acc-t); font-weight: 600; font-size: calc(15px * var(--ts)); min-height: 44px; padding: 0 4px; margin: -12px -4px; }
-.sec-title { display: flex; justify-content: space-between; align-items: baseline; font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--ink3); margin: 18px 4px 6px; }
 
 /* Stato: icona + parola, mai solo colore */
 .state { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 12px 0 5px; border-radius: 15px; font-size: calc(13.5px * var(--ts)); font-weight: 600; letter-spacing: -.005em; color: var(--ink); flex: none;
@@ -243,11 +236,6 @@ body.scrolled .scroll-edge { opacity: 1; }
 .bar { height: 8px; border-radius: 4px; background: var(--field); overflow: hidden; margin-top: 10px; }
 .bar i { display: block; height: 100%; border-radius: 4px; background: var(--c, var(--ink)); transition: width .6s var(--ease); }
 
-.savings { display: flex; align-items: center; gap: 14px; }
-.savings b { display: block; font-size: calc(24px * var(--ts)); font-weight: 600; letter-spacing: -.03em; }
-.savings small { font-size: calc(13px * var(--ts)); color: var(--ink3); }
-.savings .ic { width: 44px; height: 44px; border-radius: 14px; --c: var(--ink); color: rgb(var(--tint) / 1); }
-:root[data-theme="dark"] .savings .ic { color: #0A0A0C; }
 
 .upcoming { display: grid; gap: 2px; padding-block: 8px; }
 .upcoming .item { min-height: 48px; cursor: default; }
@@ -342,7 +330,6 @@ body.scrolled .scroll-edge { opacity: 1; }
 .legend i.dash { border-top-style: dotted; border-top-width: 2.5px; }
 .legend i.ref { border-top: 1.5px dashed var(--ink3); }
 .legend i.box { width: 10px; height: 10px; border: 0; border-radius: 3px; background: var(--bars); }
-.legend i.hb { width: 10px; height: 10px; border: 0; border-radius: 3px; background: repeating-linear-gradient(45deg, var(--over) 0 2px, transparent 2px 4.5px); }
 .sum-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: .5px solid var(--line); }
 .sum-pair span { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); font-weight: 500; }
 .sum-pair b { font-size: calc(19px * var(--ts)); font-weight: 600; letter-spacing: -.02em; }
@@ -575,6 +562,6 @@ body.is-masked .money { filter: blur(9px); }
 }
 @keyframes splashFade { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .sheet, .toast, .edge, .tabs::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--solid); }
+  .glass, .sheet, .toast, .tabs::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--solid); }
 }
 @media (min-width: 700px) { .app { padding-top: 28px; } }

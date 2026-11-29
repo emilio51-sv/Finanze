@@ -62,7 +62,6 @@ function renderAll() {
 /* tre schede nella tab bar; il Menu si apre dall'avatar in alto */
 const TABS = ["oggi", "movimenti", "fisse", "impostazioni"];
 const DOCK_TABS = ["oggi", "movimenti", "fisse"];
-const TAB_TITLES = { oggi: "Oggi", movimenti: "Movimenti", fisse: "Piano", impostazioni: "Menu" };
 const TAB_RENDER = { oggi: renderHome, movimenti: renderMovimentiView, fisse: renderFisseView, impostazioni: renderImpostazioniView };
 
 function switchTab(target, opts = {}) {
@@ -76,7 +75,6 @@ function switchTab(target, opts = {}) {
   const dockIdx = DOCK_TABS.indexOf(target);
   $("#dock").toggleAttribute("data-none", dockIdx < 0);
   if (dockIdx >= 0) $("#dock").style.setProperty("--i", dockIdx);
-  $("#edge-title").textContent = TAB_TITLES[target];
   TABS.forEach((t) => {
     const v = $(`#view-${t}`);
     v.classList.toggle("hidden", t !== target);
