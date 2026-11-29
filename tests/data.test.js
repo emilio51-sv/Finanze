@@ -267,8 +267,14 @@ describe("Store", () => {
   test("export e azzeramento", () => {
     const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify(richData()), finanze_pwa_data_v1: "{}" });
     const s = new Store({ storage, now: () => NOW });
-    assert.equal(JSON.parse(s.exportJson()).transactions.length, 9);
-    assert.ok(s.data.settings.lastBackupDate);
+    const exported = JSON.parse(s.exportJson());
+    assert.equal(exported.transactions.length, 9);
+    assert.ok(exported.settings.lastBackupDate, "il file porta la data del backup");
+    assert.equal(s.data.settings.lastBackupDate, null, "la data si aggiorna solo a file salvato");
+    s.setSetting("backupReminder", { enabled: true, snoozeUntil: "2026-11-29" });
+    s.markBackup();
+    assert.equal(s.data.settings.lastBackupDate, NOW.toISOString());
+    assert.equal(s.data.settings.backupReminder.snoozeUntil, null);
     s.clearAll();
     assert.deepEqual(storage.dump(), {});
   });

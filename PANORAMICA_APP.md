@@ -151,3 +151,9 @@ Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'int
 
 ## Modifiche a cicli chiusi (`core/closed.js`)
 Movimenti e stipendi si possono inserire, modificare o eliminare anche con una data passata. Se toccano un ciclo già chiuso, le fotografie dei cicli (`cycleSnapshots`) si ricalcolano sui movimenti attuali mantenendo le regole di allora (quota delle spese fisse, accantonamento, risparmio mensile); il riporto (risparmi o debito) sui cicli successivi si aggiorna. Uno stipendio con data passata può dividere un ciclo chiuso in due: il nuovo ciclo eredita le regole di quello che lo conteneva. Prima di salvare, il foglio della spesa e il riquadro dello stipendio mostrano cosa cambia; dopo, l'avviso lo ripete (con Annulla per le spese).
+
+## Backup e promemoria settimanale (`core/backup.js`, `ui/backup.js`, schema v14)
+- "Salva backup in File" (Menu) e il promemoria in Oggi aprono il foglio di condivisione di iOS con il file JSON (`navigator.share` con `files`): da lì "Salva in File" lo mette in iCloud Drive o sul telefono. Dove la condivisione di file non c'è, il file si scarica.
+- `settings.lastBackupDate` si aggiorna solo quando il file è stato consegnato (condivisione completata o download), non se il foglio viene chiuso. `exportJson()` non modifica più i dati; `markBackup()` registra la data.
+- `settings.backupReminder` { enabled, snoozeUntil }: la scheda in Oggi compare se ci sono movimenti e l'ultimo backup è di 7 o più giorni fa (o mai fatto). "Più tardi" la rimanda a domani. Si spegne dal Menu.
+- Limite della PWA: non può scrivere da sola in iCloud né salvare in background; serve sempre il tocco su "Salva in File".
