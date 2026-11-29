@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#D8D9DC">
-  <title>Finanze</title>
+  <title>APEX</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Finanze">
-  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235B6CFF'/%3E%3Cstop offset='1' stop-color='%23C35CFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='%23fff' stroke-opacity='.9' stroke-width='9'/%3E%3Cpath d='M90 40a50 50 0 0 1 50 50' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='90' r='13' fill='%23fff'/%3E%3C/svg%3E">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235B6CFF'/%3E%3Cstop offset='1' stop-color='%23C35CFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='%23fff' stroke-opacity='.9' stroke-width='9'/%3E%3Cpath d='M90 40a50 50 0 0 1 50 50' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='90' r='13' fill='%23fff'/%3E%3C/svg%3E">
+  <meta name="apple-mobile-web-app-title" content="APEX">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="icons/apex.svg">
   <link rel="manifest" href="manifest.json">
 
   <!-- Tema applicato prima del primo disegno, per evitare lampi di colore -->
@@ -29,6 +29,27 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+  <!-- Apertura: logo APEX animato per circa un secondo, poi dissolvenza (solo CSS, si chiude anche se lo script non parte) -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <svg class="splash-logo" viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="sp-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DADDE2"/><stop offset=".34" stop-color="#8F949C"/><stop offset=".52" stop-color="#BEC2C8"/><stop offset=".78" stop-color="#6C7179"/><stop offset="1" stop-color="#8D929A"/></linearGradient>
+        <radialGradient id="sp-h" cx=".26" cy=".16" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <filter id="sp-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#14161B" flood-opacity=".38"/></filter>
+        <clipPath id="sp-k"><rect width="100" height="100" rx="22.4"/></clipPath>
+      </defs>
+      <g clip-path="url(#sp-k)"><rect width="100" height="100" fill="url(#sp-m)"/><rect width="100" height="100" fill="url(#sp-h)"/>
+        <g filter="url(#sp-s)">
+          <path class="sp-leg" d="M28 81L50 22" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+          <path class="sp-leg sp-leg2" d="M72 81L50 22" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+          <rect x="24" y="55" width="52" height="15" rx="7.5" fill="rgba(36,40,48,.42)" stroke="rgba(255,255,255,.85)" stroke-width="1.1"/>
+          <rect class="sp-fill" x="27.5" y="58.5" width="28" height="8" rx="4" fill="#fff"/>
+          <rect class="sp-tick" x="58" y="53" width="3.2" height="19" rx="1.6" fill="#D8231A"/>
+        </g></g>
+      <rect x=".4" y=".4" width="99.2" height="99.2" rx="22" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    </svg>
+    <span class="splash-word">APEX</span>
+  </div>
   <canvas id="pool" aria-hidden="true"></canvas>
   <div class="status-veil" aria-hidden="true"></div>
   <div class="edge" aria-hidden="true"><span id="edge-title">Oggi</span></div>
@@ -268,7 +289,7 @@
         </div>
 
         <button type="button" class="glass danger-btn" id="btn-reset-data">Azzera tutti i dati</button>
-        <p class="foot-note">I dati restano solo su questo dispositivo. Fai un backup regolare per non perderli.<br>Finanze · v5 Capsula</p>
+        <p class="foot-note">I dati restano solo su questo dispositivo. Fai un backup regolare per non perderli.<br>APEX · v5 Capsula</p>
       </section>
     </main>
   </div>

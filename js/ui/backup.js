@@ -31,7 +31,7 @@ export async function saveBackup({ share = true } = {}) {
     const file = new File([json], name, { type: "application/json" });
     if (navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: "Backup Finanze" });
+        await navigator.share({ files: [file], title: "Backup APEX" });
         ctx.store.markBackup();
         return "shared";
       } catch (e) {

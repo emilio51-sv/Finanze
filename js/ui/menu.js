@@ -161,7 +161,7 @@ export function initMenu() {
   $("#import-json-input").addEventListener("change", (e) => {
     const f = e.target.files && e.target.files[0];
     e.target.value = "";
-    if (f) importBackup(f).catch(() => actions.showToast("File non valido: non è un backup di Finanze"));
+    if (f) importBackup(f).catch(() => actions.showToast("File non valido: non è un backup di APEX"));
   });
 
   $("#btn-reset-data").addEventListener("click", () => {

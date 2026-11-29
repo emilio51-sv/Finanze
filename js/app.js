@@ -135,6 +135,12 @@ function announcePosted(posted) {
 }
 
 /* ---------- avvio ---------- */
+/* l'apertura si chiude da sola in CSS: qui la si toglie dal DOM quando ha finito */
+const splash = document.getElementById("splash");
+if (splash) {
+  splash.addEventListener("animationend", (e) => { if (e.target === splash) splash.remove(); });
+  setTimeout(() => splash.remove(), 2500);
+}
 ctx.store.closeElapsedCycles();
 const postedAtStart = ctx.store.postDueRecurring();
 applyTheme();

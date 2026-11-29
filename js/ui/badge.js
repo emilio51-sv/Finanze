@@ -25,7 +25,7 @@ export function renderBadgeSetting() {
   sw.checked = on && supported();
   sw.disabled = !supported() && !on;
   $("#badge-status").textContent = !supported()
-    ? "Disponibile sull’iPhone con iOS 16.4 o successivo, con Finanze aggiunta alla schermata Home."
+    ? "Disponibile sull’iPhone con iOS 16.4 o successivo, con APEX aggiunta alla schermata Home."
     : "Gli euro rimasti di oggi sul numerino dell’icona. Si aggiorna quando apri o chiudi l’app; a quota finita il numero sparisce.";
 }
 

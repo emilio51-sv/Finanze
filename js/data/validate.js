@@ -119,7 +119,7 @@ export function partition(list, check, kind) {
  * @returns {string|null} messaggio d'errore leggibile, oppure null se la forma è corretta
  */
 export function checkBackupShape(d) {
-  if (!isObj(d)) return "Il file non contiene un backup di Finanze";
+  if (!isObj(d)) return "Il file non contiene un backup di APEX";
   if (!isObj(d.settings)) return "Nel backup mancano i parametri";
   for (const k of ["transactions", "recurring", "goals"]) {
     if (!Array.isArray(d[k])) return "Il backup è incompleto o danneggiato";

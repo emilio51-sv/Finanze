@@ -163,9 +163,9 @@ export class Store {
    * @returns {{ ok: true, data: object, count: number, rejected: number } | { ok: false, error: string }}
    */
   static prepareImport(text, now) {
-    if (typeof text !== "string" || text.length > MAX_BACKUP_BYTES) return { ok: false, error: "File troppo grande per essere un backup di Finanze" };
+    if (typeof text !== "string" || text.length > MAX_BACKUP_BYTES) return { ok: false, error: "File troppo grande per essere un backup di APEX" };
     let d;
-    try { d = JSON.parse(text); } catch (e) { return { ok: false, error: "File non valido: non è un backup di Finanze" }; }
+    try { d = JSON.parse(text); } catch (e) { return { ok: false, error: "File non valido: non è un backup di APEX" }; }
     const shapeError = checkBackupShape(d);
     if (shapeError) return { ok: false, error: shapeError };
     const { data, rejected } = migrate(d, now);

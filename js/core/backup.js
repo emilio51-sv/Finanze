@@ -38,4 +38,4 @@ export function backupAgeText(settings, now) {
   return `Ultimo backup: ${d} giorni fa`;
 }
 
-export const backupFileName = (now) => `finanze-backup-${toLocalDateString(now)}.json`;
+export const backupFileName = (now) => `apex-backup-${toLocalDateString(now)}.json`;
