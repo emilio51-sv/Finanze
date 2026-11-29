@@ -29,8 +29,12 @@ export const PREMIGRATION_PREFIX = "finanze_pwa_premigration_v";
 
 export const FREQUENCIES = ["monthly", "quarterly", "annual"];
 export const THEMES = ["auto", "light", "dark"];
-/** Tinte dell'app: la prima è quella di base. */
-export const TINTS = ["rosso", "rosa", "viola", "blu", "turchese"];
+/** Tinte dell'app: la prima è quella di base. Classiche, premium, elettriche (stesso ordine del menu). */
+export const TINTS = [
+  "rosso", "rosa", "viola", "blu", "turchese",
+  "oro", "champagne", "titanio", "notte", "ossidiana",
+  "ciano", "fucsia", "volt", "laser"
+];
 export const TX_TYPES = ["expense", "income"];
 
 export const DEFAULT_CATEGORIES = [

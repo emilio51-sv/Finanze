@@ -16,7 +16,33 @@ export const TINT_COLORS = {
   rosa: { light: "#EAD9DF", dark: "#0A0608", acc: [1, 0.2, 0.52] },
   viola: { light: "#DFDAEA", dark: "#08060C", acc: [0.55, 0.3, 1] },
   blu: { light: "#D7DEEA", dark: "#05070B", acc: [0.2, 0.45, 1] },
-  turchese: { light: "#D3E4E3", dark: "#040908", acc: [0.1, 0.75, 0.7] }
+  turchese: { light: "#D3E4E3", dark: "#040908", acc: [0.1, 0.75, 0.7] },
+  oro: { light: "#E6DFD2", dark: "#090806", acc: [1, 0.78, 0.35] },
+  champagne: { light: "#EDE4DA", dark: "#0A0807", acc: [1, 0.7, 0.58] },
+  titanio: { light: "#D9DADB", dark: "#050506", acc: [0.85, 0.87, 0.9] },
+  notte: { light: "#D5D9E3", dark: "#04050A", acc: [0.3, 0.42, 0.9] },
+  ossidiana: { light: "#D6DCDB", dark: "#030606", acc: [0.2, 0.6, 0.55] },
+  ciano: { light: "#D5E3E8", dark: "#02070A", acc: [0, 0.82, 1] },
+  fucsia: { light: "#E8D6E4", dark: "#0A0309", acc: [1, 0.17, 0.84] },
+  volt: { light: "#E2E6D2", dark: "#070803", acc: [0.83, 1, 0] },
+  laser: { light: "#D6DAEC", dark: "#03040C", acc: [0.24, 0.39, 1] }
+};
+/** Nome mostrato nella riga che apre la scelta. */
+export const TINT_NAMES = {
+  rosso: "Rosso",
+  rosa: "Rosa",
+  viola: "Viola",
+  blu: "Blu",
+  turchese: "Turchese",
+  oro: "Oro",
+  champagne: "Champagne",
+  titanio: "Titanio",
+  notte: "Notte",
+  ossidiana: "Ossidiana",
+  ciano: "Ciano",
+  fucsia: "Fucsia",
+  volt: "Volt",
+  laser: "Laser"
 };
 export const tintOf = (settings) => (TINT_COLORS[settings.tint] ? settings.tint : "rosso");
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -35,6 +61,8 @@ export function applyTheme() {
   if (meta) meta.content = TINT_COLORS[tint][theme];
   $$('input[name="cfg-theme"]').forEach((r) => { r.checked = r.value === pref; });
   $$('input[name="cfg-tint"]').forEach((r) => { r.checked = r.value === tint; });
+  const now = $("#tint-current");
+  if (now) now.textContent = TINT_NAMES[tint];
 }
 
 function watchSystemTheme() {

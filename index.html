@@ -37,6 +37,15 @@
     :root[data-tint="viola"] .splash { background: #DFDAEA; } :root[data-tint="viola"][data-theme="dark"] .splash { background: #08060C; } :root[data-tint="viola"] .sp-acc { fill: #7C3AED; }
     :root[data-tint="blu"] .splash { background: #D7DEEA; } :root[data-tint="blu"][data-theme="dark"] .splash { background: #05070B; } :root[data-tint="blu"] .sp-acc { fill: #1F5FD6; }
     :root[data-tint="turchese"] .splash { background: #D3E4E3; } :root[data-tint="turchese"][data-theme="dark"] .splash { background: #040908; } :root[data-tint="turchese"] .sp-acc { fill: #0E7C78; }
+    :root[data-tint="oro"] .splash { background: #E6DFD2; } :root[data-tint="oro"][data-theme="dark"] .splash { background: #090806; } :root[data-tint="oro"] .sp-acc { fill: #8C6A1C; }
+    :root[data-tint="champagne"] .splash { background: #EDE4DA; } :root[data-tint="champagne"][data-theme="dark"] .splash { background: #0A0807; } :root[data-tint="champagne"] .sp-acc { fill: #8A5E4A; }
+    :root[data-tint="titanio"] .splash { background: #D9DADB; } :root[data-tint="titanio"][data-theme="dark"] .splash { background: #050506; } :root[data-tint="titanio"] .sp-acc { fill: #2C2E33; }
+    :root[data-tint="notte"] .splash { background: #D5D9E3; } :root[data-tint="notte"][data-theme="dark"] .splash { background: #04050A; } :root[data-tint="notte"] .sp-acc { fill: #22336B; }
+    :root[data-tint="ossidiana"] .splash { background: #D6DCDB; } :root[data-tint="ossidiana"][data-theme="dark"] .splash { background: #030606; } :root[data-tint="ossidiana"] .sp-acc { fill: #1F4E4A; }
+    :root[data-tint="ciano"] .splash { background: #D5E3E8; } :root[data-tint="ciano"][data-theme="dark"] .splash { background: #02070A; } :root[data-tint="ciano"] .sp-acc { fill: #006C88; }
+    :root[data-tint="fucsia"] .splash { background: #E8D6E4; } :root[data-tint="fucsia"][data-theme="dark"] .splash { background: #0A0309; } :root[data-tint="fucsia"] .sp-acc { fill: #F01FC8; }
+    :root[data-tint="volt"] .splash { background: #E2E6D2; } :root[data-tint="volt"][data-theme="dark"] .splash { background: #070803; } :root[data-tint="volt"] .sp-acc { fill: #556600; }
+    :root[data-tint="laser"] .splash { background: #D6DAEC; } :root[data-tint="laser"][data-theme="dark"] .splash { background: #03040C; } :root[data-tint="laser"] .sp-acc { fill: #2F55FF; }
     .splash-logo { width: 112px; height: 112px; }
   </style>
   <link rel="stylesheet" href="css/app.css">
@@ -270,14 +279,34 @@
               <label><input type="radio" name="cfg-theme" value="light"><span>Chiaro</span></label>
               <label><input type="radio" name="cfg-theme" value="dark"><span>Scuro</span></label>
             </div>
-            <fieldset class="tints">
-              <legend>Tinta</legend>
-              <label style="--c:#D8231A"><input type="radio" name="cfg-tint" value="rosso"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Rosso</span></label>
-              <label style="--c:#D6246E"><input type="radio" name="cfg-tint" value="rosa"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Rosa</span></label>
-              <label style="--c:#7C3AED"><input type="radio" name="cfg-tint" value="viola"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Viola</span></label>
-              <label style="--c:#1F5FD6"><input type="radio" name="cfg-tint" value="blu"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Blu</span></label>
-              <label style="--c:#0E7C78"><input type="radio" name="cfg-tint" value="turchese"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Turchese</span></label>
-            </fieldset>
+            <details class="tint-pick" id="tint-pick">
+              <summary><span class="tint-sum"><span>Tinta</span><small id="tint-current">Rosso</small></span><span class="tint-now" aria-hidden="true"></span><svg class="tint-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+              <div class="tint-groups">
+              <fieldset class="tints">
+                <legend>Classiche</legend>
+                <label style="--c:#D8231A"><input type="radio" name="cfg-tint" value="rosso"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Rosso</span></label>
+                <label style="--c:#D6246E"><input type="radio" name="cfg-tint" value="rosa"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Rosa</span></label>
+                <label style="--c:#7C3AED"><input type="radio" name="cfg-tint" value="viola"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Viola</span></label>
+                <label style="--c:#1F5FD6"><input type="radio" name="cfg-tint" value="blu"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Blu</span></label>
+                <label style="--c:#0E7C78"><input type="radio" name="cfg-tint" value="turchese"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Turchese</span></label>
+              </fieldset>
+              <fieldset class="tints">
+                <legend>Premium</legend>
+                <label style="--c:#8C6A1C"><input type="radio" name="cfg-tint" value="oro"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Oro</span></label>
+                <label style="--c:#8A5E4A"><input type="radio" name="cfg-tint" value="champagne"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Champagne</span></label>
+                <label style="--c:#2C2E33"><input type="radio" name="cfg-tint" value="titanio"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Titanio</span></label>
+                <label style="--c:#22336B"><input type="radio" name="cfg-tint" value="notte"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Notte</span></label>
+                <label style="--c:#1F4E4A"><input type="radio" name="cfg-tint" value="ossidiana"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Ossidiana</span></label>
+              </fieldset>
+              <fieldset class="tints">
+                <legend>Elettriche</legend>
+                <label style="--c:#00C8F5;--k:#0A0A0C"><input type="radio" name="cfg-tint" value="ciano"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Ciano</span></label>
+                <label style="--c:#F01FC8;--k:#0A0A0C"><input type="radio" name="cfg-tint" value="fucsia"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Fucsia</span></label>
+                <label style="--c:#D4FF00;--k:#0A0A0C"><input type="radio" name="cfg-tint" value="volt"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Volt</span></label>
+                <label style="--c:#2F55FF"><input type="radio" name="cfg-tint" value="laser"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Laser</span></label>
+              </fieldset>
+              </div>
+            </details>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-quick-mode">Modalità rapida</label><small>Nessuna categoria: inserisci solo la cifra al volo</small></div>
               <span class="switch"><input type="checkbox" id="cfg-quick-mode" role="switch"><span></span></span>
