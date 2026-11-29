@@ -14,6 +14,8 @@ export const TOUR_STEPS = [
     text: "Tocca + per aggiungere una spesa o un'entrata. Puoi scrivere l'importo o dettarlo a voce." },
   { tab: "oggi", target: "#lc", card: true, title: "Saldo del ciclo",
     text: "Tocca e scorri il grafico per vedere il disponibile giorno per giorno e dove arriverai a fine ciclo se continui con questo ritmo." },
+  { tab: "oggi", target: "#btn-mask", title: "Nascondi importi",
+    text: "L'occhio sfoca tutte le cifre dell'app con un tocco, utile quando hai qualcuno accanto." },
   { tab: "oggi", target: "#section-spese-categoria", title: "Spese per categoria",
     text: "Dove vanno i soldi in questo ciclo. Tocca una categoria per vedere i suoi movimenti." },
   { tab: "oggi", target: "#val-sum-spendibile", card: true, title: "Composizione del ciclo",
@@ -49,8 +51,6 @@ export const TOUR_STEPS = [
     text: "Tema chiaro o scuro, modalità rapida senza categorie e la quota di oggi sull'icona dell'app." },
   { tab: "impostazioni", target: "#menu-dati", title: "Backup",
     text: "I dati restano solo su questo iPhone. Salva una copia in File o su iCloud Drive: se passano 7 giorni senza backup, te lo ricordo in Oggi." },
-  { tab: "oggi", target: "#btn-mask", title: "Nascondi importi",
-    text: "Sfoca tutte le cifre con un tocco, utile quando hai qualcuno accanto." },
   { tab: "oggi", target: "#btn-help", title: "Tutto qui",
     text: "Puoi rivedere questa guida quando vuoi toccando il punto di domanda." },
 ];

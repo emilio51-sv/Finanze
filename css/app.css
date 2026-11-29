@@ -88,7 +88,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
    BARRA SUPERIORE E BORDO DI SCORRIMENTO
    ========================================================= */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0 14px; }
-.when { display: grid; gap: 1px; min-width: 0; }
+.when { display: grid; gap: 1px; min-width: 0; flex: 1; }
 .eyebrow { font-size: 13px; font-weight: 600; color: var(--ink3); letter-spacing: 0; }
 .when .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .when b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -97,6 +97,11 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .ibtn svg { width: 21px; height: 21px; }
 .avatar { width: 44px; height: 44px; border-radius: 22px; overflow: hidden; display: grid; place-items: center; flex: none; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* intestazione: foto più grande del "?", che resta 36 px a vista e 44 px al tocco */
+#utility-profile { width: 54px; height: 54px; border-radius: 27px; font-size: 17px; }
+#btn-help { position: relative; width: 36px; height: 36px; border-radius: 18px; }
+#btn-help::before { content: ""; position: absolute; inset: -4px; border-radius: 22px; }
+#btn-help svg { width: 18px; height: 18px; }
 .edge { position: fixed; z-index: 15; left: 0; right: 0; top: 0; height: calc(64px + env(safe-area-inset-top, 0px)); pointer-events: none; opacity: 0; transition: opacity .2s;
   background: linear-gradient(rgb(var(--tint) / .85), rgb(var(--tint) / .6) 65%, rgb(var(--tint) / 0)); }
 /* Niente fascia in alto: il contenuto scorre libero sotto l'intestazione */
@@ -115,6 +120,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .card-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
 .card-h h2 { font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
 .card-h > span, .card-h small { font-size: 14px; color: var(--ink3); }
+.card-h > .card-h-start { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: inherit; }
+/* occhio "nascondi importi" accanto al titolo: 28 px a vista, 44 px al tocco */
+.mask-btn { position: relative; width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; background: var(--field); color: var(--ink2); margin: -6px 0; }
+.mask-btn::before { content: ""; position: absolute; inset: -8px; }
+.mask-btn svg { width: 16px; height: 16px; }
+.mask-btn[aria-pressed="true"] { background: var(--ink); color: rgb(var(--tint) / 1); }
 .card-note { font-size: 13px; color: var(--ink3); line-height: 1.45; margin: -4px 0 6px; }
 .link-btn { color: var(--acc-t); font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 4px; margin: -12px -4px; }
 .sec-title { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 600; color: var(--ink3); margin: 18px 4px 6px; }
