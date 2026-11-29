@@ -92,7 +92,7 @@ function updateTx() {
   const c = bufCents();
   const [e, d] = buf.split(",");
   const amt = $("#tx-amount");
-  amt.textContent = buf ? `${groupThousands(Number(e || 0))}${d !== undefined ? "," + d : ""} €` : "0,00 €";
+  amt.textContent = buf ? `${groupThousands(Number(e || 0))}${d !== undefined ? "," + d : ""}\u00A0€` : "0,00\u00A0€";
   amt.classList.toggle("zero", !c);
   if (c) clearAmountError();
 

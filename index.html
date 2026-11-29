@@ -178,15 +178,15 @@
         <div class="filters" id="movimenti-filter-row">
           <label class="glass field-inline">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="input-search-tx" placeholder="Cerca nota, categoria o importo" aria-label="Cerca nota, categoria o importo" enterkeyhint="search">
+            <input type="search" id="input-search-tx" placeholder="Cerca movimenti" aria-label="Cerca per nota, categoria o importo" enterkeyhint="search">
           </label>
-          <select id="select-type-filter" class="glass select-glass" aria-label="Filtra per tipo">
-            <option value="all">Tutti i tipi</option><option value="expense">Uscite</option><option value="income">Entrate</option><option value="auto">Fisse automatiche</option>
-          </select>
+          <button type="button" class="glass export-btn" id="btn-export-csv" aria-label="Esporta in CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></button>
         </div>
         <div class="filters filters-2">
-          <select id="select-category-filter" class="glass select-glass" aria-label="Filtra per categoria"><option value="all">Tutte le categorie</option></select>
-          <button type="button" class="glass export-btn" id="btn-export-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>Esporta CSV</button>
+          <span class="select-box"><select id="select-type-filter" class="glass select-glass" aria-label="Filtra per tipo">
+            <option value="all">Tipo</option><option value="expense">Uscite</option><option value="income">Entrate</option><option value="auto">Automatiche</option>
+          </select></span>
+          <span class="select-box"><select id="select-category-filter" class="glass select-glass" aria-label="Filtra per categoria"><option value="all">Categoria</option></select></span>
         </div>
         <p class="results money" id="mov-results" aria-live="polite"></p>
 

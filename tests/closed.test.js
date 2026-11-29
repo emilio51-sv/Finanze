@@ -137,7 +137,7 @@ describe("cicli chiusi: testi e date", () => {
     const pv = previewClosedChange(d, addTx(tx("x4", "2026-11-10", 2500, "svago", "expense", "", 1)), NOW);
     const text = describeClosedChange(pv);
     assert.match(text, /^Ciclo 27 ott – 26 nov: saldo /);
-    assert.match(text, /risparmi −25,00 €|debito riportato \+25,00 €/);
+    assert.match(text, /risparmi −25,00\s€|debito riportato \+25,00\s€/);
     assert.equal(describeClosedChange({ changes: [], risparmiDelta: 0, debitoDelta: 0 }), "");
   });
 });
