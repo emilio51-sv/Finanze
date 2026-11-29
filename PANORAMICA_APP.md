@@ -157,3 +157,9 @@ Movimenti e stipendi si possono inserire, modificare o eliminare anche con una d
 - `settings.lastBackupDate` si aggiorna solo quando il file è stato consegnato (condivisione completata o download), non se il foglio viene chiuso. `exportJson()` non modifica più i dati; `markBackup()` registra la data.
 - `settings.backupReminder` { enabled, snoozeUntil }: la scheda in Oggi compare se ci sono movimenti e l'ultimo backup è di 7 o più giorni fa (o mai fatto). "Più tardi" la rimanda a domani. Si spegne dal Menu.
 - Limite della PWA: non può scrivere da sola in iCloud né salvare in background; serve sempre il tocco su "Salva in File".
+
+## Accessibilità (verifica WCAG 2.1 AA)
+- **Contrasto:** nel tema chiaro `--ink3` passa a .62 di opacità e i colori di stato a `--ok #17693A`, `--warn #8A4C00`, `--over #B01E14`, così il testo secondario e di stato supera 4,5:1 anche sullo sfondo nudo. Nel tema scuro `--acc` diventa `#E0261C` perché il testo bianco dei pulsanti rossi superi 4,5:1. Verificato con axe-core su tutte le schermate in entrambi i temi: nessuna violazione.
+- **VoiceOver:** le righe dell'archivio cicli leggono mese, date, avanzo o disavanzo e spese; tolti ruoli ARIA non validi (`list` su `article`, `listitem` su `button`).
+- **Testo grande (`ui/textsize.js`):** su iPhone `font: -apple-system-body` segue Impostazioni › Schermo e luminosità › Dimensioni testo; il fattore `--ts` (da 1 a 1,35) scala i testi dell'interfaccia fino a 24 px, le cifre grandi restano fisse. Con `html.big-text` le righe vanno a capo e i pulsanti affiancati si impilano. Si rilegge al ritorno nell'app.
+- **Aree di tocco:** tutti i controlli almeno 44 × 44 pt di area di tocco (occhio, "?" e chiudi foglio la allargano con uno pseudo-elemento).

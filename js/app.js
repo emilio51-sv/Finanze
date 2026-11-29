@@ -26,6 +26,7 @@ import { initReminder } from "./ui/reminder.js";
 import { initBadge, updateBadge } from "./ui/badge.js";
 import { initTour } from "./ui/tour.js";
 import { initBackup } from "./ui/backup.js";
+import { initTextSize } from "./ui/textsize.js";
 
 ctx.store = new Store({ onSaveError: () => showToast("Spazio di archiviazione pieno: esporta un backup") });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* non supportato */ }
@@ -87,6 +88,7 @@ function switchTab(target, opts = {}) {
 Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openRecurringModal, openGoalModal });
 
 /* ---------- collegamento dei moduli ---------- */
+initTextSize(() => renderAll());
 ctx.pool = createPool($("#pool"));
 initToast();
 initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving")]);

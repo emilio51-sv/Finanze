@@ -94,7 +94,8 @@ function renderArchive() {
     const month = start.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
     const cls = s.balanceCents < 0 ? "neg-txt" : s.balanceCents > 0 ? "pos-txt" : "";
     const sign = s.balanceCents > 0 ? "+" : s.balanceCents < 0 ? "−" : "";
-    return `<button type="button" class="item cycle-row" role="listitem" data-snap="${s.startDate}" aria-label="Riepilogo del ciclo di ${month}">
+    const saldo = s.balanceCents < 0 ? `disavanzo di ${formatValuta(-s.balanceCents)}` : `avanzo di ${formatValuta(s.balanceCents)}`;
+    return `<button type="button" class="item cycle-row" data-snap="${s.startDate}" aria-label="Ciclo di ${month}, dal ${shortDate(start)} al ${shortDate(end)}: ${saldo}, spese ${formatValuta(s.expensesCents)}. Apri il riepilogo">
       <span class="item-meta"><span class="item-title">${month.charAt(0).toUpperCase()}${month.slice(1)}</span><span class="item-sub">${shortDate(start)} – ${shortDate(end)} · spese ${formatValuta(s.expensesCents)}</span></span>
       <span class="item-amt money ${cls}">${sign}${formatValuta(Math.abs(s.balanceCents))}</span><span class="chev" aria-hidden="true">›</span></button>`;
   }).join("");
