@@ -3,7 +3,7 @@
  * Ogni modifica a un file dell'app richiede di alzare CACHE, così il nuovo insieme
  * di file viene scaricato per intero e mai mescolato con quello precedente.
  */
-const CACHE = "apex-v45";
+const CACHE = "apex-v46";
 const ASSETS = [
   "./",
   "./index.html",
