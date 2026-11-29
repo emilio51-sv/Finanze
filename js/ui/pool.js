@@ -9,7 +9,7 @@ const isDark = () => document.documentElement.dataset.theme === "dark";
 const NOOP = { ripple() {}, set() {}, frame() {} };
 
 const FS = `precision highp float;
-uniform vec2 uRes;uniform float uScale,uT,uLight,uDark;uniform vec2 uTilt;uniform vec4 uRip[8];uniform vec3 uAcc;
+uniform vec2 uRes;uniform float uScale,uT,uLight,uDark;uniform vec2 uTilt;uniform vec4 uRip[8];uniform vec3 uAcc;uniform vec2 uBand;
 float RIP(vec2 p){float h=0.;for(int i=0;i<8;i++){vec4 r=uRip[i];float dt=uT-r.z;
  if(r.w>0.&&dt>0.&&dt<7.){float d=distance(p,r.xy);float f=dt*240.;float x=d-f;float w=38.+dt*30.;
   float fall=exp(-dt*.55)*(150./(150.+d));
@@ -49,6 +49,7 @@ void main(){
  float sp=pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),420.);
  col+=vec3(1.)*sp*mix(.6,.9,uDark);
  vec2 v=p/uRes-.5;col*=1.-dot(v,v)*mix(.18,.6,uDark);
+ col=mix(mix(vec3(216.,217.,220.)/255.,vec3(6.,6.,7.)/255.,uDark),col,smoothstep(uBand.x,uBand.y,p.y));
  gl_FragColor=vec4(col,1.);}`;
 const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 
@@ -71,8 +72,8 @@ export function createPool(canvas) {
   gl.enableVertexAttribArray(a);
   gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ["uRes", "uScale", "uT", "uLight", "uDark", "uTilt", "uRip", "uAcc"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
-  let W = 0, H = 0, top = 0, scale = 1;
+  ["uRes", "uScale", "uT", "uLight", "uDark", "uTilt", "uRip", "uAcc", "uBand"].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+  let W = 0, H = 0, top = 0, inset = 0, scale = 1;
 
   function draw() {
     const rm = RM(), t = rm ? 14 : (performance.now() - st.t0) / 1000;
@@ -87,43 +88,14 @@ export function createPool(canvas) {
     gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uT, t);
     gl.uniform1f(U.uLight, st.light); gl.uniform1f(U.uDark, st.dark);
     gl.uniform2f(U.uTilt, st.tilt[0], st.tilt[1]); gl.uniform4fv(U.uRip, rp); gl.uniform3fv(U.uAcc, st.acc);
+    gl.uniform2f(U.uBand, inset - top, inset - top + 72);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    tint();
-  }
-  /* iOS 27: in modalità standalone il canvas fixed non viene più dipinto sotto la barra di stato,
-     lì si vede solo lo sfondo di html/body. Campioniamo il bordo alto del mercurio e lo copiamo
-     su html/body (gradiente orizzontale) e su theme-color, così la fascia combacia. */
-  const meta = document.querySelector('meta[name="theme-color"]');
-  const px = new Uint8Array(4);
-  let lastTint = 0, lastCss = "";
-  function tint() {
-    const now = performance.now();
-    if (now - lastTint < 400) return;
-    lastTint = now;
-    try {
-      const probe = document.getElementById("sat-probe");
-      const inset = probe ? probe.getBoundingClientRect().height : 0;
-      /* riga visibile più alta del canvas: subito sotto la barra di stato, in coordinate GL (origine in basso) */
-      const cy = Math.max(0, Math.min(canvas.height - 1, Math.round(canvas.height - (inset + 2 - top) * scale)));
-      const cols = [];
-      for (let i = 0; i < 5; i++) {
-        const cx = Math.min(canvas.width - 1, Math.round(((i + 0.5) / 5) * canvas.width));
-        gl.readPixels(cx, cy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        cols.push("rgb(" + px[0] + " " + px[1] + " " + px[2] + ")");
-      }
-      const css = "linear-gradient(to right," + cols.join(",") + ")";
-      if (css === lastCss) return;
-      lastCss = css;
-      const root = document.documentElement.style;
-      root.setProperty("--top-bg", css);
-      root.setProperty("--top-solid", cols[2]);
-      if (meta) meta.setAttribute("content", cols[2]);
-    } catch (e) { /* lettura non disponibile: resta lo sfondo statico */ }
   }
   function size() {
     /* misure reali del canvas: in CSS sborda sopra e sotto della barra di stato (vedi #pool in app.css) */
     const r = canvas.getBoundingClientRect();
     W = Math.round(r.width) || document.documentElement.clientWidth; H = Math.round(r.height) || window.innerHeight; top = r.top;
+    const probe = document.getElementById("sat-probe"); inset = probe ? probe.getBoundingClientRect().height : 0;
     /* risoluzione ridotta: il riflesso è morbido e la batteria ringrazia */
     scale = Math.min(window.devicePixelRatio || 1, 2) * (W > 700 ? 0.5 : 0.62);
     canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);

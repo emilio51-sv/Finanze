@@ -46,7 +46,7 @@
    BASE
    ========================================================= */
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { background: var(--top-solid, var(--bg)); background-image: var(--top-bg, none); background-repeat: no-repeat; background-size: 100% calc(env(safe-area-inset-top, 0px) + 40px); text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+html { background: var(--bg); text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100dvh; font-family: var(--font); color: var(--ink); background: transparent; font-size: calc(16px * var(--ts)); line-height: 1.35;
   -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; letter-spacing: -.01em; overflow-x: hidden; }
 h1, h2, h3, p { margin: 0; }
@@ -71,7 +71,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
    alta quanto la barra di stato, le tiene leggibili. */
 .status-veil { display: none; }
 @media (display-mode: standalone) {
-  .status-veil { display: block; position: fixed; z-index: 30; left: 0; right: 0; top: calc(0px - env(safe-area-inset-top, 0px)); height: calc(2 * env(safe-area-inset-top, 0px) + 6px); pointer-events: none;
+  .status-veil { display: block; position: fixed; z-index: 30; left: 0; right: 0; top: calc(0px - env(safe-area-inset-top, 0px)); height: calc(2 * env(safe-area-inset-top, 0px)); pointer-events: none;
     background: linear-gradient(rgb(0 0 0 / .28) 50%, rgb(0 0 0 / 0)); }
   :root[data-theme="dark"] .status-veil { display: none; }
 }
