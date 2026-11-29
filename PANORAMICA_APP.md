@@ -33,8 +33,8 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 ## 2. VINCOLI TECNICI NON NEGOZIABILI
 
 1. **Zero dipendenze esterne:** Solo HTML5, CSS3 vanilla e JavaScript moderno (ES2020+). Nessun bundler (Webpack/Vite), nessun framework (React/Vue), nessuna CDN. L'app deve funzionare offline al 100%.
-2. **Moduli ES nativi, senza build:** `index.html` contiene solo la struttura e lo script del tema; CSS in `css/app.css`, logica in `js/` caricata con `<script type="module">`. Per evitare file di versioni diverse mescolati in cache, il service worker scarica tutti i file insieme in una cache versionata (`CACHE` in `sw.js`, con `cache: "reload"`): **ogni modifica a un file richiede di alzare `CACHE`** e ogni nuovo file va aggiunto ad `ASSETS` (un test lo verifica). In locale l'app va aperta da un server (es. `python3 -m http.server`), non con doppio clic: i moduli non funzionano da `file://`.
-3. **Data Storage sul Dispositivo:** Solo `localStorage`, chiave `finanze_pwa_master_v3` (invariata per compatibilità), con versione dello schema nel campo `version` (attuale: **11**). Ogni caricamento e ogni import passano da `migrate()`: valori predefiniti, conversione dei formati vecchi, importi resi interi e record non validi spostati in `quarantine` invece di essere persi. Prima di una migrazione di versione la copia grezza resta in `finanze_pwa_premigration_v<n>`. Nessun backend, nessun server, nessun account.
+2. **Moduli ES nativi, senza build:** `index.html` contiene solo la struttura e lo script del tema; CSS in `css/app.css`, logica in `js/` caricata con `<script type="module">`. Per evitare file di versioni diverse mescolati in cache, il service worker scarica tutti i file insieme in una cache versionata (`CACHE` in `sw.js`, con `cache: "reload"`). `CACHE` e l'elenco `ASSETS` si generano con **`npm run sw`**: la versione è un'impronta del contenuto dei file, e un test fallisce se `sw.js` non è aggiornato. In locale l'app va aperta da un server (es. `python3 -m http.server`), non con doppio clic: i moduli non funzionano da `file://`.
+3. **Data Storage sul Dispositivo:** copia principale in **IndexedDB** (database `apex`, archivio `kv`), copia di riserva sempre aggiornata in `localStorage` (`data/persist.js`). La chiave del documento resta `finanze_pwa_master_v3` (invariata per compatibilità), con versione dello schema nel campo `version` (attuale: **14**). Al primo avvio dopo l'aggiornamento i dati di `localStorage` vengono copiati in IndexedDB, riletti per verifica e conservati anche in una copia fissa `finanze_pwa_premigration_vidb`; `localStorage` non viene svuotato. Un contatore (`finanze_pwa_rev`) in entrambe le copie decide all'avvio quale è più recente. Se IndexedDB non si apre (o non risponde entro 8 secondi) l'app usa solo `localStorage`, come prima. Ogni caricamento e ogni import passano da `migrate()`: valori predefiniti, conversione dei formati vecchi, importi resi interi e record non validi spostati in `quarantine` invece di essere persi. Prima di una migrazione di versione la copia grezza resta in `finanze_pwa_premigration_v<n>`. Nessun backend, nessun server, nessun account.
 4. **Precisione in Centesimi:** Tutti gli importi sono memorizzati come numeri interi (`amountCents`) per evitare errori di virgola mobile; la conversione in euro avviene solo in fase di rendering con `formatValuta()`, che produce sempre il formato `1.234,56 €` con separatore delle migliaia e segno meno tipografico (`−`). Gli importi digitati passano da `parseEuroToCents()`, che accetta `1.234,56`, `1234.56` e `25`.
 5. **Date Locali Rigorose:** Date memorizzate sempre in formato `YYYY-MM-DD` calcolate con `getFullYear()`, `getMonth()` e `getDate()` locali (MAI usare `toISOString()` che restituisce UTC e sbaglia fuso orario attorno a mezzanotte).
 6. **Ottimizzazioni iOS / Safari:**
@@ -124,16 +124,19 @@ js/data/              livello dati
   schema.js           versione dello schema, chiavi, valori iniziali
   migrate.js          migrazioni e pulizia idempotente
   validate.js         controlli su importi digitati, record e backup
-  store.js            unico accesso a localStorage (storage e orologio iniettabili)
+  persist.js          archivio sul dispositivo: IndexedDB + copia di riserva in localStorage
+  store.js            unico accesso ai dati (storage e orologio iniettabili)
 js/ui/                una schermata per modulo: home, movimenti, fisse, menu, forms (fogli), sheets, theme, toast;
                       charts (grafici del ciclo), pool (sfondo a mercurio)
 tests/                test con node:test, nessuna dipendenza
 worker/               server facoltativo del promemoria serale (Cloudflare Worker), non fa parte dell'app
 ```
 
-Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'interfaccia legge i numeri da lì e non ricalcola nulla. Nessun modulo di `js/ui` scrive in `localStorage` direttamente: passa sempre dallo `Store`.
+Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'interfaccia legge i numeri da lì e non ricalcola nulla. Nessun modulo di `js/ui` scrive in `localStorage` o IndexedDB direttamente: passa sempre dallo `Store`.
 
 **Test:** `npm test` (Node 22, nessun pacchetto da installare). GitHub Actions li esegue a ogni push e pull request con fuso `Europe/Rome` e `UTC`.
+
+**Test end-to-end:** `npm ci && npx playwright install chromium && npm run e2e`. Aprono l'app vera su schermo da iPhone e da Android (`tests/e2e/`): primo avvio, passaggio dei dati a IndexedDB, spesa che resta dopo il riavvio, import di un backup vecchio, avvio senza IndexedDB, funzionamento offline. Playwright serve solo ai test: l'app resta senza dipendenze.
 
 **Per cambiare la forma dei dati:** alzare `SCHEMA_VERSION` in `schema.js`, aggiungere un passo in `STEPS` di `migrate.js` e un test in `tests/data.test.js`.
 

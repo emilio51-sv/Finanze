@@ -22,6 +22,20 @@ jobs:
         with:
           node-version: 22
       - name: Sintassi dei moduli
-        run: for f in $(find js -name "*.js") sw.js; do node --check "$f"; done
+        run: for f in $(find js scripts -name "*.js" -o -name "*.mjs") sw.js; do node --check "$f"; done
       - name: Test
         run: npm test
+
+  e2e:
+    # l'app vera in un browser, su schermo da iPhone e da Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Test end-to-end
+        run: npm run e2e

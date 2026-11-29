@@ -116,6 +116,7 @@ async function importBackup(file) {
   const skipped = prepared.rejected ? ` ${prepared.rejected} voci non valide saranno conservate a parte e non conteggiate.` : "";
   if (!confirm(`Sostituire i dati attuali con il backup (${prepared.count} movimenti)?${skipped} L’operazione non è annullabile.`)) return;
   if (!store.replaceAll(prepared.data)) return;
+  await store.flush();
   location.reload();
 }
 
@@ -170,7 +171,7 @@ export function initMenu() {
     const typed = (prompt("Per confermare scrivi AZZERA") || "").trim().toUpperCase();
     if (typed !== "AZZERA") { actions.showToast("Azzeramento annullato"); return; }
     store.clearAll();
-    location.reload();
+    store.flush().then(() => location.reload());
   });
 
   const photoInput = $("#utility-profile-input");

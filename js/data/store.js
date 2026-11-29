@@ -1,6 +1,7 @@
 /**
- * Unico punto che legge e scrive localStorage. Lo storage e l'orologio sono iniettabili,
- * così il livello dati si può provare senza browser.
+ * Unico punto che legge e scrive i dati. Lavora su un'interfaccia uguale a localStorage:
+ * nell'app è l'archivio di persist.js (IndexedDB con copia in localStorage), nei test una mappa
+ * in memoria. Lo storage e l'orologio sono iniettabili, così il livello dati si prova senza browser.
  */
 import { STORAGE_KEY, LEGACY_KEYS, PREMIGRATION_PREFIX } from "./schema.js";
 import { migrate } from "./migrate.js";
@@ -56,6 +57,11 @@ export class Store {
       this.onSaveError(e);
       return false;
     }
+  }
+
+  /** Si risolve quando ogni scrittura è arrivata sul dispositivo: da attendere prima di ricaricare la pagina. */
+  flush() {
+    return this.storage && typeof this.storage.flush === "function" ? this.storage.flush() : Promise.resolve();
   }
 
   /* ---------- movimenti ---------- */
