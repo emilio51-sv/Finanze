@@ -3,7 +3,7 @@
  * Ogni modifica a un file dell'app richiede di alzare CACHE, così il nuovo insieme
  * di file viene scaricato per intero e mai mescolato con quello precedente.
  */
-const CACHE = "apex-v39";
+const CACHE = "apex-v40";
 const ASSETS = [
   "./",
   "./index.html",
@@ -55,8 +55,17 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (e) => {
-  /* cache: "reload" salta la cache HTTP del browser: i file arrivano tutti dalla stessa versione */
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((url) => new Request(url, { cache: "reload" })))));
+  /*
+   * Ogni file si scarica con ?v=<versione> e si salva all'indirizzo normale. Il parametro cambia
+   * la chiave della cache CDN di GitHub Pages (fino a 10 minuti): senza, subito dopo un rilascio
+   * poteva arrivare l'index.html nuovo con il CSS vecchio, salvati insieme nella stessa cache.
+   * Se un file non arriva, l'installazione fallisce e resta la versione precedente, intera.
+   */
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map(async (url) => {
+    const res = await fetch(url + (url.includes("?") ? "&" : "?") + "v=" + CACHE, { cache: "reload" });
+    if (!res.ok) throw new Error(`${url}: ${res.status}`);
+    await c.put(url, res);
+  }))));
   self.skipWaiting();
 });
 

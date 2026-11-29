@@ -154,6 +154,14 @@ const onScroll = () => document.body.classList.toggle("scrolled", window.scrollY
 window.addEventListener("scroll", onScroll, { passive: true });
 
 if ("serviceWorker" in navigator) {
+  /* quando una versione nuova prende il controllo, si ricarica una volta: mai file di due versioni insieme */
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch((err) => console.error("SW register error", err));
   });
