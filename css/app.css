@@ -50,6 +50,8 @@ html { background: var(--bg); text-size-adjust: 100%; -webkit-text-size-adjust: 
 body { margin: 0; min-height: 100dvh; font-family: var(--font); color: var(--ink); background: transparent; font-size: calc(16px * var(--ts)); line-height: 1.35;
   -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; letter-spacing: -.01em; overflow-x: hidden; }
 h1, h2, h3, p { margin: 0; }
+/* niente zoom col doppio tocco: il tocco resta immediato; la dimensione del testo di iOS vale comunque */
+html, body, button, a, input, select, textarea, label, [role="button"] { touch-action: manipulation; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 :focus { outline: none; }
@@ -251,7 +253,8 @@ body.scrolled .scroll-edge { opacity: 1; }
 .auto-tag { display: inline-flex; align-items: center; gap: 3px; }
 .auto-tag svg { width: 12px; height: 12px; }
 
-.summary-link { border-radius: 26px; padding: 0 16px; margin-bottom: 12px; border-top: 0; }
+.summary-link { border-radius: 26px; padding: 10px 16px; margin-bottom: 12px; border-top: 0; }
+#cycles-archive { margin-top: 12px; }
 :root[data-theme="dark"] .summary-link .ic { color: #0A0A0C; }
 .sum-hero { text-align: center; padding: 6px 0 14px; }
 .sum-hero .eyebrow { margin-bottom: 4px; }
@@ -265,6 +268,11 @@ body.scrolled .scroll-edge { opacity: 1; }
 .closed-note b { color: var(--ink); }
 .row.total span { font-weight: 600; color: var(--ink); }
 .row.total b { font-size: calc(19px * var(--ts)); }
+.saved-big { font-size: 34px; font-weight: 600; letter-spacing: -.03em; margin: 2px 0 10px; color: var(--ok); }
+.saved-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 10px; border-top: .5px solid var(--line); }
+.saved-split span { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); }
+.saved-split b { font-size: calc(16px * var(--ts)); font-weight: 600; }
+.saved-card .card-note { margin: 0; }
 .saving-big { font-size: 34px; font-weight: 600; letter-spacing: -.03em; margin: 6px 0 4px; }
 .sum-saving { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--field); margin-top: 12px; font-size: calc(15px * var(--ts)); }
 .sum-saving svg { width: 20px; height: 20px; flex: none; }
@@ -340,7 +348,7 @@ body.scrolled .scroll-edge { opacity: 1; }
 /* =========================================================
    CONTROLLI
    ========================================================= */
-.stepper { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; border-radius: 26px; height: 60px; padding: 0 6px; margin-bottom: 12px; }
+.stepper { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; border-radius: 26px; min-height: 60px; padding: 0 6px; margin-bottom: 12px; }
 .stepper button { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; }
 .stepper button svg { width: 20px; height: 20px; }
 .stepper-label { text-align: center; display: grid; }

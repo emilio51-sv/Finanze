@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#D8D9DC">
   <title>APEX</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -89,6 +89,15 @@
             <div class="backup-nav"><button type="button" class="btn" id="backup-card-later">Più tardi</button><button type="button" class="btn btn-primary" id="backup-card-save">Salva backup</button></div>
           </article>
           <article class="glass card upcoming hidden" id="upcoming-card" aria-live="polite"></article>
+          <article class="glass card saved-card" id="saved-card" aria-labelledby="saved-title">
+            <div class="card-h"><h2 id="saved-title">Risparmiato finora</h2><small id="saved-cycles"></small></div>
+            <p class="saved-big money" id="saved-total">0,00 €</p>
+            <div class="saved-split" id="saved-split">
+              <div><span>Risparmio mensile tenuto</span><b class="money" id="saved-saving">0,00 €</b></div>
+              <div><span>Avanzi dei cicli</span><b class="money" id="saved-surplus">0,00 €</b></div>
+            </div>
+            <p class="card-note hidden" id="saved-empty">Cresce a ogni ciclo chiuso: il risparmio mensile che riesci a tenere più quello che avanza.</p>
+          </article>
           <article class="glass card">
             <div class="card-h"><span class="card-h-start"><h2>Saldo del ciclo</h2><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></span><span>tocca e scorri</span></div>
             <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
