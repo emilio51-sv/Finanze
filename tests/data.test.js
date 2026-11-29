@@ -32,7 +32,7 @@ describe("migrazioni", () => {
     assert.equal(data.version, SCHEMA_VERSION);
     assert.deepEqual(data.transactions, before.transactions);
     assert.deepEqual(data.recurring.map(({ autoPost, startDate, postedThrough, ...r }) => r), before.recurring);
-    assert.deepEqual(data.goals.map(({ deadline, ...g }) => g), before.goals);
+    assert.deepEqual(data.goals.map(({ deadline, fromSaving, ...g }) => g), before.goals);
     assert.deepEqual(data.settings.payrollPayments, before.settings.payrollPayments);
     const a = computeFinancials(before, NOW), b = computeFinancials(data, NOW);
     for (const k of ["availableCents", "dailyBudgetCents", "risparmiCents", "debitoCents", "differenzaRitmoCents"]) assert.equal(b[k], a[k], k);

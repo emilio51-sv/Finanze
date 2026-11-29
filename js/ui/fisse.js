@@ -1,9 +1,12 @@
 /** Scheda "Piano": riepilogo dello stipendio, spese fisse e piani di accumulo. */
-import { $, $$ } from "./dom.js";
+import { $, $$, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
 import { ICONS, INCOME_COLOR } from "./icons.js";
 import { formatValuta } from "../core/money.js";
-import { computeFinancials, getMonthlyFixedCents, getMonthlyPacCents } from "../core/budget.js";
+import { computeFinancials, getMonthlyFixedCents, getSavingSplit } from "../core/budget.js";
+import { openSheet, closeAllModals } from "./sheets.js";
+import { centsToInput } from "../core/money.js";
+import { parseAmountInput } from "../data/validate.js";
 import { goalElement, recurringElement } from "./items.js";
 import { renderLimits } from "./limits.js";
 
@@ -19,8 +22,9 @@ function renderPlanSummary() {
   const rows = [
     planRow(ICONS.income, INCOME_COLOR, "Entrate del ciclo", fin.extraIncomeCents ? "stipendio ed entrate extra" : "stipendio", `+${formatValuta(inflow)}`, "pos"),
     fin.debitoCents ? planRow(ICONS.varie, "#8E8E93", "Debito riportato", "dal ciclo precedente", `−${formatValuta(fin.debitoCents)}`) : "",
-    planRow(ICONS.goal, "#06B6D4", "PAC e obiettivi", "messi da parte a inizio ciclo", `−${formatValuta(fin.monthlyPacCents)}`),
     planRow(ICONS.auto, "#3B82F6", "Spese fisse", "quote mensili", `−${formatValuta(fin.monthlyFixedCents)}`),
+    fin.monthlySavingCents ? planRow(ICONS.saving || ICONS.goal, "#10B981", "Risparmio mensile", "messo da parte a ogni stipendio", `−${formatValuta(fin.monthlySavingCents)}`) : "",
+    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#06B6D4", "Obiettivi e PAC", "quote a parte dal risparmio", `−${formatValuta(fin.monthlyGoalsCents)}`) : "",
     planRow(CLOCK, "var(--acc)", "Per le spese di ogni giorno", `diviso sui ${fin.totalDays} giorni del ciclo`, formatValuta(fin.budgetVariabilePianificato))
   ];
   const el = $("#plan-summary");
@@ -29,9 +33,57 @@ function renderPlanSummary() {
   el.innerHTML = rows.join("");
 }
 
+function renderSaving() {
+  const data = ctx.store.data;
+  const set = data.settings.monthlySavingCents || 0;
+  const s = getSavingSplit(data);
+  const funded = (data.goals || []).filter((g) => g.fromSaving);
+  $("#saving-amount").textContent = set ? formatValuta(set) : "Non impostato";
+  $("#btn-open-saving").textContent = set ? "Modifica" : "Imposta";
+  const parts = [];
+  if (funded.length) parts.push(`Ne fanno parte: ${funded.map((g) => `${escapeHtml(g.name)} (${formatValuta(g.monthlyCents)})`).join(", ")}.`);
+  if (s.exceedsCents) parts.push(`<span class="neg-txt">Gli obiettivi collegati chiedono ${formatValuta(s.exceedsCents)} in più: si accantonano ${formatValuta(s.savingCents)}.</span>`);
+  else if (set && funded.length) parts.push(`Restano liberi ${formatValuta(s.freeSavingCents)}.`);
+  if (!set && !funded.length) parts.push("Imposta una cifra e la quota di ogni giorno si abbassa di conseguenza.");
+  $("#saving-detail").innerHTML = parts.join(" ");
+}
+
+function openSaving() {
+  const set = ctx.store.data.settings.monthlySavingCents || 0;
+  $("#saving-input").value = set ? centsToInput(set) : "";
+  $("#saving-input").parentElement.classList.remove("is-error");
+  $("#btn-delete-saving").classList.toggle("hidden", !set);
+  savingHint();
+  openSheet($("#modal-saving"));
+  setTimeout(() => $("#saving-input").focus(), 140);
+}
+
+/** Anteprima: come cambia lo spendibile del ciclo con la cifra scritta. */
+function savingHint() {
+  const raw = $("#saving-input").value.trim();
+  const { cents, error } = raw ? parseAmountInput(raw) : { cents: 0, error: null };
+  if (error) { $("#saving-hint").textContent = ""; return; }
+  const data = ctx.store.data;
+  const fin = computeFinancials({ ...data, settings: { ...data.settings, monthlySavingCents: cents } }, new Date());
+  $("#saving-hint").textContent = `Spendibile nel ciclo: ${formatValuta(fin.budgetVariabilePianificato)}, circa ${formatValuta(Math.floor(fin.budgetVariabilePianificato / fin.totalDays))} al giorno.`;
+}
+
+function saveSaving(e) {
+  e.preventDefault();
+  const raw = $("#saving-input").value.trim();
+  const { cents, error } = raw ? parseAmountInput(raw) : { cents: 0, error: null };
+  $("#saving-input").parentElement.classList.toggle("is-error", Boolean(error));
+  if (error) return;
+  ctx.store.setSetting("monthlySavingCents", cents);
+  closeAllModals();
+  ctx.actions.renderAll();
+  ctx.actions.showToast(cents ? `Risparmio mensile: ${formatValuta(cents)}` : "Risparmio mensile tolto");
+}
+
 export function renderFisseView() {
   const { store } = ctx;
   renderPlanSummary();
+  renderSaving();
   const recList = $("#recurring-list");
   recList.innerHTML = "";
   const recs = store.data.recurring || [];
@@ -44,7 +96,7 @@ export function renderFisseView() {
   const goals = store.data.goals || [];
   $("#goals-empty").classList.toggle("hidden", goals.length > 0);
   goals.forEach((g) => list.appendChild(goalElement(g)));
-  $("#goals-total").textContent = formatValuta(getMonthlyPacCents(store.data));
+  $("#goals-total").textContent = formatValuta(goals.reduce((a, g) => a + (g.monthlyCents || 0), 0));
   $("#sub-limiti").classList.toggle("hidden", Boolean(store.data.settings.quickMode));
   renderLimits();
 }
@@ -56,6 +108,10 @@ export function showSub(id) {
 }
 
 export function initFisse() {
+  $("#btn-open-saving").addEventListener("click", openSaving);
+  $("#form-saving").addEventListener("submit", saveSaving);
+  $("#saving-input").addEventListener("input", savingHint);
+  $("#btn-delete-saving").addEventListener("click", () => { $("#saving-input").value = ""; $("#form-saving").requestSubmit(); });
   $$("[data-goto]").forEach((b) => b.addEventListener("click", () => {
     ctx.actions.switchTab("fisse");
     showSub(b.dataset.goto === "pac" ? "sub-pac" : "sub-fisse");

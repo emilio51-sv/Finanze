@@ -16,8 +16,9 @@
  *   9    limiti per categoria: `categories[].limitCents` (null = nessun limite)
  *  10    promemoria serale: `settings.reminder` { enabled, hour, endpoint }
  *  11    `settings.appBadge`: quota di oggi sul numerino dell'icona
+ *  12    risparmio mensile: `settings.monthlySavingCents`; `goals[].fromSaving` (quota presa dal risparmio)
  */
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -41,11 +42,11 @@ export const DEFAULT_CATEGORIES = [
 export const DEFAULT_SETTINGS = {
   salaryDay: 28, monthlyIncomeCents: 0, monthlySalaries: {}, lastBackupDate: null,
   quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false, lastSummarySeen: null,
-  reminder: { enabled: false, hour: 21, endpoint: null }, appBadge: false
+  reminder: { enabled: false, hour: 21, endpoint: null }, appBadge: false, monthlySavingCents: 0
 };
 
 export const DEFAULT_RECURRING = [{ id: "rec_auto", name: "Rata Auto", amountCents: 25000, frequency: "monthly", day: 15, categoryId: "auto", active: true, autoPost: false, startDate: null, postedThrough: null }];
-export const DEFAULT_GOALS = [{ id: "goal_pac", name: "PAC ETF", targetCents: 1000000, currentCents: 200000, monthlyCents: 20000, deadline: null }];
+export const DEFAULT_GOALS = [{ id: "goal_pac", name: "PAC ETF", targetCents: 1000000, currentCents: 200000, monthlyCents: 20000, deadline: null, fromSaving: false }];
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 

@@ -106,9 +106,11 @@
             <div class="card-h"><h2>Composizione ciclo</h2></div>
             <div class="row"><span>Entrate</span><b class="money pos-txt" id="val-sum-entrate">0,00 €</b></div>
             <div class="row"><span>Debito riportato</span><b class="money" id="val-debito-precedente">0,00 €</b></div>
-            <div class="row"><span>PAC e risparmio protetto</span><b class="money" id="val-sum-pac">0,00 €</b></div>
-            <div class="row"><span>Spese fisse ammortizzate</span><b class="money" id="val-sum-fisse">0,00 €</b></div>
-            <div class="row"><span>Uscite variabili</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
+            <div class="row"><span>Spese fisse</span><b class="money" id="val-sum-fisse">0,00 €</b></div>
+            <div class="row"><span>Risparmio mensile</span><b class="money" id="val-sum-saving">0,00 €</b></div>
+            <div class="row"><span>Obiettivi e PAC</span><b class="money" id="val-sum-pac">0,00 €</b></div>
+            <div class="row total"><span>Spendibile nel ciclo</span><b class="money" id="val-sum-spendibile">0,00 €</b></div>
+            <div class="row"><span>Già speso</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
           </article>
 
           <article class="glass card">
@@ -172,8 +174,15 @@
       <!-- ================= PIANO (spese fisse e PAC) ================= -->
       <section id="view-fisse" class="view hidden" aria-label="Piano">
         <h1 class="title-l">Piano</h1>
-        <p class="page-sub">Le spese fisse e il PAC escono dallo stipendio prima di calcolare la quota del giorno.</p>
+        <p class="page-sub">Spese fisse, risparmio e obiettivi escono dallo stipendio prima di calcolare la quota del giorno.</p>
         <article class="glass card" id="plan-summary"></article>
+
+        <article class="glass card" id="sub-risparmio" style="margin-top:12px">
+          <div class="card-h"><h2>Risparmio mensile</h2><button type="button" class="link-btn" id="btn-open-saving">Modifica</button></div>
+          <p class="card-note">Una cifra fissa messa da parte a ogni stipendio, prima di calcolare quanto puoi spendere.</p>
+          <div class="saving-big money" id="saving-amount">0,00 €</div>
+          <p class="card-note" id="saving-detail"></p>
+        </article>
 
         <article class="glass card" id="sub-fisse" style="margin-top:12px">
           <div class="card-h"><h2>Spese fisse</h2><button type="button" class="link-btn" id="btn-open-recurring-modal">Aggiungi</button></div>
@@ -191,10 +200,10 @@
 
         <article class="glass card" id="sub-pac" style="margin-top:12px">
           <div class="card-h"><h2>PAC e obiettivi</h2><button type="button" class="link-btn" id="btn-open-goal-modal">Aggiungi</button></div>
-          <p class="card-note">Quote messe da parte a inizio ciclo, prima della spesa libera.</p>
+          <p class="card-note">Traguardi con una cifra e una data. La quota si aggiunge al risparmio mensile, oppure ne fa parte se lo scegli.</p>
           <div id="goals-list"></div>
           <div id="goals-empty" class="empty hidden"><b>Nessun piano</b>Aggiungi un piano per proteggere una quota ogni mese.</div>
-          <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Quota mensile protetta</span><b class="money" id="goals-total">0,00 €</b></div></div>
+          <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Quote a ciclo degli obiettivi</span><b class="money" id="goals-total">0,00 €</b></div></div>
         </article>
       </section>
 
@@ -363,6 +372,10 @@
         <div class="field"><label class="label" for="goal-target">Obiettivo (€, opzionale)</label><input type="text" id="goal-target" inputmode="decimal" placeholder="800" autocomplete="off"></div>
         <div class="field"><label class="label" for="goal-deadline">Entro il (opzionale)</label><input type="date" id="goal-deadline"></div>
       </div>
+      <div class="setting" style="margin:4px 0 10px">
+        <div class="setting-copy"><label for="goal-from-saving">Prendi la quota dal risparmio mensile</label><small>Non si aggiunge: è una parte di quei soldi</small></div>
+        <span class="switch"><input type="checkbox" id="goal-from-saving" role="switch"><span></span></span>
+      </div>
       <div class="goal-suggest hidden" id="goal-suggest" aria-live="polite"><p id="goal-suggest-text"></p><button type="button" class="link-btn" id="btn-goal-use">Usa questa quota</button></div>
       <div class="btn-row">
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-goal">Rimuovi</button>
@@ -390,6 +403,22 @@
   </section>
 
   <!-- ================= FOGLIO RIEPILOGO CICLO ================= -->
+  <section id="modal-saving" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-saving-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-saving-title">Risparmio mensile</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <form id="form-saving" novalidate>
+      <div class="field"><label class="label" for="saving-input">Da mettere da parte a ogni ciclo (€)</label><input type="text" id="saving-input" inputmode="decimal" placeholder="300" autocomplete="off"></div>
+      <p class="hint money" id="saving-hint" aria-live="polite"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-saving">Togli</button>
+        <button type="submit" class="btn btn-primary">Salva</button>
+      </div>
+    </form>
+  </section>
+
   <section id="modal-summary" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-summary-title">
     <div class="handle" aria-hidden="true"></div>
     <header class="sheet-head">

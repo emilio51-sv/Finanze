@@ -61,7 +61,7 @@ export function goalElement(g) {
   el.innerHTML = `
         <div class="goal-head">
           <span class="ic">${ICONS.goal}</span>
-          <span class="item-meta"><span class="item-title">${escapeHtml(g.name)}</span><span class="item-sub money">Quota: ${formatValuta(g.monthlyCents)} a ciclo</span></span>
+          <span class="item-meta"><span class="item-title">${escapeHtml(g.name)}</span><span class="item-sub money">Quota: ${formatValuta(g.monthlyCents)} a ciclo${g.fromSaving ? " · dal risparmio mensile" : ""}</span></span>
           <span class="item-amt money">${formatValuta(cur)}${hasTarget ? `<small>${pct}%</small>` : ""}</span>
         </div>
         ${hasTarget ? `<div class="bar"><i style="width:${pct}%"></i></div><div class="goal-foot money"><span>${formatValuta(cur)}</span><span>obiettivo ${formatValuta(g.targetCents)}${g.deadline ? ` entro ${monthYear(g.deadline)}` : ""}</span></div>${goalPlanLine(g)}` : ""}`;

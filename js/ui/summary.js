@@ -5,6 +5,7 @@ import { openSheet, closeAllModals } from "./sheets.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { parseLocalDateString } from "../core/dates.js";
 import { cycleSummary, summaryToShow } from "../core/summary.js";
+import { STATE_ICONS } from "./icons.js";
 
 const BULB = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>`;
 
@@ -37,7 +38,17 @@ function render(snap) {
       <div class="kpi"><span class="k">Media al giorno</span><b class="v money">${formatValuta(s.dailyAvgCents)}</b></div>
     </div>
     ${s.categories.length ? `<div class="sum-cats" role="list" aria-label="Spese per categoria${s.prev ? ", rispetto al ciclo precedente" : ""}">${s.categories.slice(0, 5).map((c) => `<div class="row" role="listitem"><span>${escapeHtml(c.name)}${delta(c)}</span><b class="money">${formatValuta(c.cents)}</b></div>`).join("")}</div>` : `<p class="empty">Nessuna spesa variabile in questo ciclo.</p>`}
+    ${savingLine(s.saving)}
     <div class="tip"><span class="ic">${BULB}</span><p><b>Per il prossimo ciclo</b><br>${escapeHtml(s.tip.text)}</p></div>`;
+}
+
+function savingLine(sv) {
+  if (!sv) return "";
+  const icon = sv.respected ? STATE_ICONS.ok : STATE_ICONS.over;
+  const text = sv.respected
+    ? `Risparmio mensile rispettato: <b>${formatValuta(sv.targetCents)}</b> messi da parte.`
+    : `Risparmio mensile non rispettato: dei <b>${formatValuta(sv.targetCents)}</b> ne restano <b>${formatValuta(sv.keptCents)}</b>, il resto è andato a coprire il disavanzo.`;
+  return `<p class="sum-saving" data-s="${sv.respected ? "ok" : "over"}">${icon}<span>${text}</span></p>`;
 }
 
 export function openSummary(snap) {

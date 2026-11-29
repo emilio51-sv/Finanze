@@ -24,8 +24,30 @@ export function getMonthlyFixedCents(data) {
   return data.recurring.filter((r) => r.active !== false).reduce((acc, r) => acc + monthlyShare(r), 0);
 }
 
+/**
+ * Quanto si mette da parte a inizio ciclo. Il risparmio mensile è una regola del budget;
+ * gli obiettivi con `fromSaving` prendono la loro quota da lì invece di aggiungersi.
+ * Se quegli obiettivi chiedono più del risparmio, si accantona la cifra più alta: mai meno
+ * di quanto promesso agli obiettivi.
+ * @returns {{ savingCents, goalsCents, fromSavingCents, freeSavingCents, exceedsCents }}
+ */
+export function getSavingSplit(data) {
+  const saving = data.settings?.monthlySavingCents || 0;
+  let fromSaving = 0, others = 0;
+  (data.goals || []).forEach((g) => { if (g.fromSaving) fromSaving += g.monthlyCents || 0; else others += g.monthlyCents || 0; });
+  return {
+    savingCents: Math.max(saving, fromSaving),
+    goalsCents: others,
+    fromSavingCents: fromSaving,
+    freeSavingCents: Math.max(0, saving - fromSaving),
+    exceedsCents: Math.max(0, fromSaving - saving)
+  };
+}
+
+/** Totale messo da parte a inizio ciclo: risparmio mensile più obiettivi che non ne fanno parte. */
 export function getMonthlyPacCents(data) {
-  return data.goals.reduce((acc, goal) => acc + (goal.monthlyCents || 0), 0);
+  const s = getSavingSplit(data);
+  return s.savingCents + s.goalsCents;
 }
 
 export const transactionsBetween = (transactions, startStr, endStr) =>
@@ -45,6 +67,7 @@ export function createCycleSnapshot(data, payment, nextPayment, monthlyFixedCent
     expensesCents,
     monthlyFixedCents,
     monthlyPacCents,
+    monthlySavingCents: getSavingSplit(data).savingCents,
     balanceCents: payment.amountCents + otherIncomeCents - expensesCents - monthlyFixedCents - monthlyPacCents
   };
 }
@@ -116,8 +139,10 @@ export function computeFinancials(data, refDate) {
   const budgetVariabilePianificato = Math.max(0, totalInflow - debitoCents - monthlyPacCents - monthlyFixedCents);
   const spesaAttesaAdOggi = budgetVariabilePianificato > 0 ? Math.round((budgetVariabilePianificato / totalDays) * daysPassed) : 0;
   const differenzaRitmoCents = spesaAttesaAdOggi - variableExpensesCents;
+  const split = getSavingSplit(data);
   return {
     cycle, totalDays, daysPassed, daysRemaining, baseIncome, extraIncomeCents,
+    monthlySavingCents: split.savingCents, monthlyGoalsCents: split.goalsCents,
     monthlyPacCents, monthlyFixedCents, variableExpensesCents, risparmiCents, debitoCents, availableCents,
     dailyBudgetCents, budgetVariabilePianificato, differenzaRitmoCents, fixedPostedCents, cycleTransactions: cycleTx
   };

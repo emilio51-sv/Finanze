@@ -83,6 +83,7 @@ export function checkGoal(g, i = 0) {
     out[k] = c;
   }
   out.deadline = isDateString(g.deadline) ? g.deadline : null;
+  out.fromSaving = g.fromSaving === true;
   return { value: out };
 }
 

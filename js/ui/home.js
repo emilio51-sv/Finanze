@@ -138,7 +138,9 @@ export function renderHome() {
   const debt = $("#val-debito-precedente");
   debt.textContent = fin.debitoCents > 0 ? `−${formatValuta(fin.debitoCents)}` : formatValuta(0);
   debt.className = `money ${fin.debitoCents > 0 ? "neg-txt" : "muted"}`;
-  $("#val-sum-pac").textContent = formatValuta(fin.monthlyPacCents);
+  $("#val-sum-saving").textContent = formatValuta(fin.monthlySavingCents);
+  $("#val-sum-pac").textContent = formatValuta(fin.monthlyGoalsCents);
+  $("#val-sum-spendibile").textContent = formatValuta(fin.budgetVariabilePianificato);
   $("#val-sum-fisse").textContent = formatValuta(fin.monthlyFixedCents);
   $("#val-sum-variabili").textContent = formatValuta(fin.variableExpensesCents);
 
