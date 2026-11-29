@@ -21,7 +21,7 @@
   --ok: #17693A; --warn: #8A4C00; --over: #B01E14;
   --ok-f: #34C759; --warn-f: #FF9F0A; --over-f: #FF3B30;
   --sel: rgba(10,10,12,.08);
-  --acc: #D8231A; --acc-t: #B3170F; --acc-ink: #fff; --acc-ring: transparent;
+  --acc: #D8231A; --acc-t: #B3170F; --acc-ink: #fff;
   --series: var(--ink); --bars: color-mix(in srgb, var(--ink) 30%, transparent);
   --solid: #F2F2F4;
   color-scheme: light;
@@ -54,8 +54,8 @@
 :root[data-tint="blu"][data-theme="dark"] { --bg: #05070B; --solid: #171C24; --tint: 25 30 38; --acc: #2563EB; --acc-t: #7EAEFF; }
 :root[data-tint="turchese"]:not([data-theme="dark"]) { --bg: #D3E4E3; --solid: #ECF5F4; --sh: rgba(5,50,50,.16); --acc: #0E7C78; --acc-t: #0B6663; }
 :root[data-tint="turchese"][data-theme="dark"] { --bg: #040908; --solid: #152020; --tint: 22 34 33; --acc: #0F7F7A; --acc-t: #4FD1C5; }
-/* Premium: toni profondi e metallici. Elettriche: accenti al neon con simbolo scuro sopra; nel tema chiaro
-   un bordo (--acc-ring) tiene visibili i pulsanti pieni, perché il neon su fondo chiaro ha poco contrasto. */
+/* Premium: toni profondi e metallici. Elettriche: accenti al neon; dove il bianco non si leggerebbe,
+   il simbolo sopra l'accento è una versione profonda della stessa tinta (almeno 4,5:1). */
 :root[data-tint="oro"]:not([data-theme="dark"]) { --bg: #E6DFD2; --solid: #F5F1EA; --acc: #8C6A1C; --acc-t: #7A5A12; --acc-ink: #FFFFFF; }
 :root[data-tint="oro"][data-theme="dark"] { --bg: #090806; --solid: #1F1B14; --tint: 34 31 25; --acc: #C9A24A; --acc-t: #E2C27A; --acc-ink: #141007; }
 :root[data-tint="champagne"]:not([data-theme="dark"]) { --bg: #EDE4DA; --solid: #F8F3EE; --acc: #8A5E4A; --acc-t: #7A503D; --acc-ink: #FFFFFF; }
@@ -66,13 +66,13 @@
 :root[data-tint="notte"][data-theme="dark"] { --bg: #04050A; --solid: #161A24; --tint: 24 28 38; --acc: #3A55B8; --acc-t: #9EB4FF; --acc-ink: #FFFFFF; }
 :root[data-tint="ossidiana"]:not([data-theme="dark"]) { --bg: #D6DCDB; --solid: #EEF2F1; --acc: #1F4E4A; --acc-t: #1F4E4A; --acc-ink: #FFFFFF; }
 :root[data-tint="ossidiana"][data-theme="dark"] { --bg: #030606; --solid: #141D1C; --tint: 22 31 30; --acc: #2F6E68; --acc-t: #8FD3C9; --acc-ink: #FFFFFF; }
-:root[data-tint="ciano"]:not([data-theme="dark"]) { --bg: #D5E3E8; --solid: #EEF6F8; --acc: #00C8F5; --acc-t: #006C88; --acc-ink: #04141A; --acc-ring: var(--acc-t); }
-:root[data-tint="ciano"][data-theme="dark"] { --bg: #02070A; --solid: #12202A; --tint: 20 32 40; --acc: #00D1FF; --acc-t: #5CE1FF; --acc-ink: #04141A; }
-:root[data-tint="fucsia"]:not([data-theme="dark"]) { --bg: #E8D6E4; --solid: #F8EEF6; --acc: #F01FC8; --acc-t: #A3007F; --acc-ink: #1A0216; --acc-ring: var(--acc-t); }
-:root[data-tint="fucsia"][data-theme="dark"] { --bg: #0A0309; --solid: #241322; --tint: 38 22 36; --acc: #FF2BD6; --acc-t: #FF7BE6; --acc-ink: #1A0216; }
-:root[data-tint="volt"]:not([data-theme="dark"]) { --bg: #E2E6D2; --solid: #F4F6EC; --acc: #D4FF00; --acc-t: #556600; --acc-ink: #121600; --acc-ring: var(--acc-t); }
-:root[data-tint="volt"][data-theme="dark"] { --bg: #070803; --solid: #1C1F12; --tint: 30 33 22; --acc: #D4FF00; --acc-t: #E3FF5C; --acc-ink: #121600; }
-:root[data-tint="laser"]:not([data-theme="dark"]) { --bg: #D6DAEC; --solid: #EEF0FA; --acc: #2F55FF; --acc-t: #2442D9; --acc-ink: #FFFFFF; --acc-ring: var(--acc-t); }
+:root[data-tint="ciano"]:not([data-theme="dark"]) { --bg: #D5E3E8; --solid: #EEF6F8; --acc: #00C8F5; --acc-t: #006C88; --acc-ink: #003D4F; }
+:root[data-tint="ciano"][data-theme="dark"] { --bg: #02070A; --solid: #12202A; --tint: 20 32 40; --acc: #00D1FF; --acc-t: #5CE1FF; --acc-ink: #003D4F; }
+:root[data-tint="fucsia"]:not([data-theme="dark"]) { --bg: #E8D6E4; --solid: #F8EEF6; --acc: #F01FC8; --acc-t: #A3007F; --acc-ink: #33002A; }
+:root[data-tint="fucsia"][data-theme="dark"] { --bg: #0A0309; --solid: #241322; --tint: 38 22 36; --acc: #FF2BD6; --acc-t: #FF7BE6; --acc-ink: #33002A; }
+:root[data-tint="volt"]:not([data-theme="dark"]) { --bg: #E2E6D2; --solid: #F4F6EC; --acc: #D4FF00; --acc-t: #556600; --acc-ink: #2E3800; }
+:root[data-tint="volt"][data-theme="dark"] { --bg: #070803; --solid: #1C1F12; --tint: 30 33 22; --acc: #D4FF00; --acc-t: #E3FF5C; --acc-ink: #2E3800; }
+:root[data-tint="laser"]:not([data-theme="dark"]) { --bg: #D6DAEC; --solid: #EEF0FA; --acc: #2F55FF; --acc-t: #2442D9; --acc-ink: #FFFFFF; }
 :root[data-tint="laser"][data-theme="dark"] { --bg: #03040C; --solid: #141830; --tint: 24 28 50; --acc: #3D63FF; --acc-t: #93A9FF; --acc-ink: #FFFFFF; }
 
 /* =========================================================
@@ -446,7 +446,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .btn { min-height: 54px; border-radius: 27px; font-weight: 600; font-size: calc(17px * var(--ts)); padding: 0 20px; transition: opacity .2s, transform .3s var(--spring); }
 .btn:active { transform: scale(.97); }
 .btn:disabled { opacity: .38; cursor: default; }
-.btn-primary { background: var(--acc); color: var(--acc-ink); box-shadow: inset 0 0 0 1.5px var(--acc-ring); }
+.btn-primary { background: var(--acc); color: var(--acc-ink); }
 .btn-block { width: 100%; }
 .btn-soft-danger { background: color-mix(in srgb, var(--over) 14%, transparent); color: var(--over); }
 .btn-row { display: flex; gap: 10px; }
@@ -482,7 +482,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .tab svg { width: 23px; height: 23px; }
 .tab[aria-current] { color: var(--acc-t); }
 .fab { pointer-events: auto; width: 62px; height: 62px; border-radius: 31px; display: grid; place-items: center; color: var(--acc-ink); background: var(--acc); flex: none;
-  box-shadow: inset 0 0 0 1.5px var(--acc-ring), inset 0 1.5px 1px -1px rgba(255,255,255,.7), inset 0 -2px 3px -1px rgba(0,0,0,.2), 0 10px 26px -10px var(--acc); transition: transform .4s var(--spring); }
+  box-shadow: inset 0 1.5px 1px -1px rgba(255,255,255,.7), inset 0 -2px 3px -1px rgba(0,0,0,.2), 0 10px 26px -10px var(--acc); transition: transform .4s var(--spring); }
 .fab:active { transform: scale(.92); }
 .fab svg { width: 26px; height: 26px; }
 
