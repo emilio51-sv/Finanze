@@ -88,9 +88,13 @@
       <!-- ================= OGGI ================= -->
       <section id="view-oggi" class="view" aria-label="Oggi">
         <div class="hero" id="hero" data-s="ok">
-          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Puoi spendere oggi</p><span class="state glass" id="hero-state"></span></div>
+          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Saldo del ciclo</p><span class="state glass" id="hero-state"></span></div>
           <h1 class="big money" id="hero-num"></h1>
           <p class="sub" id="hero-sub"></p>
+          <div class="today" id="hero-today">
+            <div class="today-r"><p class="today-k" id="today-k">Puoi spendere oggi</p><p class="today-v money" id="today-v"></p></div>
+            <p class="today-s" id="today-s"></p>
+          </div>
           <div class="hg" id="hourglass">
             <div class="hg-r"><span>Quota rimasta</span><span class="hg-t m glass" id="hg-money"><i class="fill" id="hg-fill"></i><i class="ghost" id="hg-ghost"></i></span><b class="money" id="hg-money-v">—</b></div>
             <div class="hg-r"><span>Giornata rimasta</span><span class="hg-t h glass"><i id="hg-day"></i></span><b id="hg-day-v">—</b></div>
@@ -117,7 +121,7 @@
             <p class="card-note hidden" id="saved-empty">Cresce a ogni ciclo chiuso: il risparmio mensile che riesci a tenere più quello che avanza.</p>
           </article>
           <article class="glass card">
-            <div class="card-h"><span class="card-h-start"><h2>Saldo del ciclo</h2><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></span><span>tocca e scorri</span></div>
+            <div class="card-h"><span class="card-h-start"><h2>Andamento del ciclo</h2><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></span><span>tocca e scorri</span></div>
             <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
             <div class="plot money" id="lc"></div>
             <div class="legend" aria-hidden="true"><span><i></i>Disponibile</span><span><i class="dash"></i>Proiezione</span><span><i class="ref"></i>Ritmo previsto</span></div>

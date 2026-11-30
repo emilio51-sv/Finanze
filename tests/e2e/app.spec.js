@@ -90,6 +90,30 @@ test("una spesa registrata resta dopo il riavvio", async ({ page }) => {
   await expect(page.locator("#view-movimenti")).toContainText("Pranzo di prova");
 });
 
+test("in grande il saldo del ciclo; una spesa grossa non manda in rosso la quota di oggi", async ({ page }) => {
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
+  await page.goto("./");
+  await closeSummary(page);
+  await expect(page.locator("#hero-eyebrow")).toHaveText("Saldo del ciclo");
+  await expect(page.locator("#hero-num")).toContainText("1.382");
+  await expect(page.locator("#today-k")).toHaveText("Puoi spendere oggi");
+  await expect(page.locator("#today-v")).toContainText("26");
+
+  await page.locator("#btn-open-modal").click();
+  const sheet = page.locator("#modal-add");
+  for (const k of ["1", "6", "0"]) await sheet.locator(`#tx-keys [data-k="${k}"]`).click();
+  await expect(sheet.locator("#tx-after-text")).toContainText("Superi la quota di oggi");
+  await sheet.locator("#btn-save-tx").click();
+  await expect(sheet).not.toHaveClass(/open/);
+
+  await expect(page.locator("#hero-num")).toContainText("1.222");
+  await expect(page.locator("#today-k")).toHaveText("Da domani, al giorno");
+  await expect(page.locator("#today-v")).toContainText("43");
+  await expect(page.locator("#today-s")).toContainText("Quota di oggi superata di 133,46");
+  await expect(page.locator("#hero")).toHaveAttribute("data-s", "warn");
+});
+
 test("un backup di una versione vecchia si importa ancora", async ({ page }) => {
   await page.goto("./");
   page.on("dialog", (d) => d.accept());

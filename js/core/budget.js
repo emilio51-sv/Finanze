@@ -290,7 +290,7 @@ export function computeTodayQuota(fin, refDate) {
   const ratio = quotaCents > 0 ? remainingCents / quotaCents : 0;
   const status = fin.availableCents < 0 || remainingCents < 0 ? "over" : (quotaCents === 0 || ratio < 0.3 ? "warn" : "ok");
   const tomorrowCents = fin.daysRemaining > 1 && fin.availableCents > 0 ? Math.floor(fin.availableCents / (fin.daysRemaining - 1)) : null;
-  return { quotaCents, spentTodayCents, remainingCents, ratio, status, tomorrowCents };
+  return { quotaCents, spentTodayCents, remainingCents, ratio, status, tomorrowCents, availableCents: fin.availableCents };
 }
 
 /** Prima e ultima ora della "giornata di spesa" usata dalla clessidra. */
