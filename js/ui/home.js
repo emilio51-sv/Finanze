@@ -57,7 +57,7 @@ export function todayQuota(data = ctx.store.data, now = new Date()) {
 export const heroStatus = (q, availableCents) =>
   availableCents < 0 ? "over" : q.status === "over" ? "warn" : q.status;
 
-/** Stato del ciclo per il LED: rosso sotto zero, arancio se spendi più del previsto o resta meno del 30%. */
+/** Stato del ciclo, letto solo da VoiceOver: rosso sotto zero, arancio se spendi più del previsto o resta meno del 30%. */
 const CYCLE_LABELS = { ok: "ci arrivi", warn: "margine stretto", over: "sforato" };
 function cycleState(fin) {
   if (fin.availableCents < 0) return "over";
@@ -74,11 +74,8 @@ function renderHero(q, fin, now) {
   const overToday = q.remainingCents < 0;
   hero.dataset.s = status;
   hero.dataset.today = overToday ? "over" : "";
-  /* LED del ciclo: solo saldo e ritmo (la quota di oggi ha già il suo verdetto sotto la barra) */
-  const led = $("#hero-state"), cs = cycleState(fin);
-  led.dataset.s = cs;
-  led.setAttribute("aria-label", `Stato del ciclo: ${CYCLE_LABELS[cs]}`);
-  led.title = CYCLE_LABELS[cs];
+  /* stato del ciclo solo per VoiceOver: il saldo si legge già dalla cifra */
+  const cs = cycleState(fin);
 
   /* cifra grande: saldo del ciclo */
   setHeroAmount(fin.availableCents);
