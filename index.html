@@ -87,7 +87,7 @@
       <!-- ================= OGGI ================= -->
       <section id="view-oggi" class="view" aria-label="Oggi">
         <div class="hero" id="hero" data-s="ok">
-          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Saldo del ciclo</p><span class="state glass" id="hero-state"></span></div>
+          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Saldo del ciclo</p><span class="led" id="hero-state" role="img"></span></div>
           <h1 class="big money" id="hero-num"></h1>
           <p class="sub" id="hero-sub"></p>
           <div class="today" id="hero-today">
@@ -95,10 +95,10 @@
             <p class="today-s" id="today-s"></p>
           </div>
           <div class="hg" id="hourglass">
-            <div class="hg-r"><span>Quota rimasta</span><span class="hg-t m glass" id="hg-money"><i class="fill" id="hg-fill"></i><i class="ghost" id="hg-ghost"></i></span><b class="money" id="hg-money-v">—</b></div>
-            <div class="hg-r"><span>Giornata rimasta</span><span class="hg-t h glass"><i id="hg-day"></i></span><b id="hg-day-v">—</b></div>
+            <div class="hg-h"><span>Budget del ciclo</span><b><span class="money" id="hg-spent">—</span> <small>di <span class="money" id="hg-budget">—</span></small></b></div>
+            <span class="hg-t m glass" id="hg-money" role="img" aria-label=""><i class="fill" id="hg-fill"></i><i class="ghost" id="hg-ghost"></i><em class="hg-mark" id="hg-mark" aria-hidden="true"></em></span>
+            <div class="hg-n" aria-hidden="true"><span id="hg-money-v">—</span><span id="hg-mark-v"></span></div>
           </div>
-          <p class="hg-v" id="hg-verdict"></p>
           <p class="sr-only" id="hero-live" aria-live="polite"></p>
         </div>
 
