@@ -11,7 +11,7 @@ export const TOUR_STEPS = [
   { tab: "oggi", target: "#hourglass", title: "Soldi e giornata",
     text: "La prima barra è la quota di oggi che ti resta, la seconda quanto manca a fine giornata. Se i soldi scendono più in fretta del tempo, stai andando più veloce del previsto." },
   { tab: "oggi", target: "#btn-open-modal", title: "Registra una spesa",
-    text: "Tocca + per aggiungere una spesa o un'entrata. Puoi scrivere l'importo o dettarlo a voce." },
+    text: "Tocca il + al centro della barra per aggiungere una spesa o un'entrata. Puoi scrivere l'importo o dettarlo a voce." },
   { tab: "oggi", target: "#lc", card: true, title: "Andamento del ciclo",
     text: "Tocca e scorri il grafico per vedere il disponibile giorno per giorno e dove arriverai a fine ciclo se continui con questo ritmo." },
   { tab: "oggi", target: "#btn-mask", title: "Nascondi importi",
@@ -46,7 +46,7 @@ export const TOUR_STEPS = [
     text: "Un tetto di spesa per categoria: ti avvisa quando ti avvicini." },
 
   { tab: "oggi", target: "#utility-profile", title: "Menu e profilo",
-    text: "Da qui apri il Menu con aspetto, promemoria e backup." },
+    text: "L'ultima voce della barra in basso apre il Menu con aspetto, promemoria e backup." },
   { tab: "impostazioni", target: "#menu-aspetto", title: "Aspetto e modalità rapida",
     text: "Tema chiaro o scuro, modalità rapida senza categorie e la quota di oggi sull'icona dell'app." },
   { tab: "impostazioni", target: "#menu-dati", title: "Backup",

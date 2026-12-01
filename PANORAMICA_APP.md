@@ -53,13 +53,13 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Materiale vetro (`.glass`):** trasparenza regolata da `--g`, `backdrop-filter: blur() saturate(1.9)`, filetto luminoso sui bordi. Con `prefers-reduced-transparency` diventa una superficie piena.
 - **Token:** colori in `:root` e ridefiniti in `:root[data-theme="dark"]`. Accento rosso `--acc` solo per azioni (tasto Registra, tab attiva); stati semantici separati `--ok`, `--warn`, `--over`, sempre con icona e parola.
 - **Tipografia:** font di sistema (SF Pro, SF Pro Rounded per il tastierino), cifre tabulari ovunque.
-- **Tab bar:** capsula di vetro flottante con 3 tab (`Oggi`, `Movimenti`, `Piano`) e lente che scivola; il tasto rosso Registra è separato a destra. Il Menu si apre dall'avatar in alto a destra.
+- **Barra in basso:** una capsula di vetro con 4 sezioni (`Oggi`, `Movimenti`, `Piano`, `Menu`) e il tasto `+` Registra al centro, in rilievo nella tinta. Un trattino nella tinta segna la sezione attiva; un filo di luce gira lento sul bordo della capsula e del `+` (fermo con «riduci movimento»). La voce Menu mostra la foto profilo o le iniziali.
 - **Fogli:** flottanti e staccati dai bordi, angoli da 34 px, trascinabili verso il basso.
 
 ## 4. STRUTTURA DELLE SCHERMATE E FUNZIONALITÀ ATTIVE
 
 ### A. Scheda "Oggi" (Dashboard)
-- **Barra in alto:** avatar (apre il Menu), ricerca movimenti, occhio per nascondere gli importi (`settings.maskAmounts`), `+`.
+- **Barra in alto:** ricerca movimenti, occhio per nascondere gli importi (`settings.maskAmounts`), `+`.
 - **Guida interattiva (`ui/tour.js`, passi in `ui/tour-steps.js`):** il pulsante "?" in alto accende un riflettore su un elemento alla volta, passando per Oggi, Movimenti, Piano e Menu, con Avanti, Indietro ed Esci (Esc e frecce da tastiera; tocco fuori dal fumetto = avanti). I passi con bersaglio nascosto vengono saltati; un test verifica che ogni bersaglio esista in `index.html`. Sostituisce la card di primo avvio: finché non è registrato uno stipendio maggiore di zero il "?" pulsa. Al primo avvio non esiste alcun accredito: il ciclo è stimato sul giorno fisso finché non si registra lo stipendio.
 - **Hero "Saldo del ciclo" con la Clessidra:** in grande il saldo del ciclo (cifra animata, rossa solo se sotto zero); sotto, in secondo piano, quanto si può spendere oggi. Se una spesa supera la quota di oggi la riga mostra "Da domani, al giorno" con la nuova quota e "Quota di oggi superata di X" in tono neutro, senza negativo rosso. Stato (In linea · Attenzione sotto il 30% o quota di oggi superata · Sforato solo con saldo del ciclo negativo), e due barre a confronto: *Quota rimasta* (mercurio) e *Giornata rimasta* (dalle 6 a mezzanotte). Se la prima è più lunga il ritmo è tranquillo; sotto, quanto si può spendere ogni ora fino a mezzanotte. La quota è fissata a inizio giornata (`computeTodayQuota`): disponibile a inizio giornata diviso per i giorni rimasti, oggi incluso.
 - **Andamento del ciclo:** disponibile giorno per giorno, proiezione a fine ciclo (rossa se negativa) e ritmo previsto, esplorabile col dito.
@@ -89,7 +89,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **PAC & obiettivi di risparmio:** nome, quota a ciclo, già accantonati, obiettivo opzionale e data entro cui raggiungerlo (`deadline`). `core/goals.js` calcola quanto mettere da parte a ogni ciclo per arrivarci in tempo (il foglio propone "Usa questa quota") e, senza scadenza, quando ci arrivi con la quota attuale. Ogni obiettivo mostra lo stato con icona e parole: in linea, servono X in più, raggiunto, scadenza passata. Totale mensile protetto.
 - **Risparmio mensile** (`settings.monthlySavingCents`, schema v12): una cifra fissa messa da parte a ogni stipendio, come le spese fisse, prima di calcolare lo spendibile. Si imposta in cima al Piano; la Home mostra il conto esplicito (entrate − fisse − risparmio − obiettivi = spendibile). Un obiettivo può prendere la quota dal risparmio (`goals[].fromSaving`) invece di aggiungersi; se gli obiettivi collegati chiedono di più, si accantona la cifra più alta. Il riepilogo di fine ciclo dice se il risparmio è stato rispettato (`savingCheck`: intero se il ciclo non chiude in rosso, altrimenti il disavanzo lo riduce). Cambiandolo si sceglie **Da subito** (vale per il ciclo in corso e la quota si ricalcola) o **Dal prossimo ciclo** (`settings.pendingSaving`, schema v13: entra in vigore quando inizia il ciclo successivo, dopo che quello in corso si è chiuso col valore vecchio); negli ultimi 7 giorni del ciclo la scelta predefinita è la seconda.
 
-### D. Menu (dall'avatar in alto)
+### D. Menu (ultima voce della barra in basso)
 - **Profilo:** foto (ritagliata a 256 px), ciclo attuale.
 - **Aspetto:** Automatico · Chiaro · Scuro.
 - **Modalità Rapida.**
@@ -150,7 +150,7 @@ Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'int
 - **Oggi**: quota con le due barre, prossimi addebiti, saldo del ciclo con ritmo e stima, categorie con limiti, conto esplicito del ciclo (entrate − fisse − risparmio − obiettivi = spendibile), ultimi 5 movimenti.
 - **Movimenti**: ciclo selezionato con grafico della spesa giornaliera, archivio "Cicli passati" (tocca per riaprire il riepilogo), ricerca, filtri ed esporta CSV.
 - **Piano**: riepilogo, stipendio e ciclo, risparmio mensile (con i risparmi accantonati), spese fisse, obiettivi, limiti per categoria.
-- **Menu** (avatar): solo preferenze: aspetto, modalità rapida, numerino sull'icona, promemoria, backup, azzeramento.
+- **Menu** (barra in basso): solo preferenze: aspetto, modalità rapida, numerino sull'icona, promemoria, backup, azzeramento.
 
 ## Modifiche a cicli chiusi (`core/closed.js`)
 Movimenti e stipendi si possono inserire, modificare o eliminare anche con una data passata. Se toccano un ciclo già chiuso, le fotografie dei cicli (`cycleSnapshots`) si ricalcolano sui movimenti attuali mantenendo le regole di allora (quota delle spese fisse, accantonamento, risparmio mensile); il riporto (risparmi o debito) sui cicli successivi si aggiorna. Uno stipendio con data passata può dividere un ciclo chiuso in due: il nuovo ciclo eredita le regole di quello che lo conteneva. Prima di salvare, il foglio della spesa e il riquadro dello stipendio mostrano cosa cambia; dopo, l'avviso lo ripete (con Annulla per le spese).

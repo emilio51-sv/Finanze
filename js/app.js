@@ -59,9 +59,9 @@ function renderAll() {
 }
 
 /* ---------- navigazione ---------- */
-/* tre schede nella tab bar; il Menu si apre dall'avatar in alto */
+/* quattro sezioni nella barra in basso (Oggi, Movimenti, Piano, Menu) con il + al centro */
 const TABS = ["oggi", "movimenti", "fisse", "impostazioni"];
-const DOCK_TABS = ["oggi", "movimenti", "fisse"];
+const DOCK_TABS = ["oggi", "movimenti", "fisse", "impostazioni"];
 const TAB_RENDER = { oggi: renderHome, movimenti: renderMovimentiView, fisse: renderFisseView, impostazioni: renderImpostazioniView };
 
 function switchTab(target, opts = {}) {
@@ -74,7 +74,7 @@ function switchTab(target, opts = {}) {
   });
   const dockIdx = DOCK_TABS.indexOf(target);
   $("#dock").toggleAttribute("data-none", dockIdx < 0);
-  if (dockIdx >= 0) $("#dock").style.setProperty("--i", dockIdx);
+  if (dockIdx >= 0) $("#dock").style.setProperty("--i", dockIdx < 2 ? dockIdx : dockIdx + 1); /* la colonna centrale è del + */
   TABS.forEach((t) => {
     const v = $(`#view-${t}`);
     v.classList.toggle("hidden", t !== target);
