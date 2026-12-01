@@ -42,7 +42,7 @@ export function renderImpostazioniView() {
 
 export function renderProfilePhoto() {
   const photo = ctx.store.data.settings.profilePhoto;
-  [$("#utility-profile"), $("#menu-avatar")].forEach((el) => {
+  [$("#utility-avatar"), $("#menu-avatar")].forEach((el) => {
     if (photo) el.innerHTML = `<img src="${photo}" alt="">`;
     else el.textContent = "FM";
   });
@@ -142,7 +142,6 @@ function resizePhoto(file, size = 256) {
 
 export function initMenu() {
   const { store, actions } = ctx;
-  $("#utility-profile").addEventListener("click", () => actions.switchTab("impostazioni"));
   $("#btn-save-settings").addEventListener("click", saveSalarySettings);
   $("#cfg-salary-date").addEventListener("change", (event) => {
     const existing = getPayrollPayments(store.data.settings).find((p) => p.date === event.target.value);

@@ -77,7 +77,6 @@
 
   <div class="app" id="app">
     <header class="top">
-      <button type="button" class="avatar glass" id="utility-profile" aria-label="Apri menu e profilo">FM</button>
       <div class="when"><p class="eyebrow" id="header-cycle">—</p><b id="header-date">—</b></div>
       <div class="top-actions">
         <button type="button" class="ibtn glass" id="btn-help" aria-label="Guida dell’app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></button>
@@ -359,12 +358,13 @@
   <!-- TAB BAR -->
   <nav class="tabs" aria-label="Sezioni">
     <div class="tabbar glass" id="dock">
-      <span class="lens" aria-hidden="true"></span>
+      <span class="tab-mark" aria-hidden="true"></span>
       <button type="button" class="tab dock-slot" data-tab="oggi" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>Oggi</button>
       <button type="button" class="tab dock-slot" data-tab="movimenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Movimenti</button>
+      <span class="fab-slot"><button type="button" class="fab" id="btn-open-modal" aria-label="Registra una spesa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
       <button type="button" class="tab dock-slot" data-tab="fisse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Piano</button>
+      <button type="button" class="tab dock-slot" data-tab="impostazioni" id="utility-profile" aria-label="Menu e profilo"><span class="tab-av" id="utility-avatar" aria-hidden="true">FM</span>Menu</button>
     </div>
-    <button type="button" class="fab" id="btn-open-modal" aria-label="Registra una spesa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </nav>
 
   <!-- ================= GUIDA INTERATTIVA ================= -->

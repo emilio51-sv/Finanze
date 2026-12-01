@@ -137,7 +137,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .avatar { width: 44px; height: 44px; border-radius: 22px; overflow: hidden; display: grid; place-items: center; flex: none; font-size: calc(14px * var(--ts)); font-weight: 700; letter-spacing: .02em; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 /* intestazione: foto più grande del "?", che resta 36 px a vista e 44 px al tocco */
-#utility-profile { width: 54px; height: 54px; border-radius: 27px; font-size: 17px; }
 #btn-help { position: relative; width: 36px; height: 36px; border-radius: 18px; }
 #btn-help::before { content: ""; position: absolute; inset: -4px; border-radius: 22px; }
 #btn-help svg { width: 18px; height: 18px; }
@@ -708,3 +707,39 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
   box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 .5px rgba(255,255,255,.18), 0 12px 28px -12px var(--acc), 0 2px 6px -3px rgba(0,0,0,.25); }
 .fab svg { width: 24px; height: 24px; stroke-width: 1.8; }
 @media (prefers-reduced-motion: reduce) { .tab svg, .tab { transition: none; } }
+
+/* =========================================================
+   BARRA IN BASSO · + al centro in rilievo, filo di luce sul bordo
+   Quattro sezioni (Oggi, Movimenti, Piano, Menu) in cinque colonne uguali: quella centrale è del +.
+   Un trattino nella tinta segna la sezione attiva; un riflesso sottile gira lento sul bordo della
+   capsula e del +. Con «riduci movimento» il riflesso resta fermo.
+   ========================================================= */
+@property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.tabs { gap: 0; }
+.tabbar { grid-template-columns: repeat(5, 1fr); align-items: center; width: min(372px, 100%); height: 66px; border-radius: 33px; padding: 5px; overflow: visible; }
+.tabbar .lens { display: none; }
+.tabbar::before, .fab::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.2px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--ang), transparent 0 62%, color-mix(in srgb, #fff 88%, var(--acc)) 70%, transparent 78% 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: lightRim 7s linear infinite; opacity: .9; }
+.fab::before { inset: -1.5px; animation-delay: -2.5s; }
+:root[data-theme="dark"] .tabbar::before, :root[data-theme="dark"] .fab::before { opacity: .7; }
+@keyframes lightRim { to { --ang: 360deg; } }
+.tab { height: 56px; min-width: 0; }
+.tab svg { width: 21px; height: 21px; }
+.tab-mark { position: absolute; z-index: 0; left: 5px; bottom: 6px; width: calc((100% - 10px) / 5); display: grid; place-items: center; pointer-events: none;
+  transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .55s var(--spring), opacity .25s; }
+.tab-mark::before { content: ""; width: 16px; height: 2.5px; border-radius: 2px; background: var(--acc); }
+.tabbar[data-none] .tab-mark { opacity: 0; }
+.tab-av { width: 21px; height: 21px; border-radius: 11px; overflow: hidden; display: grid; place-items: center; line-height: 1; font-size: 8.5px; font-weight: var(--w-ui); letter-spacing: .04em;
+  box-shadow: inset 0 0 0 1.2px currentColor; transition: transform .45s var(--spring); }
+.tab-av img { width: 100%; height: 100%; object-fit: cover; }
+.tab[aria-current] .tab-av { box-shadow: inset 0 0 0 1.5px var(--acc-t); color: var(--acc-t); }
+.tab:active .tab-av { transform: scale(.9); }
+.fab-slot { display: grid; place-items: center; height: 56px; }
+.fab { position: relative; width: 62px; height: 62px; border-radius: 31px; margin-top: -26px;
+  background: radial-gradient(120% 120% at 30% 18%, color-mix(in srgb, #fff 26%, var(--acc)), var(--acc) 52%, color-mix(in srgb, #000 24%, var(--acc)));
+  box-shadow: 0 0 0 5px rgb(var(--tint) / .85), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 6px -2px rgba(0,0,0,.25), 0 14px 26px -12px var(--acc); }
+:root[data-theme="dark"] .fab { box-shadow: 0 0 0 5px rgb(var(--tint) / .95), inset 0 1px 0 rgba(255,255,255,.3), inset 0 -3px 6px -2px rgba(0,0,0,.35), 0 14px 26px -12px var(--acc); }
+.fab svg { width: 24px; height: 24px; stroke-width: 1.9; }
+@media (prefers-reduced-motion: reduce) { .tabbar::before, .fab::before { animation: none; --ang: 200deg; } .tab-mark { transition: none; } }
