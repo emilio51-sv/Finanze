@@ -33,8 +33,23 @@ function wrangler(args, { capture = false, input } = {}) {
 function step(t) { console.log(`\n▸ ${t}`); }
 
 step("Accesso a Cloudflare");
+const TOKEN = process.env.CLOUDFLARE_API_TOKEN, ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID;
+if (TOKEN && ACCOUNT) {
+  /* Da GitHub Actions: niente browser. Un account nuovo non ha ancora un sottodominio workers.dev: lo creo. */
+  const api = (method, body) => fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/subdomain`, {
+    method, headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" }, body: body && JSON.stringify(body)
+  }).then((r) => r.json());
+  const cur = await api("GET");
+  if (cur.success && cur.result?.subdomain) console.log(`sottodominio: ${cur.result.subdomain}.workers.dev`);
+  else {
+    const made = await api("PUT", { subdomain: `apex-${Math.random().toString(36).slice(2, 8)}` });
+    if (!made.success) { console.error("✗ Non riesco a creare il sottodominio workers.dev:", JSON.stringify(made.errors)); process.exit(1); }
+    console.log(`sottodominio creato: ${made.result.subdomain}.workers.dev`);
+  }
+} else {
 const who = spawnSync("npx", ["--yes", "wrangler@4", "whoami"], { cwd: here, encoding: "utf8" });
 if (!/associated with the email|You are logged in/i.test((who.stdout || "") + (who.stderr || ""))) wrangler(["login"]);
+}
 
 step("Chiavi VAPID");
 const keyFile = join(here, ".chiavi.json");

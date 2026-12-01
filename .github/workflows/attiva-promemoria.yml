@@ -1,0 +1,39 @@
+# Attiva il promemoria serale senza computer (vedi worker/LEGGIMI.md).
+# Servono due secret del repository: CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID.
+# Si avvia da Actions → "Attiva promemoria" → Run workflow, oppure modificando worker/.attiva.
+name: Attiva promemoria
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["worker/.attiva"]
+permissions:
+  contents: write
+concurrency: attiva-promemoria
+jobs:
+  attiva:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pubblica il server e configura l'app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Mancano i secret CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID"; exit 1
+          fi
+          node worker/attiva.mjs
+      - name: Test
+        run: npm test
+      - name: Salva la configurazione su main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/config.js sw.js worker/wrangler.toml
+          git diff --cached --quiet && exit 0
+          git commit -m "Promemoria serale: server pubblicato e app configurata"
+          git push origin HEAD:main

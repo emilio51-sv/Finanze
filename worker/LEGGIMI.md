@@ -6,7 +6,15 @@ Questo è un Cloudflare Worker minimo (piano gratuito) che:
 - conserva **solo** l'iscrizione push del telefono, l'ora scelta, il fuso orario e il giorno dell'ultima registrazione;
 - ogni 15 minuti manda il promemoria a chi è all'ora giusta, **una volta al giorno**, e **non lo manda** se quel giorno hai già registrato qualcosa (l'app avvisa il server con la sola data, mai importi o movimenti).
 
-## Attivarlo con un comando (consigliato)
+## Attivarlo dall'iPhone, senza computer
+
+1. Cloudflare (account gratuito): Profilo → API Tokens → Create Token → modello **Edit Cloudflare Workers** → Continue → Create. Copia il token.
+2. Sempre su Cloudflare copia l'**Account ID** (Workers & Pages, colonna a destra; oppure dal menu dell'account).
+3. GitHub, repository Finanze → Settings → Secrets and variables → Actions → New repository secret:
+   `CLOUDFLARE_API_TOKEN` (il token) e `CLOUDFLARE_ACCOUNT_ID` (l'id).
+4. Actions → **Attiva promemoria** → Run workflow. In un paio di minuti pubblica il server e salva su main la configurazione.
+
+## Attivarlo con un comando dal computer
 
 Serve un account Cloudflare gratuito e Node.js sul Mac. Dalla cartella del repository:
 
