@@ -770,7 +770,7 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 
 /* niente sfocatura in fondo allo schermo: il contenuto scorre libero dietro la barra */
 .tabs::before { display: none; }
-/* scorrendo verso il basso la barra si rimpicciolisce verso il fondo; torna grande risalendo */
+/* scorrendo la barra si rimpicciolisce verso il fondo e resta piccola finché non torni in cima */
 .tabbar { transform-origin: 50% 100%; transition: transform .45s var(--spring); }
 body.dock-min .tabbar { transform: translateY(6px) scale(.8); }
 @media (prefers-reduced-motion: reduce) { .tabbar { transition: none; } }
