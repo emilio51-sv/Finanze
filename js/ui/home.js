@@ -64,7 +64,7 @@ function renderHero(q, fin, now) {
   const overToday = q.remainingCents < 0;
   hero.dataset.s = status;
   hero.dataset.today = overToday ? "over" : "";
-  $("#hero-state").innerHTML = `${STATE_BADGES[status]}<span>${STATE_LABELS[status]}</span>`;
+  $("#hero-state").innerHTML = `${STATE_BADGES[status]}<span class="state-k">Ciclo</span><span>${STATE_LABELS[status]}</span>`;
 
   /* cifra grande: saldo del ciclo */
   setHeroAmount(fin.availableCents);
@@ -99,13 +99,18 @@ function renderHero(q, fin, now) {
   $("#hg-day").style.setProperty("--v", day.fraction);
   $("#hg-day-v").textContent = `${Math.round(day.fraction * 100)}%`;
   const perHour = day.hoursLeft > 0 ? Math.max(0, q.remainingCents) / day.hoursLeft : 0;
+  /* verdetto di oggi: arancio con icona quando si va più veloci della giornata o la quota è finita */
+  const paceWarn = q.quotaCents > 0 && day.hoursLeft > 0 && (overToday || r < day.fraction);
+  hero.dataset.pace = paceWarn ? "warn" : "ok";
+  $("#tile-today").dataset.pace = paceWarn ? "warn" : "ok";
+  $("#hg-verdict").classList.toggle("warn", paceWarn);
   $("#hg-verdict").innerHTML = q.quotaCents === 0 ? "Nessuna quota disponibile oggi: il ciclo è in deficit"
     : overToday ? "Quota finita prima della fine della giornata"
     : day.hoursLeft <= 0 ? "Giornata conclusa"
-    : `${r >= day.fraction ? "Ritmo tranquillo" : "Più veloce della giornata"} · circa <b class="money">${formatValuta(Math.round(perHour))}</b> l’ora fino a mezzanotte`;
+    : `${paceWarn ? STATE_ICONS.warn : ""}${r >= day.fraction ? "Ritmo tranquillo" : "Più veloce della giornata"} · circa <b class="money">${formatValuta(Math.round(perHour))}</b> l’ora fino a mezzanotte`;
   $("#hero-live").textContent = `Saldo del ciclo ${formatValuta(fin.availableCents)}. ${overToday
     ? `Quota di oggi superata di ${formatValuta(-q.remainingCents)}${tomorrow !== null ? `, da domani ${formatValuta(tomorrow)} al giorno` : ""}`
-    : `Puoi spendere oggi ${formatValuta(Math.max(0, q.remainingCents))} su ${formatValuta(q.quotaCents)}`}. Stato: ${STATE_LABELS[status]}.`;
+    : `Puoi spendere oggi ${formatValuta(Math.max(0, q.remainingCents))} su ${formatValuta(q.quotaCents)}`}. Ciclo: ${STATE_LABELS[status]}.`;
   ctx.pool.set(r);
 
   /* goccia che sale dalla barra quando la quota cambia */
@@ -157,12 +162,8 @@ export function renderHome() {
   ritmoEl.className = `tile-v v money ${ahead ? "pos-txt" : "neg-txt"}`;
   $("#tile-pace").dataset.s = ahead ? "ok" : "warn";
   $("#val-ritmo-dettaglio").textContent = ahead ? "in anticipo" : "sopra il previsto";
-  const { projectedExpenses, projectedRemainder } = computeForecast(fin);
+  const { projectedExpenses } = computeForecast(fin);
   $("#forecast-end").textContent = formatValuta(projectedExpenses);
-  const rem = $("#forecast-remaining");
-  rem.textContent = formatValuta(projectedRemainder);
-  rem.className = `tile-v v money ${projectedRemainder < 0 ? "neg-txt" : ""}`;
-  $("#val-giorni-rimasti").textContent = `${fin.daysRemaining} ${fin.daysRemaining === 1 ? "giorno rimasto" : "giorni rimasti"}`;
 
   $("#val-sum-entrate").textContent = formatValuta(fin.baseIncome + fin.extraIncomeCents);
   $("#val-risparmi-accantonati").textContent = formatValuta(fin.risparmiCents);

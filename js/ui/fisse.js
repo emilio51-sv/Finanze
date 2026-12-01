@@ -38,6 +38,7 @@ function renderSaving() {
   const s = getSavingSplit(data);
   const funded = (data.goals || []).filter((g) => g.fromSaving);
   $("#saving-amount").textContent = set ? formatValuta(set) : "Non impostato";
+  $("#saving-amount").classList.toggle("is-empty", !set);
   $("#btn-open-saving").textContent = set ? "Modifica" : "Imposta";
   const parts = [];
   if (funded.length) parts.push(`Ne fanno parte: ${funded.map((g) => `${escapeHtml(g.name)} (${formatValuta(g.monthlyCents)})`).join(", ")}.`);

@@ -155,7 +155,18 @@ renderAll();
 announcePosted(postedAtStart);
 maybeShowSummary();
 $("#dock").style.setProperty("--i", 0);
-const onScroll = () => document.body.classList.toggle("scrolled", window.scrollY > 6);
+/* scorrendo, il titolo grande della scheda lascia il posto a una capsula di vetro in alto */
+const titlePill = document.createElement("div");
+titlePill.className = "title-pill glass";
+titlePill.setAttribute("aria-hidden", "true");
+document.body.append(titlePill);
+const onScroll = () => {
+  document.body.classList.toggle("scrolled", window.scrollY > 6);
+  const title = document.querySelector(".view:not(.hidden) .title-l");
+  const on = Boolean(title) && window.scrollY > 70;
+  if (on) titlePill.textContent = title.textContent;
+  document.body.classList.toggle("pill-on", on);
+};
 window.addEventListener("scroll", onScroll, { passive: true });
 
 if ("serviceWorker" in navigator) {

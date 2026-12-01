@@ -57,7 +57,7 @@ export function drawBalance(els, fin) {
       <path d="${d}L${last[0].toFixed(1)} ${Y(lo)}L${X(0)} ${Y(lo)}Z" fill="url(#lcg)" style="color:var(--series)"/>
       <path class="ln" d="${d}"/>
       ${dayN < n ? `<line class="proj${bad ? " bad" : ""}" x1="${last[0]}" y1="${last[1]}" x2="${X(n)}" y2="${projY}"/><circle class="pend${bad ? " bad" : ""}" cx="${X(n)}" cy="${projY}" r="4"/>` : ""}
-      <circle class="now" cx="${last[0]}" cy="${last[1]}" r="5"/>
+      <circle class="now-pulse" cx="${last[0]}" cy="${last[1]}" r="5"/><circle class="now" cx="${last[0]}" cy="${last[1]}" r="5"/>
       <text class="ax" x="${X(0)}" y="${H - 6}">${shortLabel(fin.cycle.start, 0)}</text>
       ${dayN < n && last[0] > 56 && last[0] < W - pr - 56 ? `<text class="ax b" x="${last[0]}" y="${H - 6}" text-anchor="middle">oggi</text>` : ""}
       <text class="ax" x="${X(n)}" y="${H - 6}" text-anchor="end">${shortLabel(fin.cycle.start, n - 1)}</text>
@@ -70,7 +70,8 @@ export function drawBalance(els, fin) {
   };
   const setHead = (i) => {
     if (i == null) {
-      els.value.textContent = formatValuta(bal[dayN]);
+      /* a riposo il saldo non si ripete (è già nell'hero): il titolo è la stima a fine ciclo */
+      els.value.textContent = "";
       els.sub.innerHTML = dayN >= n
         ? `Ciclo concluso con <b class="${projEnd < 0 ? "neg" : ""}">${formatValuta(projEnd)}</b>`
         : projEnd >= 0 ? `A fine ciclo ≈ <b>${formatValuta(projEnd)}</b> avanzati, a questo ritmo` : `A fine ciclo ≈ <b class="neg">${formatValuta(projEnd)}</b> a questo ritmo`;
