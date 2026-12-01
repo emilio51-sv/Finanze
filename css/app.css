@@ -818,3 +818,86 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 @media (max-width: 359px) { .mosaic { grid-template-columns: 1fr; } }
 .big-text .mosaic { grid-template-columns: 1fr; }
 @media (prefers-reduced-motion: reduce) { .t-spend, .cat-blk, .tile-link svg { transition: none; } }
+
+/* ===== Revisione del team (v2): leggibilità e verdetti dentro il Liquid Glass ===== */
+/* il mercurio si fa nebbia dietro le cifre: alone di vetro smerigliato sfumato, senza bordi, il mercurio resta vivo */
+.hero { position: relative; isolation: isolate; }
+.hero::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -10px; bottom: -14px; pointer-events: none;
+  -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5);
+  background: radial-gradient(130% 80% at 50% 40%, rgb(var(--tint) / .62) 0, rgb(var(--tint) / .5) 60%, rgb(var(--tint) / 0) 100%);
+  -webkit-mask: linear-gradient(to bottom, transparent 0, #000 12%, #000 86%, transparent 100%); mask: linear-gradient(to bottom, transparent 0, #000 12%, #000 86%, transparent 100%); }
+:root[data-theme="dark"] .hero::before { background: radial-gradient(130% 80% at 50% 40%, rgb(8 8 10 / .7) 0, rgb(8 8 10 / .58) 60%, rgb(8 8 10 / 0) 100%); }
+.hero .big, .hero .today-v { text-shadow: 0 1px 18px rgb(var(--tint) / .35); }
+.view > .title-l, .view > .page-sub { text-shadow: 0 0 14px rgb(var(--tint) / .95), 0 0 4px rgb(var(--tint) / .8); }
+:root[data-theme="dark"] .view > .title-l, :root[data-theme="dark"] .view > .page-sub { text-shadow: 0 0 14px rgb(6 6 7 / .95), 0 0 4px rgb(6 6 7 / .8); }
+@media (prefers-reduced-transparency: reduce) { .hero::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(var(--tint) / .85); } }
+
+/* decimali in alto, cifre più strette */
+.hero .big { align-items: flex-start; letter-spacing: -.06em; }
+.hero .big .dec, .hero .big .cur { font-size: .36em; margin-top: .14em; }
+.today-v { align-items: flex-start; }
+.today-v .dec, .today-v .cur { margin-top: .12em; }
+
+/* un verdetto per orizzonte: la capsula dice il ciclo, la riga sotto le barre dice oggi */
+#hero-state { gap: 5px; }
+#hero-state .state-k { font-weight: 500; opacity: .7; }
+.hg-v.warn { color: var(--warn); font-weight: 500; padding-left: 25px; position: relative; }
+.hg-v.warn svg { position: absolute; left: 0; top: 1px; width: 18px; height: 18px; }
+.hg-v.warn b { color: inherit; }
+/* l'anello di Oggi nel colore di stato, mai nella tinta */
+.t-today .ring { --ring: var(--ok-f); }
+.t-today[data-pace="warn"] .ring, .t-today[data-s="warn"] .ring { --ring: var(--warn-f); }
+
+/* tinte come luce nel vetro invece del riempimento */
+.t-saved, .t-pace[data-s="ok"], .t-pace[data-s="warn"], .t-today[data-s="warn"], :root[data-tint] .t-today:not([data-s="warn"]) { background: rgb(var(--tint) / var(--ga)); }
+.t-saved, .t-pace[data-s="ok"] { --lc: var(--ok-f); }
+.t-pace[data-s="warn"], .t-today[data-s="warn"], .t-today[data-pace="warn"] { --lc: var(--warn-f); }
+.t-saved::before, .t-pace::before, .t-today::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--lc, transparent) 26%, transparent), transparent 62%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--lc, transparent) 55%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--lc, transparent) 24%, transparent); }
+
+/* grafico: a riposo il titolo è la stima a fine ciclo; il saldo compare solo scorrendo col dito */
+#lc-v:empty { display: none; }
+#lc-v:empty + #lc-s { font-size: calc(19px * var(--ts)); color: var(--ink); letter-spacing: -.02em; margin: 6px 0 12px; line-height: 1.3; }
+@keyframes nowPulse { 0% { r: 5; opacity: .55; } 100% { r: 18; opacity: 0; } }
+.plot .now-pulse { fill: var(--acc); opacity: 0; animation: nowPulse 1.6s var(--ease) .6s 3 both; pointer-events: none; }
+
+/* backup: una riga compatta in fondo al mosaico, salvataggio come azione secondaria */
+#backup-card { display: grid; gap: 8px; padding: 14px 14px 12px; }
+#backup-card.hidden { display: none; }
+#backup-card .backup-nav { display: flex; justify-content: flex-end; gap: 6px; margin: 0; }
+#backup-card .backup-nav .btn { min-height: 44px; padding: 0 14px; font-size: calc(15px * var(--ts)); }
+#backup-card #backup-card-later { background: transparent; color: var(--ink2); }
+.btn-soft { background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc-t); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent); }
+html.big-text #backup-card .backup-nav { display: grid; }
+
+/* categorie: stessi colori, più profondi e con un riflesso di vetro */
+.cat-blk { filter: saturate(.82); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 .5px rgba(255,255,255,.25), 0 10px 20px -14px rgba(0,0,0,.5); }
+.cat-blk::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.30) 0, rgba(255,255,255,.06) 38%, transparent 55%, rgba(0,0,0,.10) 100%); }
+
+/* testi: etichette più calme e leggibili, barra più leggibile, importi meno sottili */
+:root { --track-caps: .045em; }
+.mosaic .card-h h2, .tile-h h2, .tile-k, .eyebrow, .day-h { font-size: calc(12px * var(--ts)); font-weight: 600; }
+.tab { font-size: 11.5px; }
+.item-amt { font-weight: 400; }
+.ring { font-size: 11px; }
+.day-h .day-tot { text-transform: none; letter-spacing: 0; white-space: nowrap; }
+
+/* Piano: icone del riepilogo neutre (il rosso resta alle azioni), stato vuoto in corpo normale, "Imposta" nella tinta */
+#plan-summary .ic { --c: color-mix(in srgb, var(--ink) 10%, transparent) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 16%, transparent); }
+.item-amt .muted { color: var(--acc-t); font-weight: 600; }
+#saving-amount.is-empty { font-size: calc(20px * var(--ts)); font-weight: 500; letter-spacing: -.01em; color: var(--ink2); }
+.item-title, .item-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* stati premuti coerenti sul vetro */
+.glass.card:active, button.glass:active, .glass.action:active { transform: scale(.97); transition: transform .18s var(--ease); }
+
+/* titolo che si contrae in una capsula di vetro */
+.title-pill { position: fixed; z-index: 25; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; transform: translate(-50%, -14px) scale(.96); opacity: 0; pointer-events: none;
+  padding: 8px 18px; border-radius: 20px; font-size: 15px; font-weight: 600; color: var(--ink); transition: opacity .25s var(--ease), transform .35s var(--spring); }
+body.pill-on .title-pill { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.view .title-l { transition: opacity .25s var(--ease), transform .25s var(--ease); transform-origin: 0 50%; }
+body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
+#label-selected-month { text-transform: none; }
+@media (prefers-reduced-motion: reduce) { .plot .now-pulse { animation: none; } .title-pill, .view .title-l, .glass.card:active { transition: none; } }

@@ -12,8 +12,9 @@ import { openSummary } from "./summary.js";
 export function renderMovimentiView() {
   const { store, state } = ctx;
   const fin = computeFinancialsForOffset(store.data, new Date(), state.monthOffset);
-  $("#label-selected-month").textContent = fin.cycle.start.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
-  $("#label-selected-range").textContent = `${shortDate(fin.cycle.start)} – ${shortDate(fin.cycle.end)}${state.monthOffset === 0 ? " · ciclo attuale" : ""}`;
+  /* il ciclo si chiama con le sue date: "novembre" per un ciclo quasi tutto di dicembre confondeva */
+  $("#label-selected-month").textContent = `${shortDate(fin.cycle.start)} – ${shortDate(fin.cycle.end)}`;
+  $("#label-selected-range").textContent = `stipendio di ${fin.cycle.start.toLocaleDateString("it-IT", { month: "long" })}${state.monthOffset === 0 ? " · in corso" : ""}`;
   const snap = (store.data.cycleSnapshots || []).find((x) => x.startDate === fin.cycle.startStr) || null;
   state.summarySnap = snap;
   $("#btn-open-summary").classList.toggle("hidden", !snap);
@@ -28,6 +29,7 @@ export function renderMovimentiView() {
   renderArchive();
   const all = document.querySelector('input[name="mov-scope"]:checked').value === "all";
   $("#mov-cycle-only").classList.toggle("hidden", all);
+  $("#mov-stepper").classList.toggle("hidden", all);
   const filters = { query: $("#input-search-tx").value, categoryId: $("#select-category-filter").value, type: $("#select-type-filter").value };
   const filtered = filterTransactions(all ? store.data.transactions : fin.cycleTransactions, store.data.categories, filters);
   state.filteredTx = filtered;
@@ -41,12 +43,16 @@ export function renderMovimentiView() {
   $("#tx-empty-state").classList.toggle("hidden", filtered.length > 0);
   const groups = groupByDay(filtered);
   const shown = state.showAllGroups ? groups : groups.slice(0, MAX_GROUPS);
-  shown.forEach(({ date, items, netCents }) => {
+  shown.forEach(({ date, items }) => {
     const raw = parseLocalDateString(date).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
     const label = raw.charAt(0).toUpperCase() + raw.slice(1);
     const head = document.createElement("p");
     head.className = "day-h";
-    head.innerHTML = `<span>${label}</span><span class="money">${netCents > 0 ? "−" : netCents < 0 ? "+" : ""}${formatValuta(Math.abs(netCents))}</span>`;
+    /* uscite ed entrate separate: un solo netto (es. "+228,11 €") mescolava le due cose */
+    const outC = items.reduce((a, t) => a + (t.type === "income" ? 0 : t.amountCents), 0);
+    const inC = items.reduce((a, t) => a + (t.type === "income" ? t.amountCents : 0), 0);
+    const parts = [outC ? `−${formatValuta(outC)}` : "", inC ? `<span class="pos-txt">+${formatValuta(inC)}</span>` : ""].filter(Boolean);
+    head.innerHTML = `<span>${label}</span><span class="money day-tot">${parts.join(" · ")}</span>`;
     const card = document.createElement("div");
     card.className = "glass card day-card";
     items.forEach((tx) => card.appendChild(createTxElement(tx)));
