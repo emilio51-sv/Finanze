@@ -234,8 +234,6 @@ body.scrolled .scroll-edge { opacity: 1; }
 .hg-t .ghost.on { opacity: 1; }
 .hg-t .ghost.over { box-shadow: inset 0 0 0 1.5px var(--over); background: repeating-linear-gradient(135deg, var(--over) 0 3px, transparent 3px 8px); }
 .hero[data-s="over"] .hg-t.m { box-shadow: inset 0 0 0 1.5px var(--over); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--over) 45%, transparent) 0 2.5px, transparent 2.5px 7px); }
-.hg-v { margin-top: 12px; font-size: calc(14.5px * var(--ts)); color: var(--ink2); }
-.hg-v b { color: var(--ink); font-weight: 600; }
 .drip { position: absolute; z-index: 4; top: -20px; font-size: calc(14px * var(--ts)); font-weight: 600; color: var(--ink); pointer-events: none; animation: drip 1.3s var(--ease) forwards; white-space: nowrap; }
 @keyframes drip { from { opacity: 0; transform: translate(-50%, 14px); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -30px); } }
 
@@ -652,7 +650,7 @@ body.is-masked .money { filter: blur(9px); }
 .kpi .v, .row > b, .saved-split b, .sum-pair b, .item-amt, .hg-h b, .cat-line b, #cat-total, .drip, .keys button { font-weight: var(--num); letter-spacing: -.01em; }
 
 /* importi dentro una frase: Regular, il risalto lo dà il colore del testo */
-.sub b, .today-s b, .hg-v b, .ch-s b, .hint b, .page-sub b, .results b, .item-sub b, .cat-sub b,
+.sub b, .today-s b, .ch-s b, .hint b, .page-sub b, .results b, .item-sub b, .cat-sub b,
 .goal-plan b, .goal-foot b, #tx-after-text b, .sum-saving b, .sum-hero p b { font-weight: var(--num-inline); }
 .field input[inputmode="decimal"], input[inputmode="decimal"] { font-weight: var(--num); font-variant-numeric: tabular-nums lining-nums; }
 
@@ -838,9 +836,6 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .led[data-s="warn"], .led[data-s="over"] { animation: ledpulse 2.4s ease-in-out infinite; }
 @keyframes ledpulse { 50% { box-shadow: 0 0 0 .5px rgba(0,0,0,.25), 0 0 4px 0 color-mix(in srgb, var(--sf) 60%, transparent), 0 0 8px 1px color-mix(in srgb, var(--sf) 20%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .led { animation: none !important; } }
-.hg-v.warn { color: var(--warn); font-weight: 500; padding-left: 25px; position: relative; }
-.hg-v.warn svg { position: absolute; left: 0; top: 1px; width: 18px; height: 18px; }
-.hg-v.warn b { color: inherit; }
 /* l'anello di Oggi nel colore di stato, mai nella tinta */
 .t-today .ring { --ring: var(--ok-f); }
 .t-today[data-pace="warn"] .ring, .t-today[data-s="warn"] .ring { --ring: var(--warn-f); }

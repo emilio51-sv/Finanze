@@ -120,16 +120,10 @@ function renderHero(q, fin, now) {
   $("#hg-mark-v").textContent = `previsto a oggi ${Math.round(expected * 100)}%`;
   $("#hg-money").setAttribute("aria-label", `Budget del ciclo: spesi ${formatValuta(spent)} di ${formatValuta(budget)}, ${Math.round(used * 100)} per cento. A oggi era previsto il ${Math.round(expected * 100)} per cento.`);
   const day = dayLeft(now);
-  const perHour = day.hoursLeft > 0 ? Math.max(0, q.remainingCents) / day.hoursLeft : 0;
-  /* verdetto di oggi: arancio con icona quando si va più veloci della giornata o la quota è finita */
+  /* ritmo di oggi: tinge l'anello di Oggi quando si va più veloci della giornata o la quota è finita */
   const paceWarn = q.quotaCents > 0 && day.hoursLeft > 0 && (overToday || r < day.fraction);
   hero.dataset.pace = paceWarn ? "warn" : "ok";
   $("#tile-today").dataset.pace = paceWarn ? "warn" : "ok";
-  $("#hg-verdict").classList.toggle("warn", paceWarn);
-  $("#hg-verdict").innerHTML = q.quotaCents === 0 ? "Nessuna quota disponibile oggi: il ciclo è in deficit"
-    : overToday ? "Quota finita prima della fine della giornata"
-    : day.hoursLeft <= 0 ? "Giornata conclusa"
-    : `${paceWarn ? STATE_ICONS.warn : ""}${r >= day.fraction ? "Ritmo tranquillo" : "Più veloce della giornata"} · circa <b class="money">${formatValuta(Math.round(perHour))}</b> l’ora fino a mezzanotte`;
   $("#hero-live").textContent = `Saldo del ciclo ${formatValuta(fin.availableCents)}. ${overToday
     ? `Quota di oggi superata di ${formatValuta(-q.remainingCents)}${tomorrow !== null ? `, da domani ${formatValuta(tomorrow)} al giorno` : ""}`
     : `Puoi spendere oggi ${formatValuta(Math.max(0, q.remainingCents))} su ${formatValuta(q.quotaCents)}`}. Ciclo: ${CYCLE_LABELS[cs]}.`;
