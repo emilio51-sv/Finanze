@@ -6,13 +6,13 @@
  * che lo contiene, titolo e testo. Un bersaglio nascosto (es. nessun ciclo chiuso) viene saltato.
  */
 export const TOUR_STEPS = [
-  { tab: "oggi", target: "#hero", title: "Quanto puoi spendere oggi",
-    text: "La cifra grande è la quota di oggi: quello che resta da spendere nel ciclo diviso per i giorni che mancano allo stipendio." },
+  { tab: "oggi", target: "#hero", title: "Saldo del ciclo e quota di oggi",
+    text: "La cifra grande è il saldo del ciclo: quello che resta da spendere fino al prossimo stipendio. Sotto trovi quanto puoi spendere oggi, cioè il saldo diviso per i giorni che mancano. Se una spesa grossa supera la quota di oggi, l'eccedenza viene spalmata sui giorni che restano." },
   { tab: "oggi", target: "#hourglass", title: "Soldi e giornata",
     text: "La prima barra è la quota di oggi che ti resta, la seconda quanto manca a fine giornata. Se i soldi scendono più in fretta del tempo, stai andando più veloce del previsto." },
   { tab: "oggi", target: "#btn-open-modal", title: "Registra una spesa",
     text: "Tocca + per aggiungere una spesa o un'entrata. Puoi scrivere l'importo o dettarlo a voce." },
-  { tab: "oggi", target: "#lc", card: true, title: "Saldo del ciclo",
+  { tab: "oggi", target: "#lc", card: true, title: "Andamento del ciclo",
     text: "Tocca e scorri il grafico per vedere il disponibile giorno per giorno e dove arriverai a fine ciclo se continui con questo ritmo." },
   { tab: "oggi", target: "#btn-mask", title: "Nascondi importi",
     text: "L'occhio sfoca tutte le cifre dell'app con un tocco, utile quando hai qualcuno accanto." },

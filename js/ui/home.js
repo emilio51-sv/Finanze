@@ -48,20 +48,47 @@ export function todayQuota(data = ctx.store.data, now = new Date()) {
   return computeTodayQuota(computeFinancials(data, now), now);
 }
 
-function renderHero(q, now) {
+/**
+ * Stato mostrato nell'hero. Il rosso è riservato al saldo del ciclo sotto zero:
+ * superare la quota di un giorno (per esempio con una spesa grossa) è solo "Attenzione",
+ * perché l'eccedenza è già spalmata sui giorni che restano.
+ */
+export const heroStatus = (q, availableCents) =>
+  availableCents < 0 ? "over" : q.status === "over" ? "warn" : q.status;
+
+function renderHero(q, fin, now) {
   const hero = $("#hero");
   const prev = lastQuota;
   lastQuota = q;
-  hero.dataset.s = q.status;
-  $("#hero-state").innerHTML = `${STATE_BADGES[q.status]}<span>${STATE_LABELS[q.status]}</span>`;
-  const over = q.remainingCents < 0;
-  $("#hero-eyebrow").textContent = over ? "Oltre la quota di oggi" : "Puoi spendere oggi";
-  setHeroAmount(q.remainingCents);
-  const tomorrow = q.tomorrowCents !== null ? ` · domani ~${formatValuta(q.tomorrowCents)}` : "";
-  $("#hero-sub").innerHTML = q.quotaCents === 0
-    ? `Il disponibile del ciclo è esaurito${q.spentTodayCents ? ` · spesi oggi ${formatValuta(q.spentTodayCents)}` : ""}`
-    : over ? `Oltre la quota di <b class="money">${formatValuta(q.quotaCents)}</b>${tomorrow}`
-    : `di <b class="money">${formatValuta(q.quotaCents)}</b> · già spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span>`;
+  const status = heroStatus(q, fin.availableCents);
+  const overToday = q.remainingCents < 0;
+  hero.dataset.s = status;
+  hero.dataset.today = overToday ? "over" : "";
+  $("#hero-state").innerHTML = `${STATE_BADGES[status]}<span>${STATE_LABELS[status]}</span>`;
+
+  /* cifra grande: saldo del ciclo */
+  setHeroAmount(fin.availableCents);
+  const days = fin.daysRemaining;
+  $("#hero-sub").innerHTML = fin.availableCents < 0
+    ? "Sotto zero: il disavanzo passa al prossimo ciclo"
+    : `da spendere in <b>${days} ${days === 1 ? "giorno" : "giorni"}</b>, oggi incluso`;
+
+  /* riga secondaria: quota di oggi */
+  const tomorrow = q.tomorrowCents !== null ? q.tomorrowCents : null;
+  const k = $("#today-k"), v = $("#today-v"), sub = $("#today-s");
+  if (q.quotaCents === 0) {
+    k.textContent = "Puoi spendere oggi";
+    v.innerHTML = bigHTML(0);
+    sub.innerHTML = `Il disponibile del ciclo è esaurito${q.spentTodayCents ? ` · spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span>` : ""}`;
+  } else if (overToday) {
+    k.textContent = tomorrow !== null ? "Da domani, al giorno" : "Quota di oggi superata";
+    v.innerHTML = bigHTML(tomorrow !== null ? tomorrow : -q.remainingCents);
+    sub.innerHTML = `Quota di oggi superata di <b class="money">${formatValuta(-q.remainingCents)}</b>`;
+  } else {
+    k.textContent = "Puoi spendere oggi";
+    v.innerHTML = bigHTML(q.remainingCents);
+    sub.innerHTML = `di <b class="money">${formatValuta(q.quotaCents)}</b> · già spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span>`;
+  }
 
   const r = clamp(q.ratio, 0, 1);
   const fill = $("#hg-fill");
@@ -73,10 +100,12 @@ function renderHero(q, now) {
   $("#hg-day-v").textContent = `${Math.round(day.fraction * 100)}%`;
   const perHour = day.hoursLeft > 0 ? Math.max(0, q.remainingCents) / day.hoursLeft : 0;
   $("#hg-verdict").innerHTML = q.quotaCents === 0 ? "Nessuna quota disponibile oggi: il ciclo è in deficit"
-    : over ? "Quota finita prima della fine della giornata"
+    : overToday ? "Quota finita prima della fine della giornata"
     : day.hoursLeft <= 0 ? "Giornata conclusa"
     : `${r >= day.fraction ? "Ritmo tranquillo" : "Più veloce della giornata"} · circa <b class="money">${formatValuta(Math.round(perHour))}</b> l’ora fino a mezzanotte`;
-  $("#hero-live").textContent = `Puoi spendere oggi ${formatValuta(q.remainingCents)} su ${formatValuta(q.quotaCents)}. Stato: ${STATE_LABELS[q.status]}.`;
+  $("#hero-live").textContent = `Saldo del ciclo ${formatValuta(fin.availableCents)}. ${overToday
+    ? `Quota di oggi superata di ${formatValuta(-q.remainingCents)}${tomorrow !== null ? `, da domani ${formatValuta(tomorrow)} al giorno` : ""}`
+    : `Puoi spendere oggi ${formatValuta(Math.max(0, q.remainingCents))} su ${formatValuta(q.quotaCents)}`}. Stato: ${STATE_LABELS[status]}.`;
   ctx.pool.set(r);
 
   /* goccia che sale dalla barra quando la quota cambia */
@@ -118,7 +147,7 @@ export function renderHome() {
   const now = new Date();
   const fin = computeFinancials(store.data, now);
   const q = computeTodayQuota(fin, now);
-  renderHero(q, now);
+  renderHero(q, fin, now);
 
   drawBalance({ plot: $("#lc"), value: $("#lc-v"), sub: $("#lc-s") }, fin);
 
@@ -241,7 +270,7 @@ export function initHome() {
     actions.switchTab("movimenti");
   });
   /* la giornata scorre: aggiorno la clessidra ogni minuto mentre l'app è aperta */
-  setInterval(() => { if (!document.hidden && state.activeTab === "oggi") renderHero(todayQuota(), new Date()); }, 60000);
+  setInterval(() => { if (!document.hidden && state.activeTab === "oggi") { const n = new Date(), f = computeFinancials(ctx.store.data, n); renderHero(computeTodayQuota(f, n), f, n); } }, 60000);
   let w = window.innerWidth;
   window.addEventListener("resize", () => { if (window.innerWidth !== w) { w = window.innerWidth; actions.renderAll(); } });
 }

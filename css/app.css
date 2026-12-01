@@ -207,7 +207,16 @@ body.scrolled .scroll-edge { opacity: 1; }
 .hero .big { font-size: clamp(64px, 23vw, 92px); font-weight: 200; letter-spacing: -.055em; }
 .hero .big .dec, .hero .big .cur { font-weight: 300; }
 .hero[data-s="over"] .big { color: var(--over); }
-.hg { display: grid; gap: 12px; margin-top: 22px; position: relative; }
+/* quota di oggi: seconda cifra, sotto il saldo del ciclo */
+.today { margin-top: 20px; padding-top: 16px; border-top: .5px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+.today-r { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.today-k { margin: 0; font-size: calc(15px * var(--ts)); font-weight: 600; color: var(--ink); }
+.today-v { margin: 0; display: flex; align-items: baseline; white-space: nowrap; font-size: calc(30px * var(--ts)); font-weight: 400; letter-spacing: -.035em; line-height: 1; }
+.today-v .dec { font-size: .55em; opacity: .62; margin-left: .03em; letter-spacing: -.01em; }
+.today-v .cur { font-size: .5em; opacity: .62; margin-left: .16em; letter-spacing: 0; }
+.today-s { margin: 6px 0 0; font-size: calc(14px * var(--ts)); color: var(--ink2); }
+.today-s b { color: var(--ink); font-weight: 600; }
+.hg { display: grid; gap: 12px; margin-top: 18px; position: relative; }
 .hg-r { display: grid; grid-template-columns: minmax(112px, auto) 1fr minmax(48px, auto); align-items: center; gap: 10px; font-size: calc(14px * var(--ts)); color: var(--ink2); font-weight: 500; }
 .hg-r > span:first-child { white-space: nowrap; }
 .hg-r b { text-align: right; color: var(--ink); font-weight: 600; }
@@ -224,6 +233,7 @@ body.scrolled .scroll-edge { opacity: 1; }
   transition: left .35s var(--ease), width .35s var(--ease), opacity .2s; }
 .hg-t .ghost.on { opacity: 1; }
 .hg-t .ghost.over { box-shadow: inset 0 0 0 1.5px var(--over); background: repeating-linear-gradient(135deg, var(--over) 0 3px, transparent 3px 8px); }
+.hero[data-today="over"] .hg-t.m { box-shadow: inset 0 0 0 1.5px var(--warn-f); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--warn-f) 40%, transparent) 0 2.5px, transparent 2.5px 7px); }
 .hero[data-s="over"] .hg-t.m { box-shadow: inset 0 0 0 1.5px var(--over); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--over) 45%, transparent) 0 2.5px, transparent 2.5px 7px); }
 .hg-v { margin-top: 12px; font-size: calc(14.5px * var(--ts)); color: var(--ink2); }
 .hg-v b { color: var(--ink); font-weight: 600; }
