@@ -18,8 +18,8 @@ export const TOUR_STEPS = [
     text: "L'occhio sfoca tutte le cifre dell'app con un tocco, utile quando hai qualcuno accanto." },
   { tab: "oggi", target: "#section-spese-categoria", title: "Spese per categoria",
     text: "Dove vanno i soldi in questo ciclo. Tocca una categoria per vedere i suoi movimenti." },
-  { tab: "oggi", target: "#val-sum-spendibile", card: true, title: "Composizione del ciclo",
-    text: "Come si passa dallo stipendio allo spendibile: si tolgono spese fisse, risparmio, obiettivi ed eventuale debito del ciclo prima." },
+  { tab: "oggi", target: "#tile-spendibile", title: "Composizione del ciclo",
+    text: "Quanto puoi spendere in tutto il ciclo. Toccalo per vedere come si passa dallo stipendio allo spendibile: si tolgono spese fisse, risparmio, obiettivi ed eventuale debito del ciclo prima." },
 
   { tab: "movimenti", target: ".stepper", title: "Scegli il ciclo",
     text: "Con le frecce passi da un ciclo all'altro. Ogni ciclo va da un accredito dello stipendio al successivo." },

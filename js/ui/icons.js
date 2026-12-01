@@ -16,6 +16,29 @@ export const CAT_COLORS = {
   abbonamenti: "#06B6D4", salute: "#10B981", lavoro: "#6366F1", varie: "#94A3B8"
 };
 export const catColor = (key) => CAT_COLORS[key] || CAT_COLORS.varie;
+const lum = (n) => {
+  const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+};
+const DARK_L = 0.0033; /* luminanza di #0A0A0C */
+/** Testo leggibile sopra un colore pieno: bianco o quasi nero, quello con il contrasto più alto. */
+export function inkOn(hex) {
+  const L = lum(parseInt(hex.replace("#", ""), 16));
+  return (1.05 / (L + 0.05)) >= ((L + 0.05) / (DARK_L + 0.05)) ? "#FFFFFF" : "#0A0A0C";
+}
+/**
+ * Blocco pieno di un colore con testo sopra: se nessuno dei due testi arriva a 4,5:1,
+ * il fondo si scurisce appena (passi del 4%) finché il bianco si legge.
+ */
+export function blockColors(hex) {
+  let n = parseInt(hex.replace("#", ""), 16);
+  const ink = inkOn(hex);
+  if (ink === "#0A0A0C") return { bg: hex, ink };
+  for (let i = 0; i < 12 && 1.05 / (lum(n) + 0.05) < 4.5; i++) {
+    n = [16, 8, 0].reduce((acc, sh) => acc | (Math.round(((n >> sh) & 255) * 0.96) << sh), 0);
+  }
+  return { bg: `#${n.toString(16).padStart(6, "0").toUpperCase()}`, ink };
+}
 /** Colore delle entrate extra. */
 export const INCOME_COLOR = "#10B981";
 

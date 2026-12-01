@@ -4,7 +4,7 @@
  */
 import { $, escapeHtml, prefersReducedMotion } from "./dom.js";
 import { ctx } from "./context.js";
-import { ICONS, STATE_ICONS, STATE_BADGES, STATE_LABELS, catColor } from "./icons.js";
+import { ICONS, STATE_ICONS, STATE_BADGES, STATE_LABELS, catColor, blockColors } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { renderHelpHint } from "./tour.js";
 import { cumulativeSavings } from "../core/summary.js";
@@ -154,13 +154,14 @@ export function renderHome() {
   const ritmoEl = $("#val-ritmo-spesa");
   const ahead = fin.differenzaRitmoCents >= 0;
   ritmoEl.textContent = `${ahead ? "+" : "−"}${formatValuta(Math.abs(fin.differenzaRitmoCents))}`;
-  ritmoEl.className = `v money ${ahead ? "pos-txt" : "neg-txt"}`;
+  ritmoEl.className = `tile-v v money ${ahead ? "pos-txt" : "neg-txt"}`;
+  $("#tile-pace").dataset.s = ahead ? "ok" : "warn";
   $("#val-ritmo-dettaglio").textContent = ahead ? "in anticipo" : "sopra il previsto";
   const { projectedExpenses, projectedRemainder } = computeForecast(fin);
   $("#forecast-end").textContent = formatValuta(projectedExpenses);
   const rem = $("#forecast-remaining");
   rem.textContent = formatValuta(projectedRemainder);
-  rem.className = `v money ${projectedRemainder < 0 ? "neg-txt" : ""}`;
+  rem.className = `tile-v v money ${projectedRemainder < 0 ? "neg-txt" : ""}`;
   $("#val-giorni-rimasti").textContent = `${fin.daysRemaining} ${fin.daysRemaining === 1 ? "giorno rimasto" : "giorni rimasti"}`;
 
   $("#val-sum-entrate").textContent = formatValuta(fin.baseIncome + fin.extraIncomeCents);
@@ -175,6 +176,9 @@ export function renderHome() {
   $("#val-sum-spendibile").textContent = formatValuta(fin.budgetVariabilePianificato);
   $("#val-sum-fisse").textContent = formatValuta(fin.monthlyFixedCents);
   $("#val-sum-variabili").textContent = formatValuta(fin.variableExpensesCents);
+  $("#tile-spendibile-v").textContent = formatValuta(fin.budgetVariabilePianificato);
+  $("#tile-spendibile-n").textContent = `già spesi ${formatValuta(fin.variableExpensesCents)}`;
+  renderTodayTile(q);
 
   renderHelpHint();
   renderBackupCard();
@@ -184,13 +188,30 @@ export function renderHome() {
   renderRecentList(getRecentTransactions(store.data.transactions, 5));
 }
 
+/* ---------- riquadro "Oggi": quanto della quota di oggi è già speso ---------- */
+function renderTodayTile(q) {
+  const spent = q.spentTodayCents || 0;
+  const over = q.quotaCents > 0 && q.remainingCents < 0;
+  const pct = q.quotaCents > 0 ? Math.round((spent / q.quotaCents) * 100) : 0;
+  const tile = $("#tile-today");
+  tile.dataset.s = over ? "warn" : "";
+  $("#tile-today-spent").textContent = formatValuta(spent);
+  $("#tile-today-note").innerHTML = over ? `${STATE_ICONS.warn}<span>oltre la quota</span>`
+    : q.quotaCents > 0 ? `spesi su ${formatValuta(q.quotaCents)}` : "spesi oggi";
+  $("#tile-today-ring").style.setProperty("--p", Math.min(100, pct));
+  $("#tile-today-pct").textContent = `${pct}%`;
+  tile.setAttribute("aria-label", q.quotaCents > 0
+    ? `Oggi: spesi ${formatValuta(spent)} su ${formatValuta(q.quotaCents)}, ${pct}%${over ? ", oltre la quota" : ""}`
+    : `Oggi: spesi ${formatValuta(spent)}`);
+}
+
 /* ---------- risparmiato finora ---------- */
 function renderSaved(fin) {
   const s = cumulativeSavings(ctx.store.data.cycleSnapshots, fin.cycle.startStr, fin.risparmiCents);
   $("#saved-total").textContent = formatValuta(s.totalCents);
   $("#saved-saving").textContent = formatValuta(s.savingCents);
   $("#saved-surplus").textContent = formatValuta(s.surplusCents);
-  $("#saved-cycles").textContent = s.cycles ? `${s.cycles} ${s.cycles === 1 ? "ciclo chiuso" : "cicli chiusi"}` : "";
+  $("#saved-cycles").textContent = s.cycles ? `${s.cycles} ${s.cycles === 1 ? "ciclo" : "cicli"}` : "";
   $("#saved-split").classList.toggle("hidden", !s.cycles);
   $("#saved-empty").classList.toggle("hidden", s.cycles > 0);
 }
@@ -218,15 +239,13 @@ export function renderCategories(fin) {
   const { rows, totalCents: total } = categoryBreakdown(fin, store.data.categories);
   const max = Math.max(1, ...rows.map((r) => r.cents));
   $("#cat-total").textContent = total ? formatValuta(total) : "";
-  const stack = total
-    ? `<div class="cat-stack" aria-hidden="true">${rows.filter((r) => r.cents).map((r) => `<i style="--c:${catColor(r.category.key)};flex:${r.cents}"></i>`).join("")}</div>`
-    : `<p class="empty"><b>Nessuna spesa in questo ciclo</b>Le categorie si riempiono man mano che registri.</p>`;
-  const zeroCount = rows.filter((r) => !r.cents && !(r.category.limitCents > 0)).length;
-  const visible = state.showAllCats || !total ? rows : rows.filter((r) => r.cents || r.category.limitCents > 0);
-  const more = total && zeroCount
-    ? `<button type="button" class="cat-more" id="cat-more">${state.showAllCats ? "Mostra solo quelle con spese" : `Mostra tutte (${zeroCount} senza spese)`}</button>`
+  const blocks = total ? categoryBlocks(rows, total) : `<p class="empty"><b>Nessuna spesa in questo ciclo</b>Le categorie si riempiono man mano che registri.</p>`;
+  /* dettaglio: righe con barre e limiti, aperto a richiesta */
+  const visible = state.showAllCats ? rows : [];
+  const more = total
+    ? `<button type="button" class="cat-more" id="cat-more" aria-expanded="${state.showAllCats}">${state.showAllCats ? "Nascondi dettagli" : "Dettagli e limiti"}</button>`
     : "";
-  $("#rings-scroll-list").innerHTML = stack + visible.map(({ category: c, cents: v }) => {
+  $("#rings-scroll-list").innerHTML = blocks + visible.map(({ category: c, cents: v }) => {
     const pct = total ? Math.round((v / total) * 100) : 0;
     const lim = c.limitCents > 0 ? c.limitCents : null;
     const st = lim ? limitStatus(v, lim) : null;
@@ -243,6 +262,31 @@ export function renderCategories(fin) {
           </div>
         </div>`;
   }).join("") + more;
+}
+
+/**
+ * Mosaico: le categorie con spese come blocchi pieni, larghi in proporzione alla spesa.
+ * Le prime tre hanno un blocco proprio, le altre si sommano in "Altre". Un limite in attenzione
+ * o superato compare sul blocco con icona e parola, mai solo col colore.
+ */
+function categoryBlocks(rows, total) {
+  const spent = rows.filter((r) => r.cents > 0);
+  const top = spent.length > 4 ? spent.slice(0, 3) : spent;
+  const rest = spent.length > 4 ? spent.slice(3) : [];
+  const restCents = rest.reduce((s, r) => s + r.cents, 0);
+  const block = ({ category: c, cents: v }) => {
+    const { bg, ink } = blockColors(catColor(c.key));
+    const lim = c.limitCents > 0 ? c.limitCents : null;
+    const st = lim ? limitStatus(v, lim) : null;
+    const badge = st && st !== "ok" ? `<span class="blk-lim">${STATE_ICONS[st]}${st === "over" ? "Oltre il limite" : "Vicino al limite"}</span>` : "";
+    const pct = Math.round((v / total) * 100);
+    return `<div class="cat-blk" role="button" tabindex="0" data-cat-filter="${escapeHtml(c.id)}" style="--c:${bg};--ci:${ink};flex:${v}" aria-label="${escapeHtml(c.nome)}: ${formatValuta(v)}, ${pct}% delle spese${st && st !== "ok" ? `, ${st === "over" ? "oltre il limite" : "vicino al limite"}` : ""}, apri i movimenti">
+      <span class="ic" aria-hidden="true">${ICONS[c.key] || ICONS.varie}</span>${badge}<b>${escapeHtml(c.nome)}</b><span class="money">${formatValuta(v)}</span></div>`;
+  };
+  const others = rest.length
+    ? `<div class="cat-blk is-rest" style="--c:${blockColors(catColor("varie")).bg};--ci:${blockColors(catColor("varie")).ink};flex:${restCents}" aria-label="Altre ${rest.length} categorie: ${formatValuta(restCents)}"><b>Altre ${rest.length}</b><span class="money">${formatValuta(restCents)}</span></div>`
+    : "";
+  return `<div class="cat-blocks">${top.map(block).join("")}${others}</div>`;
 }
 
 /* ---------- ultimi movimenti ---------- */
@@ -268,6 +312,12 @@ export function initHome() {
     $("#select-category-filter").value = row.dataset.catFilter;
     state.monthOffset = 0;
     actions.switchTab("movimenti");
+  });
+  $("#tile-spendibile").addEventListener("click", (e) => {
+    const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
+    e.currentTarget.setAttribute("aria-expanded", String(open));
+    $("#comp-card").classList.toggle("hidden", !open);
+    if (open && !prefersReducedMotion()) $("#comp-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
   /* la giornata scorre: aggiorno la clessidra ogni minuto mentre l'app è aperta */
   setInterval(() => { if (!document.hidden && state.activeTab === "oggi") { const n = new Date(), f = computeFinancials(ctx.store.data, n); renderHero(computeTodayQuota(f, n), f, n); } }, 60000);

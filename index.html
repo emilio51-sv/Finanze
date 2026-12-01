@@ -102,44 +102,61 @@
           <p class="sr-only" id="hero-live" aria-live="polite"></p>
         </div>
 
-        <div class="stack">
-          <article class="glass card backup-card hidden" id="backup-card" aria-labelledby="backup-card-title">
+        <div class="stack mosaic">
+          <article class="glass card backup-card w2 hidden" id="backup-card" aria-labelledby="backup-card-title">
             <div class="backup-h"><span class="ic" style="--c:#3B82F6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.7 8 4 4 0 0 1 17 18z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></span>
               <div class="setting-copy"><b id="backup-card-title">È ora di un backup</b><small id="backup-card-age">Ultimo backup: mai</small></div></div>
             <p class="card-note">I dati stanno solo su questo iPhone. Salva una copia in File o su iCloud Drive: tocca “Salva backup”, poi “Salva in File”.</p>
             <div class="backup-nav"><button type="button" class="btn" id="backup-card-later">Più tardi</button><button type="button" class="btn btn-primary" id="backup-card-save">Salva backup</button></div>
           </article>
-          <article class="glass card upcoming hidden" id="upcoming-card" aria-live="polite"></article>
-          <article class="glass card saved-card" id="saved-card" aria-labelledby="saved-title">
-            <div class="card-h"><h2 id="saved-title">Risparmiato finora</h2><small id="saved-cycles"></small></div>
-            <p class="saved-big money" id="saved-total">0,00 €</p>
+          <article class="glass card upcoming w2 hidden" id="upcoming-card" aria-live="polite"></article>
+          <article class="glass card tile t-saved" id="saved-card" aria-labelledby="saved-title">
+            <div class="tile-h"><h2 id="saved-title">Risparmiato</h2><small id="saved-cycles"></small></div>
+            <p class="tile-v saved-big money" id="saved-total">0,00 €</p>
             <div class="saved-split" id="saved-split">
-              <div><span>Risparmio mensile tenuto</span><b class="money" id="saved-saving">0,00 €</b></div>
-              <div><span>Avanzi dei cicli</span><b class="money" id="saved-surplus">0,00 €</b></div>
+              <div><span>Risparmio tenuto</span><b class="money" id="saved-saving">0,00 €</b></div>
+              <div><span>Avanzi</span><b class="money" id="saved-surplus">0,00 €</b></div>
             </div>
-            <p class="card-note hidden" id="saved-empty">Cresce a ogni ciclo chiuso: il risparmio mensile che riesci a tenere più quello che avanza.</p>
+            <p class="tile-n hidden" id="saved-empty">Cresce a ogni ciclo chiuso: il risparmio mensile che tieni più quello che avanza.</p>
           </article>
-          <article class="glass card">
+          <article class="glass card tile t-today" id="tile-today" aria-labelledby="tile-today-k">
+            <div class="tile-h"><h2 id="tile-today-k">Oggi</h2><span class="ring" id="tile-today-ring" style="--p:0" aria-hidden="true"><span id="tile-today-pct">0%</span></span></div>
+            <p class="tile-v money" id="tile-today-spent">0,00 €</p>
+            <p class="tile-n money" id="tile-today-note">spesi oggi</p>
+          </article>
+          <article class="glass card tile w2">
             <div class="card-h"><span class="card-h-start"><h2>Andamento del ciclo</h2><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></span><span>tocca e scorri</span></div>
             <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
             <div class="plot money" id="lc"></div>
             <div class="legend" aria-hidden="true"><span><i></i>Disponibile</span><span><i class="dash"></i>Proiezione</span><span><i class="ref"></i>Ritmo previsto</span></div>
           </article>
 
-          <article class="glass card">
-            <div class="kpis">
-              <div class="kpi"><span class="k">Ritmo</span><b class="v money" id="val-ritmo-spesa">—</b><span class="h" id="val-ritmo-dettaglio">—</span></div>
-              <div class="kpi"><span class="k">Spesa prevista</span><b class="v money" id="forecast-end">—</b><span class="h">a fine ciclo</span></div>
-              <div class="kpi"><span class="k">Resto stimato</span><b class="v money" id="forecast-remaining">—</b><span class="h" id="val-giorni-rimasti">—</span></div>
-            </div>
+          <article class="glass card tile t-pace" id="tile-pace">
+            <div class="tile-h"><h2>Ritmo</h2></div>
+            <p class="tile-v v money" id="val-ritmo-spesa">—</p><p class="tile-n" id="val-ritmo-dettaglio">—</p>
+          </article>
+          <article class="glass card tile">
+            <div class="tile-h"><h2>Resto stimato</h2></div>
+            <p class="tile-v v money" id="forecast-remaining">—</p><p class="tile-n" id="val-giorni-rimasti">—</p>
           </article>
 
-          <article class="glass card" id="section-spese-categoria">
-            <div class="card-h"><h2>Spese per categoria</h2><small class="money" id="cat-total"></small></div>
+          <article class="glass card tile w2 t-cats" id="section-spese-categoria">
+            <div class="tile-h"><h2>Spese per categoria</h2><small class="money" id="cat-total"></small></div>
             <div id="rings-scroll-list"></div>
           </article>
 
-          <article class="glass card">
+          <article class="glass card tile">
+            <div class="tile-h"><h2>Spesa prevista</h2></div>
+            <p class="tile-v v money" id="forecast-end">—</p><p class="tile-n">a fine ciclo</p>
+          </article>
+          <button type="button" class="glass card tile t-spend" id="tile-spendibile" aria-expanded="false" aria-controls="comp-card">
+            <span class="tile-h"><span class="tile-k">Spendibile</span><small>nel ciclo</small></span>
+            <span class="tile-v money" id="tile-spendibile-v">—</span>
+            <span class="tile-n money" id="tile-spendibile-n">—</span>
+            <span class="tile-link">Composizione<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+          </button>
+
+          <article class="glass card tile w2 hidden" id="comp-card" aria-label="Composizione del ciclo">
             <div class="card-h"><h2>Composizione ciclo</h2></div>
             <div class="row"><span>Entrate</span><b class="money pos-txt" id="val-sum-entrate">0,00 €</b></div>
             <div class="row"><span>Debito riportato</span><b class="money" id="val-debito-precedente">0,00 €</b></div>
@@ -150,7 +167,7 @@
             <div class="row"><span>Già speso</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
           </article>
 
-          <article class="glass card">
+          <article class="glass card tile w2">
             <div class="card-h"><h2>Ultimi movimenti</h2><small id="badge-totale-movimenti">0</small></div>
             <div id="recent-transactions-list"></div>
             <div id="recent-empty-state" class="empty hidden"><b>Nessun movimento</b>Tocca + per registrare la prima spesa.</div>

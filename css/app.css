@@ -749,3 +749,72 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 :root[data-theme="dark"] .fab { box-shadow: 0 0 0 5px rgb(var(--tint) / .95), inset 0 1px 0 rgba(255,255,255,.3), inset 0 -3px 6px -2px rgba(0,0,0,.35), 0 14px 26px -12px var(--acc); }
 .fab svg { width: 24px; height: 24px; stroke-width: 1.9; }
 @media (prefers-reduced-motion: reduce) { .tabbar::before { animation: none; background-position: 15% 0; } .tab-mark { transition: none; } }
+
+/* =========================================================
+   HOME A MOSAICO TINTO
+   Sotto il saldo una griglia a due colonne: un numero per riquadro, grafico, categorie e movimenti
+   a tutta larghezza. Il colore dice il significato: verde tenue per ciò che va bene (risparmio, ritmo
+   in anticipo), la tinta per «Oggi» (neutro con il Rosso, che leggerebbe come allarme), arancio quando
+   la quota è superata, sempre con icona e parola. Le categorie sono blocchi pieni larghi quanto la spesa.
+   ========================================================= */
+.mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.mosaic > .w2 { grid-column: 1 / -1; }
+.mosaic > .card { border-radius: 22px; padding: 14px 16px; }
+.mosaic .card-h h2, .tile-h h2, .tile-k { font-size: calc(11.5px * var(--ts)); font-weight: var(--w-ui); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink3); }
+.mosaic .card-h { margin-bottom: 8px; }
+.tile { min-width: 0; display: flex; flex-direction: column; text-align: left; }
+.tile-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 22px; padding-bottom: 10px; }
+.tile-h small { font-size: calc(12px * var(--ts)); color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tile-v, .tile .saved-big { display: block; margin: auto 0 0; font-size: calc(28px * var(--ts)); font-weight: 200; letter-spacing: -.045em; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.tile .tile-v.pos-txt, .tile .saved-big { color: var(--ok); }
+.tile .tile-v.neg-txt { color: var(--over); }
+.tile-n { display: flex; align-items: center; gap: 4px; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 3px; }
+.tile-n svg { width: 14px; height: 14px; flex: none; }
+
+/* superfici tinte */
+.t-saved, .t-pace[data-s="ok"] { background: color-mix(in srgb, var(--ok-f) 16%, rgb(var(--tint) / var(--ga))); }
+.t-pace[data-s="warn"], .t-today[data-s="warn"] { background: color-mix(in srgb, var(--warn-f) 16%, rgb(var(--tint) / var(--ga))); }
+:root[data-tint] .t-today:not([data-s="warn"]) { background: color-mix(in srgb, var(--acc) 15%, rgb(var(--tint) / var(--ga))); }
+.t-today[data-s="warn"] .tile-n { color: var(--warn); }
+
+/* risparmiato: totale e ripartizione compatta */
+.tile .saved-split { grid-template-columns: 1fr; gap: 2px; margin-top: 10px; padding-top: 8px; }
+.tile .saved-split div { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.tile .saved-split span { display: inline; font-size: calc(12px * var(--ts)); }
+.tile .saved-split b { font-size: calc(12.5px * var(--ts)); font-weight: var(--w-text); }
+.tile-n.hidden { display: none; }
+
+/* anello della quota di oggi */
+.ring { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; font-size: 10px; font-weight: var(--w-ui); letter-spacing: 0; color: var(--ink2); text-transform: none; }
+.ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--ring, var(--acc)) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 14%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
+.ring > span { position: relative; }
+.t-today[data-s="warn"] .ring { --ring: var(--warn-f); }
+
+/* spendibile: apre la composizione */
+.t-spend { cursor: pointer; transition: transform .35s var(--spring); }
+.t-spend:active { transform: scale(.97); }
+.tile-link { display: inline-flex; align-items: center; gap: 2px; margin-top: 10px; font-size: calc(13px * var(--ts)); font-weight: var(--w-ui); color: var(--acc-t); }
+.tile-link svg { width: 14px; height: 14px; transition: transform .3s var(--ease); }
+.t-spend[aria-expanded="true"] .tile-link svg { transform: rotate(90deg); }
+
+/* categorie a blocchi */
+.cat-blocks { display: flex; gap: 6px; height: 118px; margin: 2px 0 4px; }
+.cat-blk { position: relative; min-width: 70px; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 4px; overflow: hidden;
+  background: var(--c); color: var(--ci); cursor: pointer; transition: transform .35s var(--spring); }
+.cat-blk.is-rest { cursor: default; }
+.cat-blk:active:not(.is-rest) { transform: scale(.97); }
+.cat-blk .ic { width: 26px; height: 26px; border-radius: 8px; color: inherit; background: color-mix(in srgb, var(--ci) 18%, transparent); }
+.cat-blk .ic svg { width: 15px; height: 15px; }
+.cat-blk b { margin-top: auto; font-size: calc(13px * var(--ts)); font-weight: var(--w-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-blk .money { font-size: calc(14px * var(--ts)); font-weight: var(--w-text); white-space: nowrap; }
+.blk-lim { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; font-size: 10.5px; font-weight: var(--w-ui); line-height: 1.15; padding: 2px 6px; border-radius: 8px; background: color-mix(in srgb, var(--ci) 20%, transparent); }
+.blk-lim svg { width: 11px; height: 11px; flex: none; }
+.mosaic .cat-more { text-align: left; min-height: 40px; }
+.mosaic .cat-stack { display: none; }
+
+/* testo molto grande: i riquadri piccoli passano a una colonna */
+@media (max-width: 359px) { .mosaic { grid-template-columns: 1fr; } }
+.big-text .mosaic { grid-template-columns: 1fr; }
+@media (prefers-reduced-motion: reduce) { .t-spend, .cat-blk, .tile-link svg { transition: none; } }
