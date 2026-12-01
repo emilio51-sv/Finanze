@@ -8,8 +8,8 @@
 export const TOUR_STEPS = [
   { tab: "oggi", target: "#hero", title: "Saldo del ciclo e quota di oggi",
     text: "La cifra grande è il saldo del ciclo: quello che resta da spendere fino al prossimo stipendio. Sotto trovi quanto puoi spendere oggi, cioè il saldo diviso per i giorni che mancano. Se una spesa grossa supera la quota di oggi, l'eccedenza viene spalmata sui giorni che restano." },
-  { tab: "oggi", target: "#hourglass", title: "Soldi e giornata",
-    text: "La prima barra è la quota di oggi che ti resta, la seconda quanto manca a fine giornata. Se i soldi scendono più in fretta del tempo, stai andando più veloce del previsto." },
+  { tab: "oggi", target: "#hourglass", title: "Budget del ciclo",
+    text: "La barra mostra quanto del budget del ciclo hai già speso. La tacca segna dove dovresti essere oggi: se la barra la supera, stai spendendo più in fretta del previsto." },
   { tab: "oggi", target: "#btn-open-modal", title: "Registra una spesa",
     text: "Tocca il + al centro della barra per aggiungere una spesa o un'entrata. Puoi scrivere l'importo o dettarlo a voce." },
   { tab: "oggi", target: "#lc", card: true, title: "Andamento del ciclo",
