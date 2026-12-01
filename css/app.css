@@ -635,3 +635,24 @@ body.is-masked .money { filter: blur(9px); }
   .glass, .sheet, .toast, .tabs::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--solid); }
 }
 @media (min-width: 700px) { .app { padding-top: 28px; } }
+
+/* =========================================================
+   CIFRE · stesso carattere del saldo del ciclo, peso sottile
+   Tutti gli importi usano --font (non la variante arrotondata), cifre tabulari e allineate,
+   peso Light/ExtraLight. Le cifre dentro una frase restano Regular, distinte dal testo con il colore.
+   ========================================================= */
+:root { --num-display: 200; --num: 300; --num-inline: 400; }
+.money, .amt, .keys button, .plot .ax, .drip { font-family: var(--font); font-variant-numeric: tabular-nums lining-nums; }
+
+/* grandi: come il saldo del ciclo */
+.big, .amt { font-weight: var(--num-display); letter-spacing: -.045em; }
+.big .dec, .big .cur { font-weight: var(--num); }
+.sum-hero .big, .saved-big, .saving-big, .ch-v, .today-v { font-weight: var(--num); letter-spacing: -.035em; }
+
+/* valori a sé (righe, liste, indicatori, tastierino) */
+.kpi .v, .row > b, .saved-split b, .sum-pair b, .item-amt, .hg-r b, .cat-line b, #cat-total, .drip, .keys button { font-weight: var(--num); letter-spacing: -.01em; }
+
+/* importi dentro una frase: Regular, il risalto lo dà il colore del testo */
+.sub b, .today-s b, .hg-v b, .ch-s b, .hint b, .page-sub b, .results b, .item-sub b, .cat-sub b,
+.goal-plan b, .goal-foot b, #tx-after-text b, .sum-saving b, .sum-hero p b { font-weight: var(--num-inline); }
+.field input[inputmode="decimal"], input[inputmode="decimal"] { font-weight: var(--num); font-variant-numeric: tabular-nums lining-nums; }
