@@ -155,6 +155,8 @@ renderAll();
 announcePosted(postedAtStart);
 maybeShowSummary();
 $("#dock").style.setProperty("--i", 0);
+/* la foto profilo in alto apre il Menu */
+$("#btn-avatar").addEventListener("click", () => $("#utility-profile").click());
 /* scorrendo, il titolo grande della scheda lascia il posto a una capsula di vetro in alto */
 const titlePill = document.createElement("div");
 titlePill.className = "title-pill glass";

@@ -42,7 +42,7 @@ export function renderImpostazioniView() {
 
 export function renderProfilePhoto() {
   const photo = ctx.store.data.settings.profilePhoto;
-  [$("#utility-avatar"), $("#menu-avatar")].forEach((el) => {
+  [$("#utility-avatar"), $("#menu-avatar"), $("#header-avatar")].forEach((el) => {
     if (photo) el.innerHTML = `<img src="${photo}" alt="">`;
     else el.textContent = "FM";
   });
