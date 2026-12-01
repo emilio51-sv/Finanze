@@ -1,0 +1,81 @@
+/**
+ * Attiva il promemoria serale in un colpo solo (vedi LEGGIMI.md).
+ *
+ *   npm run promemoria
+ *
+ * Fa login su Cloudflare (si apre il browser), crea l'archivio, genera le chiavi, pubblica il Worker,
+ * salva la chiave privata come secret e scrive in js/config.js i due valori pubblici.
+ * Si può rilanciare: riusa archivio e chiavi già creati.
+ * La chiave privata resta in worker/.chiavi.json (ignorato da git) e nel secret del Worker.
+ */
+import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { findKvId, findWorkerUrl, patchWranglerToml, patchConfig } from "./attiva-lib.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..");
+const KV_NAME = "SUBS";
+const SUBJECT = "https://emilio51-sv.github.io/Finanze/";
+
+/** Esegue wrangler dalla cartella worker/. Con capture l'output viene anche mostrato. */
+function wrangler(args, { capture = false, input } = {}) {
+  const r = spawnSync("npx", ["--yes", "wrangler@4", ...args], {
+    cwd: here, encoding: "utf8", input,
+    stdio: capture || input !== undefined ? ["pipe", "pipe", "pipe"] : "inherit"
+  });
+  if (capture || input !== undefined) { process.stdout.write(r.stdout || ""); process.stderr.write(r.stderr || ""); }
+  if (r.status !== 0) { console.error(`\n✗ wrangler ${args.join(" ")} non è riuscito.`); process.exit(1); }
+  return (r.stdout || "") + (r.stderr || "");
+}
+
+function step(t) { console.log(`\n▸ ${t}`); }
+
+step("Accesso a Cloudflare");
+const who = spawnSync("npx", ["--yes", "wrangler@4", "whoami"], { cwd: here, encoding: "utf8" });
+if (!/associated with the email|You are logged in/i.test((who.stdout || "") + (who.stderr || ""))) wrangler(["login"]);
+
+step("Chiavi VAPID");
+const keyFile = join(here, ".chiavi.json");
+let keys;
+if (existsSync(keyFile)) { keys = JSON.parse(readFileSync(keyFile, "utf8")); console.log("riuso quelle già create"); }
+else {
+  const { publicKey, privateKey } = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", publicKey));
+  keys = { publicKey: Buffer.from(raw).toString("base64url"), privateJwk: await crypto.subtle.exportKey("jwk", privateKey) };
+  writeFileSync(keyFile, JSON.stringify(keys, null, 2), { mode: 0o600 });
+  console.log("create e salvate in worker/.chiavi.json (non va nel repository)");
+}
+
+step("Archivio KV");
+let kvId = findKvId(wrangler(["kv", "namespace", "list"], { capture: true }), KV_NAME);
+if (!kvId) {
+  wrangler(["kv", "namespace", "create", KV_NAME], { capture: true });
+  kvId = findKvId(wrangler(["kv", "namespace", "list"], { capture: true }), KV_NAME);
+}
+if (!kvId) { console.error("✗ Non trovo l'id dell'archivio KV."); process.exit(1); }
+
+const tomlPath = join(here, "wrangler.toml");
+writeFileSync(tomlPath, patchWranglerToml(readFileSync(tomlPath, "utf8"), { kvId, publicKey: keys.publicKey, subject: SUBJECT }));
+
+step("Pubblicazione del Worker");
+let url = findWorkerUrl(wrangler(["deploy"], { capture: true }));
+
+step("Chiave privata come secret");
+wrangler(["secret", "put", "VAPID_PRIVATE_JWK"], { input: JSON.stringify(keys.privateJwk) });
+
+if (!url) url = process.argv.find((a) => a.startsWith("https://"));
+if (!url) {
+  console.error("\n✗ Non ho trovato l'indirizzo workers.dev nell'output. Rilancia aggiungendolo: npm run promemoria -- https://finanze-promemoria.<nome>.workers.dev");
+  process.exit(1);
+}
+
+step("Configurazione dell'app");
+const cfgPath = join(root, "js", "config.js");
+writeFileSync(cfgPath, patchConfig(readFileSync(cfgPath, "utf8"), { url, publicKey: keys.publicKey }));
+spawnSync("node", ["scripts/build-sw.mjs"], { cwd: root, stdio: "inherit" });
+
+console.log(`\n✓ Fatto. Server: ${url}`);
+console.log(`  Chiave pubblica: ${keys.publicKey}`);
+console.log("  Ora pubblica l'app (commit di js/config.js, sw.js e worker/wrangler.toml).");

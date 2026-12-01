@@ -6,7 +6,20 @@ Questo è un Cloudflare Worker minimo (piano gratuito) che:
 - conserva **solo** l'iscrizione push del telefono, l'ora scelta, il fuso orario e il giorno dell'ultima registrazione;
 - ogni 15 minuti manda il promemoria a chi è all'ora giusta, **una volta al giorno**, e **non lo manda** se quel giorno hai già registrato qualcosa (l'app avvisa il server con la sola data, mai importi o movimenti).
 
-## Attivarlo (circa 10 minuti, una volta sola)
+## Attivarlo con un comando (consigliato)
+
+Serve un account Cloudflare gratuito e Node.js sul Mac. Dalla cartella del repository:
+
+```sh
+npm run promemoria
+```
+
+Si apre il browser per l'accesso a Cloudflare; poi lo script crea l'archivio, genera le chiavi, pubblica il Worker,
+salva la chiave privata come secret e scrive in `js/config.js` l'indirizzo del server e la chiave pubblica.
+Restano da pubblicare `js/config.js`, `sw.js` e `worker/wrangler.toml` (contengono solo valori pubblici).
+La chiave privata resta in `worker/.chiavi.json`, che git ignora: non condividerla.
+
+## Attivarlo a mano (circa 10 minuti, una volta sola)
 
 1. Crea un account gratuito su Cloudflare e installa Node.js sul Mac.
 2. Nella cartella `worker/` del repository:
