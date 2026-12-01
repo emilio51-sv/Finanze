@@ -656,3 +656,38 @@ body.is-masked .money { filter: blur(9px); }
 .sub b, .today-s b, .hg-v b, .ch-s b, .hint b, .page-sub b, .results b, .item-sub b, .cat-sub b,
 .goal-plan b, .goal-foot b, #tx-after-text b, .sum-saving b, .sum-hero p b { font-weight: var(--num-inline); }
 .field input[inputmode="decimal"], input[inputmode="decimal"] { font-weight: var(--num); font-variant-numeric: tabular-nums lining-nums; }
+
+/* =========================================================
+   TESTI · tipografia editoriale, coerente con le cifre sottili
+   Stesso carattere di sistema (SF Pro su iPhone), pesi più leggeri e gerarchia data da
+   dimensione, colore e spaziatura invece che dal grassetto. Etichette piccole in maiuscoletto
+   spaziato. Nessun font scaricato: l'app resta leggera e offline.
+   ========================================================= */
+:root { --w-title: 300; --w-head: 500; --w-ui: 500; --w-text: 400; --track-caps: .08em; }
+body { text-rendering: optimizeLegibility; font-kerning: normal; }
+
+/* titoli grandi: leggeri come il saldo */
+.title-l { font-weight: var(--w-title); letter-spacing: -.035em; }
+.when b { font-weight: var(--w-head); letter-spacing: -.025em; }
+.tour-card h2 { font-weight: var(--w-head); letter-spacing: -.02em; }
+
+/* titoli di scheda e di foglio */
+.card-h h2, .row-title, .sheet-title, .stepper-label b, .setting-copy label, .setting-copy b, .empty b, .today-k {
+  font-weight: var(--w-head); letter-spacing: -.015em; }
+
+/* etichette piccole: maiuscoletto spaziato */
+.eyebrow, .label, .day-h, .tour-h small, .tints legend {
+  font-size: calc(11.5px * var(--ts)); font-weight: var(--w-ui); letter-spacing: var(--track-caps); text-transform: uppercase; }
+.when .eyebrow { font-size: 11.5px; }
+.kpi .k, .sum-pair span, .saved-split span { font-weight: var(--w-text); letter-spacing: .01em; }
+
+/* testo di lista e di controllo */
+.item-title, .cat-line span:first-child { font-weight: var(--w-text); letter-spacing: -.01em; }
+.seg span, .chip > span { font-weight: var(--w-text); }
+.seg input:checked + span { font-weight: var(--w-ui); }
+.results, .goal-plan, .lim, .delta, .state { font-weight: var(--w-ui); }
+
+/* pulsanti: Medium, leggermente spaziati */
+.btn, .danger-btn, .link-btn, .cat-more { font-weight: var(--w-ui); letter-spacing: .005em; }
+.avatar { font-weight: var(--w-ui); letter-spacing: .06em; }
+.row.total span, .tip b, .tour-card b { font-weight: var(--w-head); }
