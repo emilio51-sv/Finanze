@@ -106,7 +106,7 @@
           <article class="glass card upcoming w2 hidden" id="upcoming-card" aria-live="polite"></article>
           <article class="glass card tile t-saved" id="saved-card" aria-labelledby="saved-title">
             <div class="tile-h"><h2 id="saved-title">Risparmiato</h2><small id="saved-cycles"></small></div>
-            <p class="tile-v saved-big money" id="saved-total">0,00 €</p>
+            <p class="tile-v saved-big money" id="saved-total" data-live>0,00 €</p>
             <div class="saved-split" id="saved-split">
               <div><span>Risparmio tenuto</span><b class="money" id="saved-saving">0,00 €</b></div>
               <div><span>Avanzi</span><b class="money" id="saved-surplus">0,00 €</b></div>
@@ -115,7 +115,7 @@
           </article>
           <article class="glass card tile t-today" id="tile-today" aria-labelledby="tile-today-k">
             <div class="tile-h"><h2 id="tile-today-k">Oggi</h2><span class="ring" id="tile-today-ring" style="--p:0" aria-hidden="true"><span id="tile-today-pct">0%</span></span></div>
-            <p class="tile-v money" id="tile-today-spent">0,00 €</p>
+            <p class="tile-v money" id="tile-today-spent" data-live>0,00 €</p>
             <p class="tile-n money" id="tile-today-note">spesi oggi</p>
           </article>
           <article class="glass card tile w2">
@@ -127,12 +127,12 @@
 
           <article class="glass card tile t-pace" id="tile-pace">
             <div class="tile-h"><h2>Ritmo</h2></div>
-            <p class="tile-v v money" id="val-ritmo-spesa">—</p><p class="tile-n" id="val-ritmo-dettaglio">—</p>
+            <p class="tile-v v money" id="val-ritmo-spesa" data-live>—</p><p class="tile-n" id="val-ritmo-dettaglio">—</p>
           </article>
 
           <article class="glass card tile">
             <div class="tile-h"><h2>Spesa prevista</h2></div>
-            <p class="tile-v v money" id="forecast-end">—</p><p class="tile-n">a fine ciclo</p>
+            <p class="tile-v v money" id="forecast-end" data-live>—</p><p class="tile-n">a fine ciclo</p>
           </article>
 
           <article class="glass card tile w2 t-cats" id="section-spese-categoria">
@@ -142,7 +142,7 @@
 
           <button type="button" class="glass card tile w2 t-spend" id="tile-spendibile" aria-expanded="false" aria-controls="comp-card">
             <span class="tile-h"><span class="tile-k">Spendibile</span><small>nel ciclo</small></span>
-            <span class="tile-v money" id="tile-spendibile-v">—</span>
+            <span class="tile-v money" id="tile-spendibile-v" data-live>—</span>
             <span class="tile-n money" id="tile-spendibile-n">—</span>
             <span class="tile-link">Composizione<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
           </button>

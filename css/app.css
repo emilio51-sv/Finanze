@@ -769,10 +769,6 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .tile-n { display: flex; align-items: center; gap: 4px; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 3px; }
 .tile-n svg { width: 14px; height: 14px; flex: none; }
 
-/* superfici tinte */
-.t-saved, .t-pace[data-s="ok"] { background: color-mix(in srgb, var(--ok-f) 16%, rgb(var(--tint) / var(--ga))); }
-.t-pace[data-s="warn"], .t-today[data-s="warn"] { background: color-mix(in srgb, var(--warn-f) 16%, rgb(var(--tint) / var(--ga))); }
-:root[data-tint] .t-today:not([data-s="warn"]) { background: color-mix(in srgb, var(--acc) 15%, rgb(var(--tint) / var(--ga))); }
 .t-today[data-s="warn"] .tile-n { color: var(--warn); }
 
 /* risparmiato: totale e ripartizione compatta */
@@ -832,17 +828,32 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .t-today .ring { --ring: var(--ok-f); }
 .t-today[data-pace="warn"] .ring, .t-today[data-s="warn"] .ring { --ring: var(--warn-f); }
 
-/* tinte come luce nel vetro invece del riempimento */
-.t-saved, .t-pace[data-s="ok"], .t-pace[data-s="warn"], .t-today[data-s="warn"], :root[data-tint] .t-today:not([data-s="warn"]) { background: rgb(var(--tint) / var(--ga)); }
-.t-saved, .t-pace[data-s="ok"] { --lc: var(--ok-f); }
-.t-pace[data-s="warn"], .t-today[data-s="warn"], .t-today[data-pace="warn"] { --lc: var(--warn-f); }
-.t-saved::before, .t-pace::before, .t-today::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
-  background: radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--lc, transparent) 26%, transparent), transparent 62%);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--lc, transparent) 55%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--lc, transparent) 24%, transparent); }
+/* Vetro chiaro: box neutre, luce bianca dall'alto e un filo luminoso sul bordo; lo stato sta nella cifra e nelle parole */
+.mosaic > .glass { background: linear-gradient(160deg, rgba(255,255,255,.38), rgba(255,255,255,0) 42%), rgb(var(--tint) / var(--ga));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(0,0,0,.06), inset 0 0 0 .5px rgba(255,255,255,.35), 0 10px 24px -14px rgba(0,0,0,.25); }
+:root[data-theme="dark"] .mosaic > .glass { background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,0) 45%), rgb(var(--tint) / var(--ga));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 .5px rgba(255,255,255,.10), 0 12px 28px -14px #000; }
+.tile .saved-big { color: var(--ink); }
+/* icone in vetro: il colore resta solo nel simbolo */
+#view-oggi .ic, #view-oggi .cr-ic { background: linear-gradient(180deg, rgb(var(--tint) / .55), rgb(var(--tint) / .2)); color: var(--c, var(--ink2));
+  box-shadow: inset 0 0 0 .5px var(--rim2), inset 0 1px 0 var(--rim), 0 4px 10px -8px var(--sh);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); }
+:root[data-theme="dark"] #view-oggi .ic, :root[data-theme="dark"] #view-oggi .cr-ic { color: color-mix(in srgb, var(--c, #fff) 75%, #fff); }
+
+/* Cifre vive: entrata dal vetro e lampo di luce quando un valore cambia */
+.mosaic > .glass.pre { opacity: 0; transform: translateY(18px) scale(.97); filter: blur(6px); }
+.mosaic > .glass.in { transition: opacity .6s ease, transform .8s cubic-bezier(.22,1,.36,1), filter .6s ease; transition-delay: var(--d, 0s); }
+.sweep { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; overflow: hidden; z-index: 2; }
+.sweep::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 45%; left: -60%; transform: skewX(-18deg);
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); mix-blend-mode: soft-light; animation: sweep 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+:root[data-theme="dark"] .sweep::before { background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.22), rgba(255,255,255,0)); mix-blend-mode: screen; }
+@keyframes sweep { to { left: 120%; } }
+@media (prefers-reduced-motion: reduce) { .sweep { display: none; } .mosaic > .glass.pre { opacity: 1; transform: none; filter: none; } }
 
 /* grafico: a riposo il titolo è la stima a fine ciclo; il saldo compare solo scorrendo col dito */
 #lc-v:empty { display: none; }
-#lc-v:empty + #lc-s { font-size: calc(19px * var(--ts)); color: var(--ink); letter-spacing: -.02em; margin: 6px 0 12px; line-height: 1.3; }
+#lc-v:empty + #lc-s { font-size: calc(19px * var(--ts)); font-weight: 300; color: var(--ink); letter-spacing: -.02em; margin: 6px 0 12px; line-height: 1.3; }
+#lc-v:empty + #lc-s b { font-weight: var(--num); font-variant-numeric: tabular-nums lining-nums; }
 @keyframes nowPulse { 0% { r: 5; opacity: .55; } 100% { r: 18; opacity: 0; } }
 .plot .now-pulse { fill: var(--acc); opacity: 0; animation: nowPulse 1.6s var(--ease) .6s 3 both; pointer-events: none; }
 
