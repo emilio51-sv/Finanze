@@ -691,3 +691,20 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .btn, .danger-btn, .link-btn, .cat-more { font-weight: var(--w-ui); letter-spacing: .005em; }
 .avatar { font-weight: var(--w-ui); letter-spacing: .06em; }
 .row.total span, .tip b, .tour-card b { font-weight: var(--w-head); }
+
+/* =========================================================
+   BARRA IN BASSO · stesso linguaggio leggero di cifre e testi
+   Icone a tratto sottile, etichette Medium spaziate, selezione più discreta, + a tratto fine.
+   ========================================================= */
+.tabbar { width: min(300px, calc(100% - 78px)); height: 64px; border-radius: 32px; padding: 5px; }
+.lens { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3); border-radius: 27px;
+  background: color-mix(in srgb, var(--sel) 80%, transparent); box-shadow: inset 0 0 0 .5px var(--rim2), 0 1px 6px -3px var(--sh); }
+.tab { gap: 3px; font-size: 10.5px; font-weight: var(--w-ui); letter-spacing: .03em; color: var(--ink2); transition: color .25s var(--ease); }
+.tab svg { width: 22px; height: 22px; stroke-width: 1.45; transition: transform .45s var(--spring); }
+.tab[aria-current] { color: var(--ink); }
+.tab[aria-current] svg { color: var(--acc-t); transform: translateY(-.5px); }
+.tab:active svg { transform: scale(.9); }
+.fab { width: 64px; height: 64px; border-radius: 32px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 .5px rgba(255,255,255,.18), 0 12px 28px -12px var(--acc), 0 2px 6px -3px rgba(0,0,0,.25); }
+.fab svg { width: 24px; height: 24px; stroke-width: 1.8; }
+@media (prefers-reduced-motion: reduce) { .tab svg, .tab { transition: none; } }
