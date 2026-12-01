@@ -171,17 +171,9 @@ const onScroll = () => {
 };
 window.addEventListener("scroll", onScroll, { passive: true });
 
-/* barra in basso: si rimpicciolisce scorrendo verso il basso, torna grande risalendo o in cima */
-let lastY = window.scrollY;
-const onDockScroll = () => {
-  const y = window.scrollY, dy = y - lastY;
-  if (Math.abs(dy) < 6) return;
-  const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
-  document.body.classList.toggle("dock-min", dy > 0 && y > 80 && !atBottom);
-  lastY = y;
-};
+/* barra in basso: come in Instagram si rimpicciolisce appena scorri e resta piccola, anche risalendo; torna grande solo in cima */
+const onDockScroll = () => document.body.classList.toggle("dock-min", window.scrollY > 40);
 window.addEventListener("scroll", onDockScroll, { passive: true });
-document.getElementById("dock").addEventListener("click", () => document.body.classList.remove("dock-min"));
 
 if ("serviceWorker" in navigator) {
   /* quando una versione nuova prende il controllo, si ricarica una volta: mai file di due versioni insieme */
