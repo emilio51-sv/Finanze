@@ -50,27 +50,36 @@ export function setAmount(el, cents, prefix = "") {
   sweep(el.closest(".glass"));
 }
 
-/** Alla prima apertura le box salgono una dopo l'altra e le cifre scorrono da zero. */
+/**
+ * All'apertura dell'app le box visibili salgono una dopo l'altra e le cifre scorrono da zero,
+ * insieme alla dissolvenza del logo. Le box fuori schermo restano ferme, senza animazioni a sorpresa scorrendo.
+ */
 export function enterMosaic(mosaic) {
   if (entered || !mosaic) return;
   entered = true;
-  if (prefersReducedMotion() || !("IntersectionObserver" in window)) return;
-  const tiles = [...mosaic.children].filter((t) => t.classList.contains("glass") && !t.classList.contains("hidden"));
+  if (prefersReducedMotion()) return;
+  const H = window.innerHeight;
+  const tiles = [...mosaic.children].filter((t) => {
+    if (!t.classList.contains("glass") || t.classList.contains("hidden")) return false;
+    const r = t.getBoundingClientRect();
+    return r.top < H && r.bottom > 0;
+  });
+  if (!tiles.length) return;
   tiles.forEach((t) => t.classList.add("pre"));
-  let i = 0;
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    const delay = (i++ % 6) * 70;
-    e.target.style.setProperty("--d", `${delay}ms`);
-    e.target.classList.add("in");
-    e.target.classList.remove("pre");
-    e.target.querySelectorAll("[data-live]").forEach((n) => {
+  const start = () => tiles.forEach((t, i) => {
+    const delay = Math.min(i, 5) * 60;
+    t.style.setProperty("--d", `${delay}ms`);
+    t.classList.add("in");
+    t.classList.remove("pre");
+    t.querySelectorAll("[data-live]").forEach((n) => {
       if (n._cents === undefined) return;
       n.textContent = n._prefix + formatValuta(0);
       setTimeout(() => run(n, 0, n._cents, n._prefix), delay);
     });
-    setTimeout(() => e.target.classList.remove("in"), delay + 900);
-  }), { threshold: 0.15 });
-  tiles.forEach((t) => io.observe(t));
+    setTimeout(() => t.classList.remove("in"), delay + 900);
+  });
+  /* il logo d'apertura inizia a dissolversi a 0,9 s: la salita parte con lui */
+  const splash = document.getElementById("splash");
+  const splashOn = splash && !document.documentElement.classList.contains("no-splash") && getComputedStyle(splash).display !== "none";
+  if (splashOn) setTimeout(start, 850); else requestAnimationFrame(start);
 }
