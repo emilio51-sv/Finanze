@@ -768,6 +768,13 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .fab svg { width: 24px; height: 24px; stroke-width: 1.9; }
 @media (prefers-reduced-motion: reduce) { .tabbar::before { animation: none; background-position: 15% 0; } .tab-mark { transition: none; } }
 
+/* niente sfocatura in fondo allo schermo: il contenuto scorre libero dietro la barra */
+.tabs::before { display: none; }
+/* scorrendo verso il basso la barra si rimpicciolisce verso il fondo; torna grande risalendo */
+.tabbar { transform-origin: 50% 100%; transition: transform .45s var(--spring); }
+body.dock-min .tabbar { transform: translateY(6px) scale(.8); }
+@media (prefers-reduced-motion: reduce) { .tabbar { transition: none; } }
+
 /* =========================================================
    HOME A MOSAICO TINTO
    Sotto il saldo una griglia a due colonne: un numero per riquadro, grafico, categorie e movimenti
