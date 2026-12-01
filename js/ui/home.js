@@ -13,6 +13,7 @@ import {
   computeFinancials, computeForecast, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
 import { createTxElement } from "./items.js";
+import { setAmount, enterMosaic } from "./motion.js";
 import { drawBalance } from "./charts.js";
 import { upcomingDues, isAutoPosted } from "../core/recurring.js";
 import { toLocalDateString } from "../core/dates.js";
@@ -173,12 +174,12 @@ export function renderHome() {
 
   const ritmoEl = $("#val-ritmo-spesa");
   const ahead = fin.differenzaRitmoCents >= 0;
-  ritmoEl.textContent = `${ahead ? "+" : "−"}${formatValuta(Math.abs(fin.differenzaRitmoCents))}`;
+  setAmount(ritmoEl, Math.abs(fin.differenzaRitmoCents), ahead ? "+" : "−");
   ritmoEl.className = `tile-v v money ${ahead ? "pos-txt" : "neg-txt"}`;
   $("#tile-pace").dataset.s = ahead ? "ok" : "warn";
   $("#val-ritmo-dettaglio").textContent = ahead ? "in anticipo" : "sopra il previsto";
   const { projectedExpenses } = computeForecast(fin);
-  $("#forecast-end").textContent = formatValuta(projectedExpenses);
+  setAmount($("#forecast-end"), projectedExpenses);
 
   $("#val-sum-entrate").textContent = formatValuta(fin.baseIncome + fin.extraIncomeCents);
   $("#val-risparmi-accantonati").textContent = formatValuta(fin.risparmiCents);
@@ -192,7 +193,7 @@ export function renderHome() {
   $("#val-sum-spendibile").textContent = formatValuta(fin.budgetVariabilePianificato);
   $("#val-sum-fisse").textContent = formatValuta(fin.monthlyFixedCents);
   $("#val-sum-variabili").textContent = formatValuta(fin.variableExpensesCents);
-  $("#tile-spendibile-v").textContent = formatValuta(fin.budgetVariabilePianificato);
+  setAmount($("#tile-spendibile-v"), fin.budgetVariabilePianificato);
   $("#tile-spendibile-n").textContent = `già spesi ${formatValuta(fin.variableExpensesCents)}`;
   renderTodayTile(q);
 
@@ -202,6 +203,7 @@ export function renderHome() {
   renderUpcoming(now);
   renderCategories(fin);
   renderRecentList(getRecentTransactions(store.data.transactions, 5));
+  enterMosaic($("#view-oggi .mosaic"));
 }
 
 /* ---------- riquadro "Oggi": quanto della quota di oggi è già speso ---------- */
@@ -211,7 +213,7 @@ function renderTodayTile(q) {
   const pct = q.quotaCents > 0 ? Math.round((spent / q.quotaCents) * 100) : 0;
   const tile = $("#tile-today");
   tile.dataset.s = over ? "warn" : "";
-  $("#tile-today-spent").textContent = formatValuta(spent);
+  setAmount($("#tile-today-spent"), spent);
   $("#tile-today-note").innerHTML = over ? `${STATE_ICONS.warn}<span>oltre la quota</span>`
     : q.quotaCents > 0 ? `spesi su ${formatValuta(q.quotaCents)}` : "spesi oggi";
   $("#tile-today-ring").style.setProperty("--p", Math.min(100, pct));
@@ -224,7 +226,7 @@ function renderTodayTile(q) {
 /* ---------- risparmiato finora ---------- */
 function renderSaved(fin) {
   const s = cumulativeSavings(ctx.store.data.cycleSnapshots, fin.cycle.startStr, fin.risparmiCents);
-  $("#saved-total").textContent = formatValuta(s.totalCents);
+  setAmount($("#saved-total"), s.totalCents);
   $("#saved-saving").textContent = formatValuta(s.savingCents);
   $("#saved-surplus").textContent = formatValuta(s.surplusCents);
   $("#saved-cycles").textContent = s.cycles ? `${s.cycles} ${s.cycles === 1 ? "ciclo" : "cicli"}` : "";
