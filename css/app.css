@@ -828,14 +828,6 @@ body { text-rendering: optimizeLegibility; font-kerning: normal; }
 .today-v { align-items: flex-start; }
 .today-v .dec, .today-v .cur { margin-top: .12em; }
 
-/* un verdetto per orizzonte: la capsula dice il ciclo, la riga sotto le barre dice oggi */
-/* LED del ciclo: solo la luce, lo stato a parole è per VoiceOver */
-.led { position: relative; flex: none; width: 14px; height: 14px; margin: 0 4px 0 12px; border-radius: 50%; align-self: center;
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--sf) 35%, #fff) 0 18%, var(--sf) 55%, color-mix(in srgb, var(--sf) 70%, #000) 100%);
-  box-shadow: 0 0 0 .5px rgba(0,0,0,.25), 0 0 8px 1px color-mix(in srgb, var(--sf) 70%, transparent), 0 0 18px 4px color-mix(in srgb, var(--sf) 35%, transparent); }
-.led[data-s="warn"], .led[data-s="over"] { animation: ledpulse 2.4s ease-in-out infinite; }
-@keyframes ledpulse { 50% { box-shadow: 0 0 0 .5px rgba(0,0,0,.25), 0 0 4px 0 color-mix(in srgb, var(--sf) 60%, transparent), 0 0 8px 1px color-mix(in srgb, var(--sf) 20%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .led { animation: none !important; } }
 /* l'anello di Oggi nel colore di stato, mai nella tinta */
 .t-today .ring { --ring: var(--ok-f); }
 .t-today[data-pace="warn"] .ring, .t-today[data-s="warn"] .ring { --ring: var(--warn-f); }
