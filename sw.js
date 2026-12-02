@@ -4,7 +4,7 @@
  * del contenuto dei file, così ogni modifica scarica il nuovo insieme per intero e mai mescolato
  * con quello precedente. Un test fallisce se questo file non è aggiornato.
  */
-const CACHE = "apex-bb6e1ed81c01";
+const CACHE = "apex-6f6668530671";
 const ASSETS = [
   "./",
   "./index.html",

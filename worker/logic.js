@@ -34,11 +34,11 @@ export function cleanSubscription(body) {
   const sub = body && body.subscription;
   if (!sub || typeof sub.endpoint !== "string" || !isPushEndpoint(sub.endpoint) || sub.endpoint.length > 1000) return null;
   const hour = Number.isInteger(body.hour) && body.hour >= 0 && body.hour <= 23 ? body.hour : 21;
-  return { endpoint: sub.endpoint, keys: sub.keys && typeof sub.keys === "object" ? { p256dh: String(sub.keys.p256dh || ""), auth: String(sub.keys.auth || "") } : null, hour, timeZone: safeTimeZone(body.timeZone), lastLogged: null, lastSent: null };
+  return { endpoint: sub.endpoint, keys: sub.keys && typeof sub.keys === "object" ? { p256dh: String(sub.keys.p256dh || ""), auth: String(sub.keys.auth || "") } : null, hour, always: body.always === true, timeZone: safeTimeZone(body.timeZone), lastLogged: null, lastSent: null };
 }
 
-/** Va mandato il promemoria adesso? Solo all'ora scelta, una volta al giorno, e mai se oggi hai già registrato. */
+/** Va mandato il promemoria adesso? Solo all'ora scelta, una volta al giorno; salta i giorni già registrati, a meno di "ogni sera". */
 export function shouldNotify(sub, now) {
   const { date, hour } = localNow(now, sub.timeZone);
-  return hour === sub.hour && sub.lastSent !== date && sub.lastLogged !== date;
+  return hour === sub.hour && sub.lastSent !== date && (sub.always === true || sub.lastLogged !== date);
 }

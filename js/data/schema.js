@@ -14,7 +14,7 @@
  *   7    `settings.lastSummarySeen`: inizio dell'ultimo ciclo di cui è stato mostrato il riepilogo
  *   8    obiettivi di risparmio: `goals[].deadline` (data entro cui raggiungere `targetCents`)
  *   9    limiti per categoria: `categories[].limitCents` (null = nessun limite)
- *  10    promemoria serale: `settings.reminder` { enabled, hour, endpoint }
+ *  10    promemoria serale: `settings.reminder` { enabled, hour, endpoint, always }
  *  11    `settings.appBadge`: quota di oggi sul numerino dell'icona
  *  12    risparmio mensile: `settings.monthlySavingCents`; `goals[].fromSaving` (quota presa dal risparmio)
  *  13    `settings.pendingSaving` { cents, afterCycle }: nuovo risparmio che parte dal prossimo ciclo
@@ -51,7 +51,7 @@ export const DEFAULT_CATEGORIES = [
 export const DEFAULT_SETTINGS = {
   salaryDay: 28, monthlyIncomeCents: 0, monthlySalaries: {}, lastBackupDate: null,
   quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false, lastSummarySeen: null,
-  reminder: { enabled: false, hour: 21, endpoint: null }, appBadge: false, monthlySavingCents: 0, pendingSaving: null,
+  reminder: { enabled: false, hour: 21, endpoint: null, always: false }, appBadge: false, monthlySavingCents: 0, pendingSaving: null,
   backupReminder: { enabled: true, snoozeUntil: null }, tint: "rosso"
 };
 

@@ -86,7 +86,8 @@ function cleanReminder(r) {
   return {
     enabled: ok && r.enabled === true,
     hour: ok && Number.isInteger(r.hour) && r.hour >= 0 && r.hour <= 23 ? r.hour : 21,
-    endpoint: ok && typeof r.endpoint === "string" && r.endpoint.startsWith("https://") ? r.endpoint : null
+    endpoint: ok && typeof r.endpoint === "string" && r.endpoint.startsWith("https://") ? r.endpoint : null,
+    always: ok && r.always === true
   };
 }
 

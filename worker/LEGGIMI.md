@@ -3,8 +3,8 @@
 L'app non ha un server, ma una notifica alle 21 ad app chiusa può arrivare solo da un server push.
 Questo è un Cloudflare Worker minimo (piano gratuito) che:
 
-- conserva **solo** l'iscrizione push del telefono, l'ora scelta, il fuso orario e il giorno dell'ultima registrazione;
-- ogni 15 minuti manda il promemoria a chi è all'ora giusta, **una volta al giorno**, e **non lo manda** se quel giorno hai già registrato qualcosa (l'app avvisa il server con la sola data, mai importi o movimenti).
+- conserva **solo** l'iscrizione push del telefono, l'ora scelta, il fuso orario, la scelta "Ogni sera" e il giorno dell'ultima registrazione;
+- ogni 15 minuti manda il promemoria a chi è all'ora giusta, **una volta al giorno**, e **non lo manda** se quel giorno hai già registrato qualcosa (salvo "Ogni sera" attivo in Menu) (l'app avvisa il server con la sola data, mai importi o movimenti).
 
 ## Attivarlo dall'iPhone, senza computer
 
