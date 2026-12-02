@@ -10,11 +10,11 @@ crons = ["*/15 * * * *"]
 [vars]
 ALLOWED_ORIGIN = "https://emilio51-sv.github.io"
 # Incolla qui la chiave pubblica stampata da genera-chiavi.mjs
-VAPID_PUBLIC_KEY = ""
+VAPID_PUBLIC_KEY = "BNSn0aSNquS9lLyQwxB4deBdiMYmFSeM_Yl0bmgMf9PdgURXuS5Q8THPFgIIv2aVIi1AjG6BXLq9ZZI9sre2ZI8"
 # Contatto richiesto dal protocollo push, per esempio "mailto:tuo-indirizzo"
-VAPID_SUBJECT = ""
+VAPID_SUBJECT = "https://emilio51-sv.github.io/Finanze/"
 
 # Crea il namespace con: npx wrangler kv namespace create SUBS  e incolla qui l'id
 [[kv_namespaces]]
 binding = "SUBS"
-id = ""
+id = "fd55a80d95714a089c02a5f81634d900"
