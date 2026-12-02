@@ -87,8 +87,8 @@ self.addEventListener("fetch", (e) => {
 
 /* ---------- promemoria serale (vedi worker/LEGGIMI.md) ---------- */
 self.addEventListener("push", (e) => {
-  e.waitUntil(self.registration.showNotification("APEX", {
-    body: "Hai registrato le spese di oggi? Bastano pochi secondi.",
+  e.waitUntil(self.registration.showNotification("Fine giornata", {
+    body: "Tutto in ordine? Controlla le spese di oggi.",
     tag: "promemoria-serale"
   }));
 });
