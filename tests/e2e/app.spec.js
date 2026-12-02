@@ -146,3 +146,23 @@ test("funziona offline dopo la prima apertura", async ({ page, context }) => {
   await expect(page.locator("#header-date")).toContainText("novembre");
   await openMovimenti(page);
 });
+
+test("switch: un tocco sulla riga o sulla levetta basta", async ({ page }) => {
+  await page.goto("./");
+  await page.locator('.dock-slot[data-tab="impostazioni"]').click();
+  for (const id of ["cfg-quick-mode","cfg-backup-reminder"]) {
+    const el = page.locator("#"+id);
+    const row = el.locator("xpath=ancestor::div[contains(@class,'setting')][1]");
+    await row.scrollIntoViewIfNeeded();
+    const b0 = await el.isChecked();
+    const small = await row.locator("small").boundingBox();
+    await page.touchscreen.tap(small.x + 5, small.y + small.height/2);
+    await expect(el).toBeChecked({ checked: !b0 });
+    const lbl = await row.locator("label").boundingBox();
+    await page.touchscreen.tap(lbl.x + 5, lbl.y + lbl.height/2);
+    await expect(el).toBeChecked({ checked: b0 });
+    const sw = await el.boundingBox();
+    await page.touchscreen.tap(sw.x + sw.width/2, sw.y + sw.height/2);
+    await expect(el).toBeChecked({ checked: !b0 });
+  }
+});

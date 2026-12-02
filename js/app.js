@@ -111,6 +111,14 @@ $$(".dock-slot").forEach((b) => b.addEventListener("click", () => switchTab(b.da
 document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
 ["gesturestart", "gesturechange"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
 
+/* interruttori: tutta la riga è toccabile, non solo la levetta (su iPhone il tocco sul testo andava a vuoto) */
+document.addEventListener("click", (e) => {
+  const row = e.target.closest && e.target.closest(".setting");
+  if (!row || e.target.closest("input, label, button, select, a")) return;
+  const sw = row.querySelector('.switch input[type="checkbox"]');
+  if (sw && !sw.disabled) sw.click();
+});
+
 /* righe con role="button" utilizzabili da tastiera */
 document.addEventListener("keydown", (e) => {
   if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('[role="button"][tabindex="0"]')) {
