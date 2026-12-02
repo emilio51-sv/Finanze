@@ -1,0 +1,19 @@
+# Controlla che il server del promemoria risponda (Actions → Verifica promemoria → Run workflow).
+name: Verifica promemoria
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Il server risponde e accetta solo l'app
+        run: |
+          URL=$(sed -n 's/^export const PUSH_SERVER_URL = "\(.*\)";$/\1/p' js/config.js)
+          test -n "$URL" || { echo "::error::PUSH_SERVER_URL vuoto"; exit 1; }
+          ok=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Origin: https://emilio51-sv.github.io" -H "Content-Type: application/json" -d '{"endpoint":"https://evil.example/x"}' "$URL/logged")
+          no=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Origin: https://altro.example" -H "Content-Type: application/json" -d '{}' "$URL/logged")
+          ghost=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Origin: https://emilio51-sv.github.io" -H "Content-Type: application/json" -d '{"endpoint":"https://web.push.apple.com/prova"}' "$URL/logged")
+          echo "endpoint finto: $ok (atteso 400) · altra origine: $no (atteso 403) · non iscritto: $ghost (atteso 404, prova che l'archivio KV risponde)"
+          [ "$ok" = 400 ] && [ "$no" = 403 ] && [ "$ghost" = 404 ]
