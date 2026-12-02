@@ -21,7 +21,7 @@ function keyBytes(b64) {
 
 async function post(path, body) {
   const res = await fetch(PUSH_SERVER_URL.replace(/\/$/, "") + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!res.ok) throw new Error(`server ${res.status}`);
+  if (!res.ok) { const err = new Error(`server ${res.status}`); err.status = res.status; throw err; }
 }
 
 /** Perché il promemoria non si può attivare qui, o null se si può. */
@@ -41,6 +41,7 @@ export function renderReminder() {
   sw.disabled = Boolean(why) && !r.enabled;
   $("#cfg-reminder-hour").value = String(r.hour);
   $("#cfg-reminder-hour").disabled = !r.enabled;
+  $("#btn-reminder-test").classList.toggle("hidden", !(r.enabled && r.endpoint && !why));
   $("#reminder-status").textContent = why || (r.enabled ? `Arriva alle ${r.hour}:00 solo se quel giorno non hai registrato nulla.` : "Una notifica la sera, solo nei giorni in cui non hai registrato nulla.");
 }
 
@@ -88,7 +89,25 @@ export function notifyLogged() {
   post("/logged", { endpoint: r.endpoint, date: toLocalDateString(new Date()) }).catch(() => {});
 }
 
+/** Notifica di prova subito: passa dal server, quindi verifica tutto il percorso. */
+async function sendTest() {
+  const { store, actions } = ctx;
+  const btn = $("#btn-reminder-test");
+  btn.disabled = true;
+  try {
+    let r = store.data.settings.reminder;
+    /* riallinea l'iscrizione: se il server l'aveva persa, la ricrea */
+    const endpoint = await subscribe(r.hour);
+    if (endpoint !== r.endpoint) store.setSetting("reminder", { ...r, endpoint });
+    await post("/test", { endpoint });
+    actions.showToast("Notifica di prova inviata: arriva in pochi secondi");
+  } catch (err) {
+    actions.showToast(err.status === 429 ? "Hai appena provato: riprova tra un minuto" : "La prova non è partita: riprova più tardi");
+  } finally { btn.disabled = false; }
+}
+
 export function initReminder() {
+  $("#btn-reminder-test").addEventListener("click", sendTest);
   const hourSel = $("#cfg-reminder-hour");
   hourSel.innerHTML = Array.from({ length: 6 }, (_, i) => 18 + i).map((h) => `<option value="${h}">${h}:00</option>`).join("");
   $("#cfg-reminder").addEventListener("change", async (e) => {

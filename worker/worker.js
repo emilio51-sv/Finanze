@@ -7,6 +7,7 @@
  *   POST /subscribe     { subscription, hour, timeZone }  iscrive o aggiorna
  *   POST /unsubscribe   { endpoint }                      cancella
  *   POST /logged        { endpoint, date }                "oggi ho registrato": niente promemoria stasera
+ *   POST /test          { endpoint }                      notifica di prova subito (al massimo una al minuto)
  *   cron ogni 15 minuti                                   manda il promemoria a chi è all'ora giusta
  *
  * Variabili (wrangler.toml / secret): ALLOWED_ORIGIN, VAPID_PUBLIC_KEY, VAPID_PRIVATE_JWK, VAPID_SUBJECT
@@ -66,8 +67,19 @@ export default {
       if (!sub) return json(env, 400, { error: "iscrizione non valida" });
       const id = await keyFor(sub.endpoint);
       const prev = await env.SUBS.get(id, "json");
-      await env.SUBS.put(id, JSON.stringify({ ...sub, lastLogged: prev?.lastLogged || null, lastSent: prev?.lastSent || null }));
+      await env.SUBS.put(id, JSON.stringify({ ...sub, lastLogged: prev?.lastLogged || null, lastSent: prev?.lastSent || null, lastTest: prev?.lastTest || null }));
       return json(env, 200, { ok: true });
+    }
+    if (path === "/test") {
+      if (typeof body.endpoint !== "string" || !isPushEndpoint(body.endpoint)) return json(env, 400, { error: "endpoint non valido" });
+      const id = await keyFor(body.endpoint);
+      const sub = await env.SUBS.get(id, "json");
+      if (!sub) return json(env, 404, { error: "non iscritto" });
+      if (sub.lastTest && Date.now() - sub.lastTest < 60000) return json(env, 429, { error: "aspetta un minuto" });
+      await env.SUBS.put(id, JSON.stringify({ ...sub, lastTest: Date.now() }));
+      const res = await sendPush(env, sub);
+      if (res.status === 404 || res.status === 410) { await env.SUBS.delete(id); return json(env, 410, { error: "iscrizione scaduta" }); }
+      return json(env, res.ok ? 200 : 502, { ok: res.ok, push: res.status });
     }
     if (path === "/unsubscribe" || path === "/logged") {
       if (typeof body.endpoint !== "string" || !isPushEndpoint(body.endpoint)) return json(env, 400, { error: "endpoint non valido" });

@@ -52,6 +52,17 @@ const who = spawnSync("npx", ["--yes", "wrangler@4", "whoami"], { cwd: here, enc
 if (!/associated with the email|You are logged in/i.test((who.stdout || "") + (who.stderr || ""))) wrangler(["login"]);
 }
 
+/* Già configurato (chiavi in js/config.js, archivio in wrangler.toml): ripubblico solo il codice del server,
+   senza cambiare chiavi, così le iscrizioni esistenti restano valide. */
+const tomlNow = readFileSync(join(here, "wrangler.toml"), "utf8");
+const cfgNow = readFileSync(join(root, "js", "config.js"), "utf8");
+if (/^id = "[0-9a-f]{32}"$/m.test(tomlNow) && /VAPID_PUBLIC_KEY = "[A-Za-z0-9_-]{20,}";/.test(cfgNow) && !existsSync(join(here, ".chiavi.json"))) {
+  step("Già configurato: ripubblico solo il server");
+  wrangler(["deploy"], { capture: true });
+  console.log("\n✓ Server aggiornato, chiavi invariate.");
+  process.exit(0);
+}
+
 step("Chiavi VAPID");
 const keyFile = join(here, ".chiavi.json");
 let keys;
