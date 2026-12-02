@@ -12,11 +12,13 @@ let entered = false;
 
 function run(el, from, to, prefix) {
   cancelAnimationFrame(el._raf);
+  el._running = true;
   const t0 = performance.now();
   const step = (t) => {
     const k = Math.min(1, (t - t0) / DURATION);
     el.textContent = prefix + formatValuta(Math.round(from + (to - from) * ease(k)));
     if (k < 1) el._raf = requestAnimationFrame(step);
+    else el._running = false;
   };
   el._raf = requestAnimationFrame(step);
 }
@@ -39,10 +41,13 @@ export function sweep(tile) {
  */
 export function setAmount(el, cents, prefix = "") {
   const prev = el._cents;
+  /* un ridisegno a metà corsa con lo stesso valore non la interrompe: niente cifre che saltano */
+  if (prev === cents && el._running && el._prefix === prefix) return;
   el._cents = cents;
   el._prefix = prefix;
   if (prev === undefined || prev === cents || prefersReducedMotion() || document.hidden) {
     cancelAnimationFrame(el._raf);
+    el._running = false;
     el.textContent = prefix + formatValuta(cents);
     return;
   }
@@ -57,7 +62,8 @@ export function setAmount(el, cents, prefix = "") {
 export function enterMosaic(mosaic) {
   if (entered || !mosaic) return;
   entered = true;
-  if (prefersReducedMotion()) return;
+  /* dopo un aggiornamento la pagina si ricarica in secondo piano: al ritorno l'app è già lì, ferma */
+  if (prefersReducedMotion() || document.documentElement.classList.contains("no-splash")) return;
   const H = window.innerHeight;
   const tiles = [...mosaic.children].filter((t) => {
     if (!t.classList.contains("glass") || t.classList.contains("hidden")) return false;
