@@ -12,6 +12,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
 import { findKvId, findWorkerUrl, patchWranglerToml, patchConfig } from "./attiva-lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -20,9 +21,9 @@ const KV_NAME = "SUBS";
 const SUBJECT = "https://emilio51-sv.github.io/Finanze/";
 
 /** Esegue wrangler dalla cartella worker/. Con capture l'output viene anche mostrato. */
-function wrangler(args, { capture = false, input } = {}) {
+function wrangler(args, { capture = false, input, cwd = here } = {}) {
   const r = spawnSync("npx", ["--yes", "wrangler@4", ...args], {
-    cwd: here, encoding: "utf8", input,
+    cwd, encoding: "utf8", input,
     stdio: capture || input !== undefined ? ["pipe", "pipe", "pipe"] : "inherit"
   });
   if (capture || input !== undefined) { process.stdout.write(r.stdout || ""); process.stderr.write(r.stderr || ""); }
@@ -64,10 +65,12 @@ else {
 }
 
 step("Archivio KV");
-let kvId = findKvId(wrangler(["kv", "namespace", "list"], { capture: true }), KV_NAME);
+/* fuori da worker/: finché l'id è vuoto, wrangler rifiuta wrangler.toml */
+const kv = (args) => wrangler(["kv", "namespace", ...args], { capture: true, cwd: tmpdir() });
+let kvId = findKvId(kv(["list"]), KV_NAME);
 if (!kvId) {
-  wrangler(["kv", "namespace", "create", KV_NAME], { capture: true });
-  kvId = findKvId(wrangler(["kv", "namespace", "list"], { capture: true }), KV_NAME);
+  kv(["create", KV_NAME]);
+  kvId = findKvId(kv(["list"]), KV_NAME);
 }
 if (!kvId) { console.error("✗ Non trovo l'id dell'archivio KV."); process.exit(1); }
 
