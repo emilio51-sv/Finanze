@@ -171,10 +171,6 @@ const onScroll = () => {
 };
 window.addEventListener("scroll", onScroll, { passive: true });
 
-/* barra in basso: come in Instagram si rimpicciolisce appena scorri e resta piccola, anche risalendo; torna grande solo in cima */
-const onDockScroll = () => document.body.classList.toggle("dock-min", window.scrollY > 40);
-window.addEventListener("scroll", onDockScroll, { passive: true });
-
 if ("serviceWorker" in navigator) {
   /* quando una versione nuova prende il controllo, si ricarica una volta: mai file di due versioni insieme */
   const hadController = Boolean(navigator.serviceWorker.controller);
@@ -182,9 +178,20 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController || reloaded) return;
     reloaded = true;
-    /* la pagina ricaricata salta il logo: altrimenti all'apertura dopo un aggiornamento si vede due volte */
-    try { sessionStorage.setItem("apex-sw-reload", "1"); } catch (e) { /* ignorato */ }
-    ctx.store.flush().then(() => location.reload());
+    /* la pagina ricaricata salta logo ed entrata: altrimenti all'apertura dopo un aggiornamento si vedono due volte */
+    const reload = () => {
+      try { sessionStorage.setItem("apex-sw-reload", "1"); } catch (e) { /* ignorato */ }
+      ctx.store.flush().then(() => location.reload());
+    };
+    /* mai ricaricare sotto gli occhi: la versione nuova entra quando l'app passa in secondo piano
+       (tutti i moduli sono già caricati, quindi fino ad allora gira per intero la versione vecchia) */
+    if (document.visibilityState === "hidden") { reload(); return; }
+    const onHide = () => {
+      if (document.visibilityState !== "hidden") return;
+      document.removeEventListener("visibilitychange", onHide);
+      reload();
+    };
+    document.addEventListener("visibilitychange", onHide);
   });
   const register = () => navigator.serviceWorker.register("./sw.js").catch((err) => console.error("SW register error", err));
   /* l'archivio si apre in modo asincrono: a quel punto la pagina può aver già finito di caricare */
