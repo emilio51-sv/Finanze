@@ -26,7 +26,7 @@ export function transactionsToCsv(transactions, categories) {
     .map((t) => [
       itDate(t.date),
       t.type === "income" ? "Entrata extra" : isAutoPosted(t) ? "Spesa fissa" : "Uscita",
-      csvField(name(t.categoryId)),
+      csvField(t.type === "income" ? "" : name(t.categoryId)),
       csvField(t.note || ""),
       itAmount(t.type === "income" ? t.amountCents : -t.amountCents)
     ].join(";"));

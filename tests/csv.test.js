@@ -16,7 +16,7 @@ describe("export CSV", () => {
     const lines = transactionsToCsv(list, CATEGORIES).split("\r\n");
     assert.equal(lines[0], "﻿Data;Tipo;Categoria;Descrizione;Importo");
     assert.equal(lines[1], "28/11/2026;Uscita;Acquisti;'=SOMMA(A1);-1234,56");
-    assert.equal(lines[2], '28/11/2026;Entrata extra;Lavoro;"Rimborso; trasferta";250,00');
+    assert.equal(lines[2], '28/11/2026;Entrata extra;;"Rimborso; trasferta";250,00');
     assert.equal(lines[3], "27/11/2026;Uscita;Benzina;Pieno;-45,50");
     assert.equal(lines[4], "15/11/2026;Spesa fissa;Auto;Rata Auto;-250,00");
     assert.equal(lines.length, 6);
