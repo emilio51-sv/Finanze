@@ -1,12 +1,29 @@
 /**
  * Fogli modali dal basso: apertura, chiusura (scrim, Esc, trascinamento) e gestione del focus.
- * Mentre un foglio è aperto l'app sottostante è `inert`.
+ * Mentre un foglio è aperto l'app sottostante è `inert` e la pagina è bloccata: niente scorrimento dietro.
  */
 import { $ } from "./dom.js";
 
 const onCloseHooks = [];
 let sheets = [];
 let sheetOpener = null;
+let lockedY = 0;
+
+/* Blocca lo scorrimento della pagina mantenendo la posizione (su iOS overflow:hidden da solo non basta). */
+function lockPage() {
+  const html = document.documentElement;
+  if (html.classList.contains("sheet-lock")) return;
+  lockedY = window.scrollY;
+  document.body.style.top = `-${lockedY}px`;
+  html.classList.add("sheet-lock");
+}
+function unlockPage() {
+  const html = document.documentElement;
+  if (!html.classList.contains("sheet-lock")) return;
+  html.classList.remove("sheet-lock");
+  document.body.style.top = "";
+  window.scrollTo(0, lockedY);
+}
 
 /** Registra una funzione da eseguire a ogni chiusura (es. fermare il microfono). */
 export const onSheetsClosed = (fn) => onCloseHooks.push(fn);
@@ -20,6 +37,7 @@ export function openSheet(sheet) {
   $("#modal-backdrop").classList.add("open");
   sheet.classList.add("open");
   $("#app").inert = true;
+  lockPage();
 }
 
 export function closeAllModals() {
@@ -27,6 +45,7 @@ export function closeAllModals() {
   $("#modal-backdrop").classList.remove("open");
   sheets.forEach((s) => { s.classList.remove("open", "dragging"); s.style.transform = ""; });
   $("#app").inert = false;
+  unlockPage();
   onCloseHooks.forEach((fn) => fn());
   if (wasOpen && sheetOpener && document.contains(sheetOpener)) { try { sheetOpener.focus({ preventScroll: true }); } catch (e) { /* ignorato */ } }
   sheetOpener = null;
@@ -66,6 +85,8 @@ export function initSheets(list) {
   sheets = list;
   sheets.forEach(enableSheetDrag);
   $("#modal-backdrop").addEventListener("click", closeAllModals);
+  /* un dito sullo sfondo non fa scorrere né rimbalzare la pagina */
+  $("#modal-backdrop").addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
   sheets.forEach((s) => s.querySelector(".sheet-close")?.addEventListener("click", closeAllModals));
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && anySheetOpen()) closeAllModals();
