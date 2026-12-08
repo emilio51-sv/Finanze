@@ -435,6 +435,10 @@ describe("costi dell'assistente nell'app", () => {
     assert.equal(formatMicroDollars(400), "0,0004 $");
     assert.equal(formatMicroDollars(12000), "0,012 $");
     assert.equal(formatMicroDollars(1250000), "1,25 $");
+    const { formatCost } = await import("../js/core/assistant.js");
+    assert.equal(formatCost(400, true), "meno di 0,01 $");
+    assert.equal(formatCost(12000, true), "circa 0,012 $");
+    assert.equal(formatCost(12000), "0,012 $");
   });
 
   test("statistiche per tipo sul telefono, cancellate quando si spegne l'assistente", async () => {

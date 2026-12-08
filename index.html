@@ -192,9 +192,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" id="input-search-tx" placeholder="Cerca movimenti" aria-label="Cerca per nota, categoria o importo" enterkeyhint="search">
           </label>
+          <button type="button" class="glass export-btn" id="btn-mov-filters" aria-label="Filtri per tipo e categoria" aria-expanded="false" aria-controls="mov-filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><i class="filt-dot" aria-hidden="true"></i></button>
           <button type="button" class="glass export-btn" id="btn-export-csv" aria-label="Esporta in CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></button>
         </div>
-        <div class="filters filters-2">
+        <div class="filters filters-2 hidden" id="mov-filters">
           <span class="select-box"><select id="select-type-filter" class="glass select-glass" aria-label="Filtra per tipo">
             <option value="all">Tipo</option><option value="expense">Uscite</option><option value="income">Entrate</option><option value="auto">Automatiche</option>
           </select></span>
@@ -304,37 +305,6 @@
             <input type="file" id="utility-profile-input" accept="image/*" hidden>
           </article>
 
-          <article class="glass card" id="menu-ai" aria-labelledby="ai-menu-title">
-            <div class="card-h"><h2 id="ai-menu-title">Assistente AI</h2><small id="ai-credit-updated"></small></div>
-            <div id="ai-menu-off">
-              <p class="card-note" style="margin:0 0 10px">Registra le spese a parole, chiedi dei tuoi soldi e ricevi idee su come dividere i risparmi. Funziona con la tua chiave Claude.</p>
-              <button type="button" class="btn btn-primary btn-block" id="ai-activate">Attiva assistente AI</button>
-            </div>
-            <div id="ai-menu-on" class="hidden">
-              <div class="row"><span>Speso questo mese</span><b id="ai-spent-month">—</b></div>
-              <div class="row"><span id="ai-residual-label">Credito rimasto</span><b id="ai-residual">—</b></div>
-              <div class="ai-costs" aria-labelledby="ai-costs-title">
-                <div class="row-title" id="ai-costs-title">Quanto costa</div>
-                <div class="ai-cost"><span><b>Domanda o spesa</b><small>Claude Haiku 5.5</small></span><span><b id="ai-cost-q">—</b><small id="ai-cost-q-n"></small></span></div>
-                <div class="ai-cost"><span><b>Consiglio sui risparmi</b><small>Claude Haiku 5.5 + Sonnet 5.5</small></span><span><b id="ai-cost-a">—</b><small id="ai-cost-a-n"></small></span></div>
-                <p class="card-note" id="ai-cost-fit"></p>
-              </div>
-              <form class="ai-credit-form" id="ai-credit-form" novalidate>
-                <div class="field"><label class="label" for="ai-credit-input">Credito caricato oggi ($)</label><input type="text" inputmode="decimal" id="ai-credit-input" placeholder="Es. 10" autocomplete="off"></div>
-                <button type="submit" class="btn btn-primary">Salva</button>
-              </form>
-              <p class="card-note" style="margin:8px 0 4px">Stima fatta su questo iPhone dai token di ogni risposta. Il saldo esatto è su <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, alla voce Billing.</p>
-              <button type="button" class="link-btn" id="ai-manage" style="margin:0;min-height:44px;padding:0">Chiave e note su di te</button>
-            </div>
-          </article>
-
-          <article class="glass card" id="menu-guida" style="padding-block:6px">
-            <button type="button" class="action" id="btn-help">
-              <span class="ic" style="--c:#0EA5E9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></span>
-              <span class="setting-copy"><b>Guida dell’app</b><small>Un giro delle schermate, passo per passo</small></span><span class="chev" aria-hidden="true">›</span>
-            </button>
-          </article>
-
           <article class="glass card" id="menu-aspetto">
             <div class="row-title" id="theme-label">Aspetto</div>
             <div class="seg" role="radiogroup" aria-labelledby="theme-label" style="margin:10px 0 6px">
@@ -387,6 +357,25 @@
               <div class="setting-copy"><label for="cfg-reminder-always">Ogni sera</label><small>Anche nei giorni in cui hai già registrato</small></div>
               <span class="switch"><input type="checkbox" id="cfg-reminder-always" role="switch"><span></span></span>
             </div>
+          </article>
+
+          <article class="glass card" id="menu-ai" aria-label="Assistente AI">
+            <div class="card-h"><h2 id="ai-menu-title">Assistente AI</h2></div>
+            <div id="ai-menu-off">
+              <p class="card-note" style="margin:0 0 10px">Registra le spese a parole, chiedi dei tuoi soldi e ricevi idee su come dividere i risparmi. Funziona con la tua chiave Claude.</p>
+              <button type="button" class="btn btn-primary btn-block" id="ai-activate">Attiva assistente AI</button>
+            </div>
+            <button type="button" class="action hidden" id="ai-menu-on">
+              <span class="ic" style="--c:var(--acc)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/></svg></span>
+              <span class="setting-copy"><b>Assistente AI</b><small id="ai-menu-sub">Credito e costi</small></span><span class="chev" aria-hidden="true">›</span>
+            </button>
+          </article>
+
+          <article class="glass card" id="menu-guida" style="padding-block:6px">
+            <button type="button" class="action" id="btn-help">
+              <span class="ic" style="--c:#0EA5E9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></span>
+              <span class="setting-copy"><b>Guida dell’app</b><small>Un giro delle schermate, passo per passo</small></span><span class="chev" aria-hidden="true">›</span>
+            </button>
           </article>
 
           <article class="glass card" id="menu-dati" style="padding-block:6px">
@@ -518,6 +507,31 @@
       <button type="button" class="btn btn-soft-danger btn-block hidden" id="ai-key-off">Disattiva e cancella chiave e chat</button>
       <p class="card-note">Chi ha in mano il tuo iPhone sbloccato può usare l’assistente. Se perdi il telefono, revoca la chiave da platform.claude.com.</p>
     </form>
+  </section>
+
+  <section id="modal-ai-settings" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-ai-settings-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-ai-settings-title">Assistente AI</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="ai-settings">
+
+              <div class="row"><span>Speso questo mese</span><b id="ai-spent-month">—</b></div>
+              <div class="row"><span id="ai-residual-label">Credito rimasto</span><b id="ai-residual">—</b></div>
+              <div class="ai-costs" aria-labelledby="ai-costs-title">
+                <div class="row-title" id="ai-costs-title">Quanto costa</div>
+                <div class="ai-cost"><span><b>Domanda o spesa</b><small>Claude Haiku 5.5</small></span><span><b id="ai-cost-q">—</b><small id="ai-cost-q-n"></small></span></div>
+                <div class="ai-cost"><span><b>Consiglio sui risparmi</b><small>Claude Haiku 5.5 + Sonnet 5.5</small></span><span><b id="ai-cost-a">—</b><small id="ai-cost-a-n"></small></span></div>
+                <p class="card-note" id="ai-cost-fit"></p>
+              </div>
+              <form class="ai-credit-form" id="ai-credit-form" novalidate>
+                <div class="field"><label class="label" for="ai-credit-input">Credito caricato oggi ($)</label><input type="text" inputmode="decimal" id="ai-credit-input" placeholder="Es. 10" autocomplete="off"></div>
+                <button type="submit" class="btn btn-primary">Salva</button>
+              </form>
+              <p class="card-note" style="margin:8px 0 4px">Stima fatta su questo iPhone dai token di ogni risposta. Il saldo esatto è su <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, alla voce Billing.</p>
+              <button type="button" class="link-btn" id="ai-manage" style="margin:0;min-height:44px;padding:0">Chiave e note su di te</button>
+    </div>
   </section>
 
   <!-- ================= FOGLIO SPESA FISSA ================= -->

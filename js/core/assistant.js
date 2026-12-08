@@ -197,6 +197,12 @@ export function formatMicroDollars(micros) {
   return `${v.toLocaleString("it-IT", { minimumFractionDigits: Math.min(digits, 2), maximumFractionDigits: digits })} $`;
 }
 
+/** Costo di una risposta da leggere al volo: sotto il centesimo non servono quattro decimali. */
+export function formatCost(micros, estimate = false) {
+  if (micros > 0 && micros < 10000) return "meno di 0,01 $";
+  return `${estimate ? "circa " : ""}${formatMicroDollars(micros)}`;
+}
+
 export function formatDollars(cents) {
   const v = cents / 100;
   const digits = Math.abs(v) < 1 && v !== 0 ? 3 : 2;

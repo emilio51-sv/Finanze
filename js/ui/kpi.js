@@ -52,7 +52,7 @@ function monthsLine(fin) {
   const fund = emergencyFund(liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
   const fix = `<button type="button" class="sv-link" data-liq>Correggi</button>`;
   const lg = savingsLedger(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
-  const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `${whole(lg.pendingCents)} di risparmi da dividere ›` : "Cassa risparmi e fondo ›"}</button>`;
+  const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `${whole(lg.pendingCents)} di risparmi da dividere` : "Cassa risparmi e fondo"}</button>`;
   if (!fund) {
     el.innerHTML = `<span>Sul conto hai circa <b class="money">${whole(liq.cents)}</b>${fix}</span>`;
     return;

@@ -37,6 +37,7 @@ export function renderMovimentiView() {
   const net = filtered.reduce((a, t) => a + (t.type === "income" ? t.amountCents : -t.amountCents), 0);
   $("#mov-results").textContent = active ? `${filtered.length} ${filtered.length === 1 ? "risultato" : "risultati"} · saldo ${net > 0 ? "+" : ""}${formatValuta(net)}` : "";
   $("#btn-export-csv").disabled = !filtered.length;
+  $("#btn-mov-filters").classList.toggle("on", filters.categoryId !== "all" || filters.type !== "all");
 
   const container = $("#all-transactions-grouped");
   container.innerHTML = "";
@@ -55,7 +56,7 @@ export function renderMovimentiView() {
     head.innerHTML = `<span>${label}</span><span class="money day-tot">${parts.join(" · ")}</span>`;
     const card = document.createElement("div");
     card.className = "glass card day-card";
-    items.forEach((tx) => card.appendChild(createTxElement(tx)));
+    items.forEach((tx) => card.appendChild(createTxElement(tx, { withDate: false })));
     container.append(head, card);
   });
   if (shown.length < groups.length) {
@@ -125,4 +126,9 @@ export function initMovimenti() {
   $("#select-type-filter").addEventListener("change", renderMovimentiView);
   document.querySelectorAll('input[name="mov-scope"]').forEach((r) => r.addEventListener("change", () => { state.showAllGroups = false; renderMovimentiView(); }));
   $("#btn-export-csv").addEventListener("click", exportCsv);
+  /* Tipo e Categoria stanno dietro un tasto: la lista parte più in alto. Un pallino dice se un filtro è attivo. */
+  $("#btn-mov-filters").addEventListener("click", (e) => {
+    const open = $("#mov-filters").classList.toggle("hidden") === false;
+    e.currentTarget.setAttribute("aria-expanded", String(open));
+  });
 }

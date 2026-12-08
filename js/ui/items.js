@@ -19,7 +19,8 @@ function rowElement(className) {
   return el;
 }
 
-export function createTxElement(tx) {
+/** `withDate: false` quando la riga sta già sotto il titolo del suo giorno (Movimenti). */
+export function createTxElement(tx, { withDate = true } = {}) {
   const el = rowElement("item");
   const cat = findCategory(tx.categoryId) || FALLBACK_CATEGORY;
   const isInc = tx.type === "income";
@@ -30,7 +31,7 @@ export function createTxElement(tx) {
   const kind = isInc ? "Entrata extra" : auto ? `<span class="auto-tag">${REPEAT_ICON}Fissa automatica</span>` : escapeHtml(cat.nome);
   el.innerHTML = `
         <span class="ic">${isInc ? ICONS.income : (ICONS[cat.key] || ICONS.varie)}</span>
-        <span class="item-meta"><span class="item-title">${escapeHtml(title)}</span><span class="item-sub">${kind} · ${dateFormatted}</span></span>
+        <span class="item-meta"><span class="item-title">${escapeHtml(title)}</span><span class="item-sub">${withDate ? `${kind} · ${dateFormatted}` : kind}</span></span>
         <span class="item-amt money ${isInc ? "pos" : ""}">${isInc ? "+" : "−"}${formatValuta(tx.amountCents)}</span>`;
   el.setAttribute("aria-label", `${title}, ${isInc ? "entrata" : auto ? "spesa fissa automatica" : "uscita"} di ${formatValuta(tx.amountCents)}, ${dateFormatted}. Modifica`);
   el.addEventListener("click", () => ctx.actions.openTxModal(tx));
