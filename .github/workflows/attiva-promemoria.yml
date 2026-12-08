@@ -1,5 +1,6 @@
 # Attiva il promemoria serale senza computer (vedi worker/LEGGIMI.md).
 # Servono due secret del repository: CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID.
+# Facoltativi, per l'assistente personale: ANTHROPIC_API_KEY e APEX_CODICE_AI (vedi worker/LEGGIMI.md).
 # Si avvia da Actions → "Attiva promemoria" → Run workflow, oppure modificando worker/.attiva.
 name: Attiva promemoria
 on:
@@ -22,6 +23,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          APEX_CODICE_AI: ${{ secrets.APEX_CODICE_AI }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::error::Mancano i secret CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID"; exit 1

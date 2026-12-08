@@ -1,0 +1,118 @@
+/**
+ * Assistente personale: cosa l'app manda al server e come legge le risposte.
+ * Modulo puro: riceve dati e data, non salva nulla e non usa la rete.
+ *
+ * Si manda solo quello che serve per rispondere: numeri del ciclo in corso, spese fisse, obiettivi,
+ * soldi sul conto, totali per categoria degli ultimi 3 cicli chiusi e i movimenti del ciclo in corso
+ * e dei due precedenti. Niente foto, niente impostazioni, niente iscrizioni push.
+ */
+import { computeFinancials, computeTodayQuota, transactionsBetween } from "./budget.js";
+import { toLocalDateString, isDateString } from "./dates.js";
+import { estimateLiquidity, monthlyLivingCostCents, emergencyFund, savingRateSummary } from "./kpi.js";
+import { isAutoPosted } from "./recurring.js";
+import { MAX_AMOUNT_CENTS } from "./money.js";
+
+export const MAX_MOVEMENTS = 400;
+export const MAX_HISTORY = 12;
+const euro = (cents) => Math.round(cents) / 100;
+const closed = (snaps) => [...(snaps || [])].filter((s) => s && s.endDate).sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+/** Totali in euro per nome di categoria, solo uscite variabili. */
+function byCategory(transactions, names) {
+  const out = {};
+  transactions.filter((t) => t.type === "expense" && !isAutoPosted(t)).forEach((t) => {
+    const n = names[t.categoryId] || "Varie";
+    out[n] = (out[n] || 0) + t.amountCents;
+  });
+  return Object.fromEntries(Object.entries(out).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, euro(v)]));
+}
+
+/** I numeri che l'assistente può usare, in euro. */
+export function buildAiContext(data, now) {
+  const fin = computeFinancials(data, now);
+  const quota = computeTodayQuota(fin, now);
+  const names = Object.fromEntries((data.categories || []).map((c) => [c.id, c.nome]));
+  const snaps = closed(data.cycleSnapshots);
+  const last3 = snaps.slice(-3);
+  const liq = estimateLiquidity(data.settings?.liquidity, data.cycleSnapshots);
+  const living = monthlyLivingCostCents(data.cycleSnapshots, fin);
+  const fund = liq ? emergencyFund(liq.cents, living.cents) : null;
+  const rate = savingRateSummary(data.cycleSnapshots, fin);
+
+  /* movimenti dal ciclo di due cicli fa a oggi, i più recenti per primi */
+  const from = snaps.length >= 2 ? snaps[snaps.length - 2].startDate : snaps.length ? snaps[snaps.length - 1].startDate : fin.cycle.startStr;
+  const movimenti = transactionsBetween(data.transactions || [], from, fin.cycle.endStr)
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0))
+    .slice(0, MAX_MOVEMENTS)
+    .map((t) => [t.date, euro(t.amountCents), t.type === "income" ? "Entrata" : (names[t.categoryId] || "Varie"), t.note || "", t.type === "income" ? "entrata" : isAutoPosted(t) ? "fissa" : "uscita"]);
+
+  return {
+    oggi: toLocalDateString(now),
+    categorie: (data.categories || []).map((c) => ({ id: c.id, nome: c.nome })),
+    ciclo: {
+      inizio: fin.cycle.startStr, fine: fin.cycle.endStr,
+      giorno: fin.daysPassed, giorni_totali: fin.totalDays, giorni_rimasti: fin.daysRemaining,
+      stipendio: euro(fin.baseIncome), entrate_extra: euro(fin.extraIncomeCents),
+      spese_fisse_mese: euro(fin.monthlyFixedCents), risparmio_mensile: euro(fin.monthlySavingCents),
+      obiettivi_mese: euro(fin.monthlyGoalsCents), debito_riportato: euro(fin.debitoCents),
+      speso_variabili: euro(fin.variableExpensesCents), spendibile_rimasto: euro(fin.availableCents),
+      quota_oggi: euro(quota.quotaCents), speso_oggi: euro(quota.spentTodayCents),
+      ritmo: euro(fin.differenzaRitmoCents),
+      per_categoria: byCategory(fin.cycleTransactions, names)
+    },
+    spese_fisse: (data.recurring || []).filter((r) => r.active !== false).map((r) => ({
+      nome: r.name, importo: euro(r.amountCents), frequenza: { monthly: "mensile", quarterly: "trimestrale", annual: "annuale" }[r.frequency] || r.frequency,
+      ...(r.startDate ? { prossimo_addebito: r.startDate } : {})
+    })),
+    obiettivi: (data.goals || []).map((g) => ({
+      nome: g.name, quota_mese: euro(g.monthlyCents || 0), accantonato: euro(g.currentCents || 0),
+      ...(g.targetCents ? { obiettivo: euro(g.targetCents) } : {}), ...(g.deadline ? { scadenza: g.deadline } : {})
+    })),
+    risparmi_accantonati: euro(fin.risparmiCents),
+    conto: liq ? euro(liq.cents) : null,
+    spesa_mensile_tipo: euro(living.cents),
+    mesi_coperti: fund ? Math.round(fund.months * 10) / 10 : null,
+    tasso_risparmio: rate.avg == null ? null : Math.round(rate.avg * 100) / 100,
+    cicli_chiusi: last3.map((s) => ({
+      inizio: s.startDate, fine: s.endDate, stipendio: euro(s.salaryCents || 0), entrate_extra: euro(s.otherIncomeCents || 0),
+      spese_variabili: euro(s.expensesCents || 0), avanzo: euro(s.balanceCents || 0),
+      per_categoria: byCategory(transactionsBetween(data.transactions || [], s.startDate, s.endDate), names)
+    })),
+    movimenti
+  };
+}
+
+/** Conversazione da mandare: solo testo, al massimo gli ultimi MAX_HISTORY turni, a partire da una domanda. */
+export function historyForServer(turns) {
+  const list = (turns || []).filter((t) => t && (t.role === "user" || t.role === "assistant") && typeof t.text === "string" && t.text.trim()).slice(-MAX_HISTORY);
+  while (list.length && list[0].role !== "user") list.shift();
+  return list.map((t) => ({ role: t.role, text: t.text }));
+}
+
+/** Movimento proposto dal server, controllato prima di diventare una scheda da confermare. */
+export function proposalToTx(p, categories, today) {
+  if (!p || typeof p !== "object") return null;
+  const cents = Math.round(Number(p.amountCents));
+  if (!Number.isInteger(cents) || cents <= 0 || cents > MAX_AMOUNT_CENTS) return null;
+  const type = p.type === "income" ? "income" : "expense";
+  const date = isDateString(p.date) && p.date <= today ? p.date : today;
+  const tx = { type, amountCents: cents, date, note: String(p.note || "").trim().slice(0, 40) };
+  if (type === "expense") tx.categoryId = (categories || []).some((c) => c.id === p.categoryId) ? p.categoryId : "varie";
+  return tx;
+}
+
+/** Riassunto in testo di quello che l'assistente ha mostrato, per la memoria della conversazione. */
+export function describeReply(reply) {
+  if (!reply) return "";
+  if (reply.kind === "spese") return `${reply.text} ${reply.spese.map((s) => `${s.note || "Movimento"} ${euro(s.amountCents)} € (${s.date})`).join("; ")}`;
+  if (reply.kind === "consiglio") return `${reply.text} ${reply.voci.map((v) => `${v.nome}: ${v.euro} €`).join("; ")}`;
+  return reply.text || "";
+}
+
+/** Testo semplice con **grassetto** e paragrafi, già sicuro da mettere in innerHTML. */
+export function richText(text) {
+  const esc = String(text || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return esc.split(/\n{2,}|\n(?=[-•]\s)/).map((p) => p.trim()).filter(Boolean)
+    .map((p) => `<p>${p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</p>`).join("");
+}

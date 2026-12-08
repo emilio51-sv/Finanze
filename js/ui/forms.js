@@ -151,22 +151,27 @@ function syncTxTitle() {
   $("#modal-tx-title").textContent = txType() === "income" ? "Nuova entrata extra" : "Nuova spesa";
 }
 
-export function openTxModal(tx = null) {
+/**
+ * Apre il foglio del +. Con `tx` modifica quel movimento; con `{ asNew: true }` lo usa solo per
+ * riempire i campi di un movimento nuovo (per esempio una spesa proposta dall'assistente).
+ */
+export function openTxModal(tx = null, { asNew = false } = {}) {
   clearAmountError();
   const delBtn = $("#btn-delete-tx");
   if (tx) {
     $("#modal-tx-title").textContent = "Modifica movimento";
-    $("#tx-edit-id").value = tx.id;
+    $("#tx-edit-id").value = asNew ? "" : tx.id;
     buf = centsToInput(tx.amountCents).replace(/,00$/, "");
     $("#tx-date").value = tx.date;
     $("#tx-note").value = tx.note || "";
-    delBtn.classList.remove("hidden");
+    delBtn.classList.toggle("hidden", asNew);
     $("#tx-auto-note").classList.toggle("hidden", !tx.recurringId);
     const rad = document.querySelector(`input[name="tx-type"][value="${tx.type}"]`);
     if (rad) rad.checked = true;
     /* un'entrata non ha categoria: se diventa uscita parte dalla prima */
     const catRad = $$('input[name="tx-category"]').find((r) => r.value === tx.categoryId) || $$('input[name="tx-category"]')[0];
     if (catRad) catRad.checked = true;
+    if (asNew) syncTxTitle();
   } else {
     $("#tx-edit-id").value = "";
     $("#tx-auto-note").classList.add("hidden");
