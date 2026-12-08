@@ -1,9 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import {
-  cycleSavingRate, savingRateSummary, cycleTrend, monthlyLivingCostCents, emergencyFund,
-  netWorthSummary, netWorthTotal, netWorthId
-} from "../js/core/kpi.js";
+import { cycleSavingRate, savingRateSummary, monthlyLivingCostCents, emergencyFund, estimateLiquidity } from "../js/core/kpi.js";
 import { migrate } from "../js/data/migrate.js";
 import { SCHEMA_VERSION } from "../js/data/schema.js";
 import { NOW } from "./fixtures.js";
@@ -38,19 +35,6 @@ describe("tasso di risparmio", () => {
   });
 });
 
-describe("andamento dei cicli", () => {
-  test("spese, media mobile su tre cicli e tasso, dal più vecchio", () => {
-    const t = cycleTrend([SNAPS[2], SNAPS[0], SNAPS[1]]);
-    assert.deepEqual(t.map((r) => r.startDate), ["2026-08-27", "2026-09-26", "2026-10-27"]);
-    assert.deepEqual(t.map((r) => r.avgExpensesCents), [120000, 135000, 120000]);
-    assert.equal(t[2].rate, 85000 / 210000);
-  });
-
-  test("tiene solo gli ultimi n", () => {
-    assert.equal(cycleTrend(SNAPS, 2).length, 2);
-  });
-});
-
 describe("fondo di emergenza", () => {
   test("mese tipo: fisse più media delle variabili", () => {
     assert.deepEqual(monthlyLivingCostCents(SNAPS, { monthlyFixedCents: 25000 }), { cents: 145000, fromCycles: 3 });
@@ -67,30 +51,26 @@ describe("fondo di emergenza", () => {
   });
 });
 
-describe("patrimonio", () => {
-  const list = [
-    { id: "nw_2026-11", date: "2026-11-03", liquidityCents: 500000, investmentsCents: 300000, pensionCents: 200000, otherCents: 0, debtCents: 100000 },
-    { id: "nw_2026-12", date: "2026-12-02", liquidityCents: 560000, investmentsCents: 320000, pensionCents: 210000, otherCents: 0, debtCents: 90000 }
-  ];
-  test("totale, variazione e voce da aggiornare", () => {
-    assert.equal(netWorthTotal(list[0]), 900000);
-    const s = netWorthSummary([list[1], list[0]], "2026-12-08");
-    assert.equal(s.totalCents, 1000000);
-    assert.equal(s.changeCents, 100000);
-    assert.equal(s.stale, false);
-    assert.equal(netWorthSummary(list, "2027-01-10").stale, true);
-    assert.equal(netWorthSummary([], "2026-12-08"), null);
-    assert.equal(netWorthSummary([list[0]], "2026-12-08").changeCents, null);
-  });
-  test("un aggiornamento nello stesso mese sostituisce il precedente", () => {
-    assert.equal(netWorthId("2026-12-08"), "nw_2026-12");
+describe("soldi sul conto", () => {
+  test("scritti una volta, poi crescono con risparmio tenuto e avanzi dei cicli chiusi dopo", () => {
+    const withSaving = SNAPS.map((x) => ({ ...x, monthlySavingCents: 20000 }));
+    assert.equal(estimateLiquidity(null, withSaving), null);
+    const e = estimateLiquidity({ cents: 500000, date: "2026-09-20" }, withSaving);
+    assert.equal(e.cycles, 2);
+    assert.equal(e.addedCents, (-15000 + 20000) + (45000 + 20000));
+    assert.equal(e.cents, 570000);
+    assert.equal(estimateLiquidity({ cents: 1000, date: "2026-08-01" }, [{ ...SNAPS[1], monthlySavingCents: 0 }]).cents, 0);
   });
 
-  test("migrazione: patrimonio vuoto, voci non valide in quarantena", () => {
-    const d = migrate({ version: 15, settings: { payrollPayments: [] }, netWorth: [list[0], { date: "x" }, { date: "2026-10-01", liquidityCents: -5 }] }, NOW).data;
+  test("migrazione: i soldi sul conto partono dall'ultimo patrimonio inserito", () => {
+    const nw = [
+      { id: "nw_2026-11", date: "2026-11-03", liquidityCents: 500000 },
+      { id: "nw_2026-12", date: "2026-12-02", liquidityCents: 560000 }
+    ];
+    const d = migrate({ version: 16, settings: { payrollPayments: [] }, netWorth: nw }, NOW).data;
     assert.equal(d.version, SCHEMA_VERSION);
-    assert.equal(d.netWorth.length, 1);
-    assert.equal(d.quarantine.filter((q) => q.kind === "netWorth").length, 2);
-    assert.deepEqual(migrate({ version: 15, settings: { payrollPayments: [] } }, NOW).data.netWorth, []);
+    assert.deepEqual(d.settings.liquidity, { cents: 560000, date: "2026-12-02" });
+    assert.equal(migrate({ version: 15, settings: { payrollPayments: [] } }, NOW).data.settings.liquidity, null);
+    assert.equal(migrate({ version: 17, settings: { payrollPayments: [], liquidity: { cents: -4, date: "x" } } }, NOW).data.settings.liquidity, null);
   });
 });

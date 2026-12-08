@@ -7,7 +7,6 @@ import { ctx } from "./context.js";
 import { ICONS, STATE_ICONS, catColor } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { renderHelpHint } from "./tour.js";
-import { cumulativeSavings } from "../core/summary.js";
 import { renderBackupCard } from "./backup.js";
 import { renderKpiTiles } from "./kpi.js";
 import {
@@ -186,7 +185,6 @@ export function renderHome() {
 
   $("#val-sum-entrate").textContent = formatValuta(fin.baseIncome + fin.extraIncomeCents);
   $("#val-risparmi-accantonati").textContent = formatValuta(fin.risparmiCents);
-  renderSaved(fin);
   const debt = $("#val-debito-precedente");
   debt.textContent = fin.debitoCents > 0 ? `−${formatValuta(fin.debitoCents)}` : formatValuta(0);
   debt.className = `money ${fin.debitoCents > 0 ? "neg-txt" : "muted"}`;
@@ -225,17 +223,6 @@ function renderTodayTile(q) {
   tile.setAttribute("aria-label", q.quotaCents > 0
     ? `Oggi: spesi ${formatValuta(spent)} su ${formatValuta(q.quotaCents)}, ${pct}%${over ? ", oltre la quota" : ""}`
     : `Oggi: spesi ${formatValuta(spent)}`);
-}
-
-/* ---------- risparmiato finora ---------- */
-function renderSaved(fin) {
-  const s = cumulativeSavings(ctx.store.data.cycleSnapshots, fin.cycle.startStr, fin.risparmiCents);
-  setAmount($("#saved-total"), s.totalCents);
-  $("#saved-saving").textContent = formatValuta(s.savingCents);
-  $("#saved-surplus").textContent = formatValuta(s.surplusCents);
-  $("#saved-cycles").textContent = s.cycles ? `${s.cycles} ${s.cycles === 1 ? "ciclo" : "cicli"}` : "";
-  $("#saved-split").classList.toggle("hidden", !s.cycles);
-  $("#saved-empty").classList.toggle("hidden", s.cycles > 0);
 }
 
 /* ---------- addebiti automatici: oggi e domani ---------- */

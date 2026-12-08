@@ -105,35 +105,20 @@
 
         <div class="stack mosaic">
           <article class="glass card upcoming w2 hidden" id="upcoming-card" aria-live="polite"></article>
-          <article class="glass card tile t-saved" id="saved-card" aria-labelledby="saved-title">
-            <div class="tile-h"><h2 id="saved-title">Risparmiato</h2><small id="saved-cycles"></small></div>
-            <p class="tile-v saved-big money" id="saved-total" data-live>0,00 €</p>
-            <div class="saved-split" id="saved-split">
-              <div><span>Risparmio tenuto</span><b class="money" id="saved-saving">0,00 €</b></div>
-              <div><span>Avanzi</span><b class="money" id="saved-surplus">0,00 €</b></div>
-            </div>
-            <p class="tile-n hidden" id="saved-empty">Cresce a ogni ciclo chiuso: il risparmio mensile che tieni più quello che avanza.</p>
-          </article>
           <article class="glass card tile t-today" id="tile-today" aria-labelledby="tile-today-k">
             <div class="tile-h"><h2 id="tile-today-k">Oggi</h2><span class="ring" id="tile-today-ring" style="--p:0" aria-hidden="true"><span id="tile-today-pct">0%</span></span></div>
             <p class="tile-v money" id="tile-today-spent" data-live>0,00 €</p>
             <p class="tile-n money" id="tile-today-note">spesi oggi</p>
+          </article>
+          <article class="glass card tile t-pace" id="tile-pace">
+            <div class="tile-h"><h2>Ritmo</h2></div>
+            <p class="tile-v v money" id="val-ritmo-spesa" data-live>—</p><p class="tile-n" id="val-ritmo-dettaglio">—</p>
           </article>
           <article class="glass card tile w2">
             <div class="card-h"><span class="card-h-start"><h2>Andamento del ciclo</h2><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></span><span>tocca e scorri</span></div>
             <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
             <div class="plot money" id="lc"></div>
             <div class="legend" aria-hidden="true"><span><i></i>Disponibile</span><span><i class="dash"></i>Proiezione</span><span><i class="ref"></i>Ritmo previsto</span></div>
-          </article>
-
-          <article class="glass card tile t-pace" id="tile-pace">
-            <div class="tile-h"><h2>Ritmo</h2></div>
-            <p class="tile-v v money" id="val-ritmo-spesa" data-live>—</p><p class="tile-n" id="val-ritmo-dettaglio">—</p>
-          </article>
-
-          <article class="glass card tile t-rate" id="tile-rate" aria-labelledby="tile-rate-k">
-            <div class="tile-h"><h2 id="tile-rate-k">Tasso di risparmio</h2></div>
-            <p class="tile-v v" id="rate-v">—</p><p class="tile-n" id="rate-n">—</p>
           </article>
 
           <article class="glass card tile w2 t-fc" id="tile-forecast" data-s="ok" aria-labelledby="fc-k">
@@ -172,16 +157,15 @@
             <div class="row"><span>Già speso</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
           </article>
 
-          <button type="button" class="glass card tile t-kpi" id="tile-fund" aria-haspopup="dialog">
-            <span class="tile-h"><span class="tile-k">Fondo emergenza</span></span>
-            <span class="tile-v" id="fund-v">—</span>
-            <span class="tile-n" id="fund-n">—</span>
-          </button>
-          <button type="button" class="glass card tile t-kpi" id="tile-nw" aria-haspopup="dialog">
-            <span class="tile-h"><span class="tile-k">Patrimonio</span><small id="nw-age"></small></span>
-            <span class="tile-v money" id="nw-v">—</span>
-            <span class="tile-n money" id="nw-n">—</span>
-          </button>
+          <article class="glass card tile w2 t-sv" id="savings-card" aria-labelledby="sv-title">
+            <div class="tile-h"><h2 id="sv-title">I tuoi risparmi</h2></div>
+            <p class="tile-v saved-big money" id="saved-total" data-live>0,00 €</p>
+            <p class="tile-n" id="saved-note">messi da parte finora</p>
+            <div class="sv-lines">
+              <p class="sv-line" id="sv-rate"></p>
+              <p class="sv-line" id="sv-months"></p>
+            </div>
+          </article>
 
           <article class="glass card tile w2">
             <div class="card-h"><h2>Ultimi movimenti</h2><small id="badge-totale-movimenti">0</small></div>
@@ -245,13 +229,6 @@
           </div>
         </article>
         </div>
-        <article class="glass card hidden" id="trend-card">
-          <div class="card-h"><h2>Andamento dei cicli</h2><small id="trend-count"></small></div>
-          <p class="card-note">Spese variabili di ogni ciclo chiuso contro la media degli ultimi tre. Sotto, la parte delle entrate messa da parte.</p>
-          <div class="plot money" id="trend-plot"></div>
-          <div class="legend" aria-hidden="true"><span><i class="box"></i>Spese variabili</span><span><i class="ref"></i>Media degli ultimi 3 cicli</span></div>
-          <p class="card-note money" id="trend-note"></p>
-        </article>
         <article class="glass card hidden" id="cycles-archive">
           <div class="card-h"><h2>Cicli passati</h2><small id="cycles-count"></small></div>
           <p class="card-note">Tocca un ciclo per rivederne il riepilogo.</p>
@@ -560,22 +537,19 @@
     </form>
   </section>
 
-  <!-- ================= FOGLIO PATRIMONIO ================= -->
-  <section id="modal-networth" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-networth-title">
+  <!-- ================= FOGLIO SOLDI SUL CONTO ================= -->
+  <section id="modal-liquidity" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-liquidity-title">
     <div class="handle" aria-hidden="true"></div>
     <header class="sheet-head">
-      <h2 class="sheet-title" id="modal-networth-title">Patrimonio</h2>
+      <h2 class="sheet-title" id="modal-liquidity-title">Soldi sul conto</h2>
       <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
-    <form id="form-networth" novalidate>
-      <p class="hint" id="nw-intro">Una volta al mese, i saldi veri dei tuoi conti. Restano solo su questo telefono.</p>
-      <div class="field"><label class="label" for="nw-liquidity">Liquidità sui conti (€)</label><input type="text" id="nw-liquidity" inputmode="decimal" placeholder="0" autocomplete="off" aria-describedby="nw-liquidity-h"><small class="field-h" id="nw-liquidity-h">Conto corrente e conto deposito: serve per il fondo di emergenza.</small></div>
-      <div class="field"><label class="label" for="nw-investments">Investimenti, valore di oggi (€)</label><input type="text" id="nw-investments" inputmode="decimal" placeholder="0" autocomplete="off"></div>
-      <div class="field"><label class="label" for="nw-pension">Fondo pensione e TFR (€)</label><input type="text" id="nw-pension" inputmode="decimal" placeholder="0" autocomplete="off"></div>
-      <div class="field"><label class="label" for="nw-other">Altro (€)</label><input type="text" id="nw-other" inputmode="decimal" placeholder="0" autocomplete="off"></div>
-      <div class="field"><label class="label" for="nw-debt">Debiti residui (€)</label><input type="text" id="nw-debt" inputmode="decimal" placeholder="0" autocomplete="off" aria-describedby="nw-debt-h"><small class="field-h" id="nw-debt-h">Finanziamenti, prestiti, saldo delle carte di credito.</small></div>
-      <p class="hint money" id="nw-hint" aria-live="polite"></p>
+    <form id="form-liquidity" novalidate>
+      <div class="field"><label class="label" for="liq-input">Quanto hai sui conti oggi (€)</label><input type="text" id="liq-input" inputmode="decimal" placeholder="5.000" autocomplete="off" aria-describedby="liq-help"></div>
+      <p class="field-h" id="liq-help">Conto corrente e conto deposito, senza investimenti e senza fondo pensione. Basta scriverlo una volta: poi l'app lo tiene aggiornato da sola con quello che risparmi a ogni ciclo. Se un giorno non torna, lo correggi qui.</p>
+      <p class="hint money" id="liq-hint" aria-live="polite"></p>
       <div class="btn-row">
+        <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-liq">Togli</button>
         <button type="submit" class="btn btn-primary">Salva</button>
       </div>
     </form>

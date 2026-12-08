@@ -80,7 +80,13 @@ const STEPS = [
   /* v15: tinta dell'app, il rosso di sempre */
   { to: 15, run: (p) => ({ ...p, settings: { ...p.settings, tint: "rosso" } }) },
   /* v16: patrimonio vuoto finché l'utente non lo inserisce */
-  { to: 16, run: (p) => ({ ...p, netWorth: Array.isArray(p.netWorth) ? p.netWorth : [] }) }
+  { to: 16, run: (p) => ({ ...p, netWorth: Array.isArray(p.netWorth) ? p.netWorth : [] }) },
+  /* v17: i soldi sul conto diventano un solo numero; se c'era il patrimonio, si parte dalla sua liquidità */
+  { to: 17, run: (p) => {
+    const last = (Array.isArray(p.netWorth) ? p.netWorth : []).filter((e) => isObj(e) && isDateString(e.date) && isValidCents(e.liquidityCents, { allowZero: true }))
+      .sort((a, b) => a.date.localeCompare(b.date)).pop();
+    return { ...p, settings: { ...p.settings, liquidity: last ? { cents: last.liquidityCents, date: last.date } : null } };
+  } }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -164,6 +170,8 @@ export function normalize(p) {
   const ps = settings.pendingSaving;
   settings.pendingSaving = isObj(ps) && isValidCents(ps.cents, { allowZero: true }) && isDateString(ps.afterCycle) ? { cents: ps.cents, afterCycle: ps.afterCycle } : null;
   const br = isObj(settings.backupReminder) ? settings.backupReminder : {};
+  const lq = settings.liquidity;
+  settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date } : null;
   settings.backupReminder = { enabled: br.enabled !== false, snoozeUntil: isDateString(br.snoozeUntil) ? br.snoozeUntil : null };
   const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected, ...nw.rejected];
   return {
