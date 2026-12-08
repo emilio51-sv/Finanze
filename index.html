@@ -255,6 +255,12 @@
           <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Risparmi accantonati · avanzi dei cicli conclusi</span><b class="money" id="val-risparmi-accantonati">0,00 €</b></div></div>
         </article>
 
+        <article class="glass card cassa-card" id="sub-cassa" style="margin-top:12px" aria-labelledby="cassa-title">
+          <div class="card-h"><h2 id="cassa-title">Cassa risparmi</h2></div>
+          <p class="card-note">Qui arrivano i risparmi di ogni ciclo chiuso: risparmio mensile più avanzo. Ogni mese decidi quanto mettere nel fondo, quanto tenere liquido e quanto investire.</p>
+          <div id="cassa-body"></div>
+        </article>
+
         <article class="glass card ef-card" id="sub-fondo" style="margin-top:12px" aria-labelledby="ef-title">
           <div class="card-h"><h2 id="ef-title">Fondo di emergenza</h2><button type="button" class="link-btn" id="btn-open-fondo">Obiettivo</button></div>
           <p class="card-note">I soldi per vivere qualche mese senza stipendio, se succede un imprevisto. Stanno sul conto, pronti da usare.</p>
@@ -629,6 +635,46 @@
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-liq">Togli</button>
         <button type="submit" class="btn btn-primary">Salva</button>
       </div>
+    </form>
+  </section>
+
+  <!-- ================= FOGLIO DIVIDI I RISPARMI ================= -->
+  <section id="modal-destina" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-destina-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-destina-title">Dividi i risparmi</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <form id="form-destina" novalidate>
+      <p class="ds-total"><span id="ds-amount" class="money">0 €</span><small id="ds-origin"></small></p>
+      <div id="ds-ai" class="ds-ai hidden"></div>
+      <div class="grid-2">
+        <div class="field"><label class="label" for="ds-fund">Al fondo (€)</label><input type="text" id="ds-fund" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        <div class="field"><label class="label" for="ds-invest">Da investire (€)</label><input type="text" id="ds-invest" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      </div>
+      <p class="field-h">Quello che investi esce dal conto: poi aggiorna il tuo PAC o l'obiettivo giusto. Il resto rimane liquido nella Cassa, pronto per spese grosse o imprevisti.</p>
+      <p class="hint money" id="ds-hint" aria-live="polite"></p>
+      <div class="btn-row"><button type="submit" class="btn btn-primary" id="ds-save">Applica</button></div>
+    </form>
+  </section>
+
+  <!-- ================= FOGLIO SPESA DAI RISPARMI ================= -->
+  <section id="modal-spesa-cassa" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-spesa-cassa-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-spesa-cassa-title">Spesa dai risparmi</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <form id="form-spesa-cassa" novalidate>
+      <p class="field-h" style="margin-top:0">Per le spese grosse, come una vacanza: escono dalla Cassa risparmi e non toccano la quota di ogni giorno.</p>
+      <div class="grid-2">
+        <div class="field"><label class="label" for="sc-amount">Importo (€)</label><input type="text" id="sc-amount" inputmode="decimal" autocomplete="off" placeholder="800"></div>
+        <div class="field"><label class="label" for="sc-date">Data</label><input type="date" id="sc-date"></div>
+      </div>
+      <div class="field"><label class="label" for="sc-note">Descrizione</label><input type="text" id="sc-note" maxlength="40" autocomplete="off" placeholder="Vacanza"></div>
+      <p class="hint money" id="sc-hint" aria-live="polite"></p>
+      <label class="sc-fund hidden" id="sc-fund-row"><input type="checkbox" id="sc-fund-ok"><span id="sc-fund-text"></span></label>
+      <div class="btn-row"><button type="submit" class="btn btn-primary" id="sc-save">Registra</button></div>
     </form>
   </section>
 

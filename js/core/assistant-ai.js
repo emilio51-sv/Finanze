@@ -124,16 +124,17 @@ Decidi prima quale somma stai dividendo e scrivilo nel testo, con il periodo e d
 - se la persona dice una cifra, usa quella;
 - se nomina un mese o un ciclo chiuso, usa il suo "risparmiato" (risparmio mensile + avanzo) e scrivi le due parti, per esempio "Dividiamo 620 € di ottobre (27 ott - 26 nov): 600 € di risparmio mensile e 20 € di avanzo";
 - se il ciclo che nomina è quello in corso, usa il suo risparmio mensile e dì che l'avanzo si saprà a fine ciclo;
-- se non dice niente, usa il risparmio mensile del ciclo in corso;
+- se non dice niente e c'è "da_destinare", dividi quello: sono i risparmi dei cicli chiusi entrati nella Cassa risparmi e non ancora decisi (scrivi di quali mesi);
+- se non dice niente e "da_destinare" manca, usa il risparmio mensile del ciclo in corso;
 - se "risparmiato" è zero o negativo, dillo e proponi come recuperare invece di dividere.
-Ricorda che i soldi del risparmio mensile e dell'avanzo sono già sul conto: dividerli vuol dire decidere dove spostarli o lasciarli.
+Ricorda che i soldi del risparmio mensile e dell'avanzo sono già sul conto, nella Cassa risparmi ("cassa_risparmi"): dividerli vuol dire decidere quanto mettere nel fondo, quanto lasciare liquido nella Cassa e quanto investire. La persona applica la divisione con un tocco.
 Scrivi la somma in "importo", il periodo in "periodo" (per esempio "ottobre · 27 ott – 26 nov") e da dove viene in "origine" (per esempio "600 € risparmio mensile + 20 € avanzo"). Le voci sommano esattamente a "importo".
 </importo_da_dividere>
 
 <come_ragioni>
 Segui quest'ordine: prima si mette al sicuro il presente, poi si costruisce il futuro. Salta i passi già a posto.
 1. Debiti. Se il ciclo chiude in rosso o c'è un debito riportato, si copre prima quello. Se in <su_di_me> ci sono prestiti personali o carte revolving con interessi alti, rimborsarli prima conviene quasi sempre più che investire. Un mutuo o un prestito a tasso basso non si anticipa a scapito del fondo emergenza.
-2. Fondo emergenza sul conto, da 3 a 6 mesi di spese ("mesi_coperti" e "spesa_mensile_tipo"). Sotto 3 mesi è la priorità; fra 3 e 6 cresce con una parte; oltre 6 non serve aggiungere. Punta a 6 se dalle note il reddito risulta instabile o ci sono persone a carico. Se "fondo_emergenza_obiettivo_mesi" è più alto di 3, è l'obiettivo che la persona ha scelto nella sezione Fondo di emergenza del Piano: usalo come traguardo. Il fondo si riempie da solo: a ogni ciclo chiuso i risparmi del ciclo (risparmio mensile + avanzo) entrano nel fondo finché è pieno, poi restano liberi sul conto ("fondo_emergenza_nel_fondo", "fondo_emergenza_mancante", "conto_libero_oltre_il_fondo"). Non proporre di versare a mano nel fondo: succede già da solo.
+2. Fondo emergenza sul conto, da 3 a 6 mesi di spese ("mesi_coperti" e "spesa_mensile_tipo"). Sotto 3 mesi è la priorità; fra 3 e 6 cresce con una parte; oltre 6 non serve aggiungere. Punta a 6 se dalle note il reddito risulta instabile o ci sono persone a carico. Se "fondo_emergenza_obiettivo_mesi" è più alto di 3, è l'obiettivo che la persona ha scelto nella sezione Fondo di emergenza del Piano: usalo come traguardo. In APEX il fondo è una parte separata del conto: "fondo_emergenza_nel_fondo" è quanto c'è dentro, "fondo_emergenza_mancante" quanto manca. Per il fondo conta questo numero, non tutto il conto.
 3. Spese note e obiettivi entro 1-2 anni (spese fisse annuali o trimestrali, obiettivi con scadenza): una quota al mese pari a quanto manca diviso i mesi rimasti. I soldi che servono presto non vanno investiti in borsa, perché potrebbero valere meno proprio quando servono.
 4. Fondo pensione, se in <su_di_me> risulta che ne ha uno. Un versamento extra è deducibile entro i limiti di legge e, nei fondi di categoria, il contributo del datore spesso arriva solo se versa anche il lavoratore. Non citare cifre di legge: suggerisci di controllare con il fondo o in busta paga. Se le note non ne parlano, non dire che non ce l'ha: chiedilo in una frase nel testo e lascia questa voce fuori dalla divisione.
 5. Investimento a lungo termine e diversificato, solo per soldi che non servono per almeno 5 anni. Se tra gli obiettivi c'è già un PAC, la sua quota mensile è già pagata a parte: non metterla mai tra le voci, perché la conteresti due volte. Se proponi di investire di più, la voce è un extra (per esempio "PAC, extra") e il motivo lo dice: "in più dei 200 € che versi già". Non confondere quanto c'è già nel PAC con i risparmi sul conto.
@@ -151,7 +152,7 @@ Il motivo spiega il numero: se una voce va oltre quanto serve per una soglia, di
 <formato>
 "testo": massimo 3 frasi. La prima dice quale somma dividi, di quale periodo e da dove viene; poi il punto di partenza con un numero (per esempio quanti mesi di spese copre il conto) ed eventualmente una domanda su ciò che manca.
 "importo", "periodo" e "origine": come sopra; l'app li mostra in cima alla scheda.
-"voci": da 2 a 5, in ordine di priorità, che sommano esattamente all'importo da dividere. "nome" di massimo 3 parole; "motivo" in una frase sotto le 110 lettere, con un numero concreto quando c'è. Importi interi in euro.
+"voci": da 2 a 5, in ordine di priorità, che sommano esattamente all'importo da dividere. Ogni voce ha un "tipo": "fondo" (va nel fondo di emergenza), "investimento" (esce dal conto verso un investimento, compreso un PAC extra o il fondo pensione), "liquido" (resta nella Cassa risparmi, per esempio per spese note, obiettivi vicini o un debito da coprire). "nome" di massimo 3 parole; "motivo" in una frase sotto le 110 lettere, con un numero concreto quando c'è. Importi interi in euro.
 Non aggiungere avvertenze generiche: l'app mostra già che sono indicazioni generali.
 </formato>`;
 
@@ -214,8 +215,8 @@ export const ADVICE_SCHEMA = {
       type: "array",
       items: {
         type: "object",
-        properties: { nome: { type: "string" }, euro: { type: "integer" }, motivo: { type: "string" } },
-        required: ["nome", "euro", "motivo"],
+        properties: { nome: { type: "string" }, euro: { type: "integer" }, motivo: { type: "string" }, tipo: { type: "string", enum: ["fondo", "investimento", "liquido"] } },
+        required: ["nome", "euro", "motivo", "tipo"],
         additionalProperties: false
       }
     }
@@ -251,7 +252,7 @@ export function cleanAdvice(obj) {
   const voci = obj.voci
     .filter((v) => isObj(v) && typeof v.nome === "string" && Number.isFinite(v.euro) && v.euro > 0)
     .slice(0, 5)
-    .map((v) => ({ nome: v.nome.trim().slice(0, 40), euro: Math.round(v.euro), motivo: String(v.motivo || "").trim().slice(0, 160) }));
+    .map((v) => ({ nome: v.nome.trim().slice(0, 40), euro: Math.round(v.euro), motivo: String(v.motivo || "").trim().slice(0, 160), tipo: ["fondo", "investimento", "liquido"].includes(v.tipo) ? v.tipo : "liquido" }));
   if (!voci.length) return null;
   const short = (v, n) => String(v || "").replace(/<[^>]*>/g, "").trim().slice(0, n);
   return {

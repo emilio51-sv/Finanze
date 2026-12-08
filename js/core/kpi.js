@@ -7,6 +7,7 @@
  * Il saldo può essere negativo: un ciclo in rosso riduce quanto è stato davvero messo da parte.
  * Mesi coperti = soldi sul conto ÷ (spese fisse mensili + media delle spese variabili).
  */
+import { movesAfter } from "./cassa.js";
 /** Cicli chiusi usati per le medie. */
 export const AVG_CYCLES = 3;
 /** Riferimento comune per il fondo di emergenza, in mesi di spese. */
@@ -92,43 +93,13 @@ export function monthsToTarget(missingCents, growthCents) {
  * @param {{ cents: number, date: string }|null} liquidity
  * @returns {null|{ cents, baseCents, baseDate, addedCents, cycles }}
  */
-export function estimateLiquidity(liquidity, snapshots) {
+export function estimateLiquidity(liquidity, snapshots, moves = []) {
   if (!liquidity || !Number.isFinite(liquidity.cents)) return null;
   const after = sortedClosed(snapshots).filter((s) => s.startDate >= liquidity.date);
-  const added = after.reduce((a, s) => a + (s.balanceCents || 0) + (s.monthlySavingCents || 0), 0);
+  /* soldi usciti dalla Cassa risparmi: investiti o spesi dai risparmi */
+  const out = movesAfter(liquidity, moves)
+    .reduce((a, m) => a + (m.kind === "destina" ? (m.investCents || 0) : m.kind === "spesa" ? (m.amountCents || 0) : 0), 0);
+  const added = after.reduce((a, s) => a + (s.balanceCents || 0) + (s.monthlySavingCents || 0), 0) - out;
   return { cents: Math.max(0, liquidity.cents + added), baseCents: liquidity.cents, baseDate: liquidity.date, addedCents: added, cycles: after.length };
 }
 
-/**
- * Fondo di emergenza che si alimenta da solo. Dei soldi sul conto scritti a mano entra nel fondo
- * al massimo l'obiettivo; poi, a ogni ciclo chiuso dopo quella data, quello che il ciclo ha risparmiato
- * (risparmio mensile tenuto + avanzo) va nel fondo finché è pieno, e il resto resta libero sul conto.
- * Un ciclo in rosso toglie prima dai soldi liberi, poi dal fondo.
- * Fondo + liberi = estimateLiquidity(...).cents.
- * @returns {null|{ fundCents, freeCents, targetCents, missingCents, full, startCents,
- *   entries: Array<{ startDate, endDate, savedCents, toFundCents, fundAfterCents }> }}
- */
-export function emergencyLedger(liquidity, snapshots, livingCostCents, targetMonths = EMERGENCY_MIN_MONTHS) {
-  if (!liquidity || !Number.isFinite(liquidity.cents) || !(livingCostCents > 0)) return null;
-  const targetCents = targetMonths * livingCostCents;
-  const base = Math.max(0, liquidity.cents);
-  let fund = Math.min(base, targetCents);
-  let free = base - fund;
-  const startCents = fund;
-  const entries = [];
-  for (const s of sortedClosed(snapshots).filter((x) => x.startDate >= liquidity.date)) {
-    const saved = (s.balanceCents || 0) + (s.monthlySavingCents || 0);
-    let toFund = 0;
-    if (saved >= 0) {
-      toFund = Math.min(saved, Math.max(0, targetCents - fund));
-      free += saved - toFund;
-    } else {
-      const fromFree = Math.min(free, -saved);
-      free -= fromFree;
-      toFund = -Math.min(fund, -saved - fromFree);
-    }
-    fund += toFund;
-    entries.push({ startDate: s.startDate, endDate: s.endDate, savedCents: saved, toFundCents: toFund, fundAfterCents: fund });
-  }
-  return { fundCents: fund, freeCents: free, targetCents, missingCents: Math.max(0, targetCents - fund), full: fund >= targetCents, startCents, entries };
-}

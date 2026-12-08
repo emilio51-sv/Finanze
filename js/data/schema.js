@@ -22,9 +22,10 @@
  *  15    `settings.tint`: tinta dell'app (accento e sfondo), una di TINTS
  *  17    `settings.liquidity` { cents, date }: soldi sul conto scritti una volta, poi stimati; preso dall'ultimo `netWorth` se c'era
  *  18    `settings.emergencyMonths`: obiettivo del fondo di emergenza in mesi di spese (3–6, di base 3)
+ *  19    Cassa risparmi: `savingsMoves` [{ id, kind: "destina"|"spesa", date, ... }] (vedi core/cassa.js)
  *  16    patrimonio inserito a mano: `netWorth` [{ id, date, liquidityCents, investmentsCents, pensionCents, otherCents, debtCents }]
  */
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -80,6 +81,7 @@ export function createInitialData() {
     goals: [],
     cycleSnapshots: [],
     netWorth: [],
+    savingsMoves: [],
     quarantine: []
   };
 }

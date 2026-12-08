@@ -12,6 +12,7 @@ import { isDateString } from "../core/dates.js";
 import { isValidCents } from "../core/money.js";
 import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot, checkNetWorth } from "./validate.js";
 import { EMERGENCY_TARGETS } from "../core/kpi.js";
+import { cleanMove } from "../core/cassa.js";
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -45,7 +46,8 @@ function withDefaults(p, now) {
     recurring: Array.isArray(p.recurring) ? p.recurring : clone(DEFAULT_RECURRING),
     goals: Array.isArray(p.goals) ? p.goals : clone(DEFAULT_GOALS),
     cycleSnapshots: Array.isArray(p.cycleSnapshots) ? p.cycleSnapshots : [],
-    netWorth: Array.isArray(p.netWorth) ? p.netWorth : []
+    netWorth: Array.isArray(p.netWorth) ? p.netWorth : [],
+    savingsMoves: Array.isArray(p.savingsMoves) ? p.savingsMoves : []
   };
 }
 
@@ -89,7 +91,9 @@ const STEPS = [
     return { ...p, settings: { ...p.settings, liquidity: last ? { cents: last.liquidityCents, date: last.date } : null } };
   } },
   /* v18: obiettivo del fondo di emergenza, 3 mesi di spese */
-  { to: 18, run: (p) => ({ ...p, settings: { ...p.settings, emergencyMonths: 3 } }) }
+  { to: 18, run: (p) => ({ ...p, settings: { ...p.settings, emergencyMonths: 3 } }) },
+  /* v19: Cassa risparmi, nessun movimento */
+  { to: 19, run: (p) => ({ ...p, savingsMoves: Array.isArray(p.savingsMoves) ? p.savingsMoves : [] }) }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -174,10 +178,13 @@ export function normalize(p) {
   settings.pendingSaving = isObj(ps) && isValidCents(ps.cents, { allowZero: true }) && isDateString(ps.afterCycle) ? { cents: ps.cents, afterCycle: ps.afterCycle } : null;
   const br = isObj(settings.backupReminder) ? settings.backupReminder : {};
   const lq = settings.liquidity;
-  settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date } : null;
+  settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date, ...(Number.isFinite(lq.at) ? { at: lq.at } : {}) } : null;
   if (!EMERGENCY_TARGETS.includes(settings.emergencyMonths)) settings.emergencyMonths = 3;
   settings.backupReminder = { enabled: br.enabled !== false, snoozeUntil: isDateString(br.snoozeUntil) ? br.snoozeUntil : null };
-  const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected, ...nw.rejected];
+  const movesIn = Array.isArray(p.savingsMoves) ? p.savingsMoves : [];
+  const moves = movesIn.map((m) => cleanMove(m, isDateString, isValidCents));
+  const badMoves = movesIn.filter((m, i) => !moves[i]).map((m) => ({ kind: "savingsMoves", reason: "movimento della Cassa non valido", record: m }));
+  const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected, ...nw.rejected, ...badMoves];
   return {
     ...p,
     settings,
@@ -187,6 +194,7 @@ export function normalize(p) {
     goals: goals.valid,
     cycleSnapshots: snaps.valid,
     netWorth: nw.valid,
+    savingsMoves: moves.filter(Boolean),
     quarantine: [...(Array.isArray(p.quarantine) ? p.quarantine : []), ...rejected]
   };
 }

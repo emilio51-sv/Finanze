@@ -13,6 +13,7 @@ import { parseAmountInput } from "../data/validate.js";
 import { setAmount } from "./motion.js";
 import { cumulativeSavings } from "../core/summary.js";
 import { goToFondo } from "./fondo.js";
+import { savingsLedger } from "../core/cassa.js";
 import { savingRateSummary, monthlyLivingCostCents, emergencyFund, estimateLiquidity, EMERGENCY_MIN_MONTHS } from "../core/kpi.js";
 
 const pct = (r) => `${Math.round(r * 100)}%`;
@@ -42,7 +43,7 @@ function rateLine(fin) {
 function monthsLine(fin) {
   const { data } = ctx.store;
   const el = $("#sv-months");
-  const liq = estimateLiquidity(data.settings.liquidity, data.cycleSnapshots);
+  const liq = estimateLiquidity(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves);
   el.dataset.s = "";
   if (!liq) {
     el.innerHTML = `<span>Per quanti mesi potresti vivere senza stipendio?<button type="button" class="sv-link" data-liq>Scrivi quanto hai sul conto</button></span>`;
@@ -50,7 +51,8 @@ function monthsLine(fin) {
   }
   const fund = emergencyFund(liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
   const fix = `<button type="button" class="sv-link" data-liq>Correggi</button>`;
-  const more = `<button type="button" class="sv-link" data-fondo>Fondo di emergenza ›</button>`;
+  const lg = savingsLedger(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
+  const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `${whole(lg.pendingCents)} di risparmi da dividere ›` : "Cassa risparmi e fondo ›"}</button>`;
   if (!fund) {
     el.innerHTML = `<span>Sul conto hai circa <b class="money">${whole(liq.cents)}</b>${fix}</span>`;
     return;
@@ -72,7 +74,7 @@ export function renderKpiTiles(fin) {
 /* ---------- foglio: soldi sul conto ---------- */
 export function openLiquidity() {
   const { data } = ctx.store;
-  const liq = estimateLiquidity(data.settings.liquidity, data.cycleSnapshots);
+  const liq = estimateLiquidity(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves);
   $("#liq-input").value = liq ? centsToInput(liq.cents) : "";
   $("#liq-input").parentElement.classList.remove("is-error");
   $("#liq-hint").textContent = liq && liq.cycles ? `Stima di oggi: ${whole(liq.cents)} (${whole(liq.baseCents)} scritti da te, più quello che hai risparmiato dopo).` : "";
@@ -93,7 +95,7 @@ function saveLiquidity(e) {
   const { cents, error } = parseAmountInput(raw, { allowZero: true });
   $("#liq-input").parentElement.classList.toggle("is-error", Boolean(error));
   if (error) { $("#liq-hint").textContent = error; return; }
-  store.setSetting("liquidity", { cents, date: toLocalDateString(new Date()) });
+  store.setSetting("liquidity", { cents, date: toLocalDateString(new Date()), at: Date.now() });
   closeAllModals();
   actions.renderAll();
   actions.showToast(`Salvato: ${whole(cents)} sul conto`);

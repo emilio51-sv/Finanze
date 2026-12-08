@@ -7,7 +7,8 @@ import { parseLocalDateString } from "../core/dates.js";
 import { cycleSummary, summaryToShow } from "../core/summary.js";
 import { STATE_ICONS } from "./icons.js";
 import { computeFinancials } from "../core/budget.js";
-import { monthlyLivingCostCents, emergencyLedger } from "../core/kpi.js";
+import { monthlyLivingCostCents } from "../core/kpi.js";
+import { savingsLedger } from "../core/cassa.js";
 
 const BULB = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>`;
 
@@ -54,18 +55,17 @@ function savingLine(sv) {
   return `<p class="sum-saving" data-s="${sv.respected ? "ok" : "over"}">${icon}<span>${text}</span></p>`;
 }
 
-/** Quanto del ciclo è entrato da solo nel fondo di emergenza. */
+/** I risparmi del ciclo entrati nella Cassa, da dividere nel Piano. */
 function fundLine(snap) {
   const { data } = ctx.store;
   const living = monthlyLivingCostCents(data.cycleSnapshots, computeFinancials(data, new Date())).cents;
-  const l = emergencyLedger(data.settings.liquidity, data.cycleSnapshots, living, data.settings.emergencyMonths);
-  const e = l && l.entries.find((x) => x.startDate === snap.startDate);
-  if (!e || !e.toFundCents) return "";
-  const m = (Math.round((e.fundAfterCents / living) * 10) / 10).toLocaleString("it-IT");
-  const text = e.toFundCents > 0
-    ? `Fondo di emergenza: <b>+${formatValuta(e.toFundCents)}</b>, ora copre ${m} mesi${e.fundAfterCents >= l.targetCents ? " ed è pieno" : ""}.`
-    : `Fondo di emergenza: <b>−${formatValuta(-e.toFundCents)}</b> per coprire il ciclo in rosso, ora copre ${m} mesi.`;
-  return `<p class="sum-saving" data-s="${e.toFundCents > 0 ? "ok" : "warn"}">${e.toFundCents > 0 ? STATE_ICONS.ok : STATE_ICONS.warn}<span>${text}</span></p>`;
+  const l = savingsLedger(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves, living, data.settings.emergencyMonths);
+  const e = l && l.history.find((x) => (x.kind === "entrata" || x.kind === "rosso") && x.startDate === snap.startDate);
+  if (!e) return "";
+  const text = e.kind === "entrata"
+    ? `Nella Cassa risparmi: <b>+${formatValuta(e.cassaCents)}</b>. Decidi nel Piano quanto mettere nel fondo e quanto investire.`
+    : `Il ciclo in rosso è stato coperto con i risparmi: <b>−${formatValuta(-(e.cassaCents + e.fundCents))}</b>${e.fundCents ? `, di cui ${formatValuta(-e.fundCents)} dal fondo di emergenza` : ""}.`;
+  return `<p class="sum-saving" data-s="${e.kind === "entrata" ? "ok" : "warn"}">${e.kind === "entrata" ? STATE_ICONS.ok : STATE_ICONS.warn}<span>${text}</span></p>`;
 }
 
 export function openSummary(snap) {

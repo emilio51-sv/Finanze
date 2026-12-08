@@ -32,7 +32,7 @@ import { initBackup } from "./ui/backup.js";
 import { initTextSize } from "./ui/textsize.js";
 import { initForecast } from "./ui/forecast.js";
 import { initSalaryPrompt } from "./ui/salary.js";
-import { initAssistant } from "./ui/assistant.js";
+import { initAssistant, askAssistant } from "./ui/assistant.js";
 
 const storage = await openStorage({ onWriteError: () => showToast("Salvataggio non riuscito: esporta un backup") });
 /* copia di riserva più vecchia dell'archivio principale, che non si è aperto: si guarda ma non si salva */
@@ -106,6 +106,7 @@ initSummary();
 initLimits();
 initReminder();
 initAssistant();
+ctx.actions.askAssistant = askAssistant;
 initBadge();
 initTheme();
 initHome();
