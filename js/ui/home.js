@@ -10,11 +10,13 @@ import { renderHelpHint } from "./tour.js";
 import { cumulativeSavings } from "../core/summary.js";
 import { renderBackupCard } from "./backup.js";
 import {
-  computeFinancials, computeForecast, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
+  computeFinancials, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
 import { createTxElement } from "./items.js";
 import { setAmount, enterMosaic } from "./motion.js";
 import { drawBalance } from "./charts.js";
+import { computeForecast, forecastHistory } from "../core/forecast.js";
+import { renderForecast } from "./forecast.js";
 import { upcomingDues, isAutoPosted } from "../core/recurring.js";
 import { toLocalDateString } from "../core/dates.js";
 
@@ -170,7 +172,8 @@ export function renderHome() {
   const q = computeTodayQuota(fin, now);
   renderHero(q, fin, now);
 
-  drawBalance({ plot: $("#lc"), value: $("#lc-v"), sub: $("#lc-s") }, fin);
+  const fc = computeForecast(fin, forecastHistory(store.data, fin.cycle), now);
+  drawBalance({ plot: $("#lc"), value: $("#lc-v"), sub: $("#lc-s") }, fin, fc);
 
   const ritmoEl = $("#val-ritmo-spesa");
   const ahead = fin.differenzaRitmoCents >= 0;
@@ -178,8 +181,7 @@ export function renderHome() {
   ritmoEl.className = `tile-v v money ${ahead ? "pos-txt" : "neg-txt"}`;
   $("#tile-pace").dataset.s = ahead ? "ok" : "warn";
   $("#val-ritmo-dettaglio").textContent = ahead ? "in anticipo" : "sopra il previsto";
-  const { projectedExpenses } = computeForecast(fin);
-  setAmount($("#forecast-end"), projectedExpenses);
+  renderForecast(fin, fc);
 
   $("#val-sum-entrate").textContent = formatValuta(fin.baseIncome + fin.extraIncomeCents);
   $("#val-risparmi-accantonati").textContent = formatValuta(fin.risparmiCents);

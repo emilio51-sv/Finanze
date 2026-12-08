@@ -28,6 +28,7 @@ import { initBadge } from "./ui/badge.js";
 import { initTour } from "./ui/tour.js";
 import { initBackup } from "./ui/backup.js";
 import { initTextSize } from "./ui/textsize.js";
+import { initForecast } from "./ui/forecast.js";
 
 const storageFull = () => showToast("Spazio di archiviazione pieno: esporta un backup");
 const storage = await openStorage({ onWriteError: () => showToast("Salvataggio non riuscito: esporta un backup") });
@@ -91,13 +92,14 @@ Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openR
 initTextSize(() => renderAll());
 ctx.pool = createPool($("#pool"));
 initToast();
-initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving")]);
+initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast")]);
 initSummary();
 initLimits();
 initReminder();
 initBadge();
 initTheme();
 initHome();
+initForecast();
 initMovimenti();
 initFisse();
 initMenu();

@@ -186,15 +186,6 @@ export function paceStatus(fin) {
   return fin.differenzaRitmoCents >= 0 ? "on-track" : "over-pace";
 }
 
-/** Proiezione lineare della spesa a fine ciclo e del resto stimato. */
-export function computeForecast(fin) {
-  const projectedExpenses = fin.daysPassed > 0
-    ? Math.round((fin.variableExpensesCents / fin.daysPassed) * fin.totalDays)
-    : fin.variableExpensesCents;
-  const projectedRemainder = fin.availableCents - Math.max(0, projectedExpenses - fin.variableExpensesCents);
-  return { projectedExpenses, projectedRemainder };
-}
-
 /** Spesa cumulata giorno per giorno sull'intero ciclo. */
 export function cumulativeDailyExpenses(fin) {
   const daily = new Array(fin.totalDays).fill(0);

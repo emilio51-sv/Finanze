@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import {
-  computeFinancials, computeFinancialsForOffset, computeForecast, spentPercent, paceStatus, closeElapsedCycles,
+  computeFinancials, computeFinancialsForOffset, spentPercent, paceStatus, closeElapsedCycles,
   calculateHistoricalReserves, getMonthlyFixedCents, getMonthlyPacCents, monthlyShare, cumulativeDailyExpenses,
   recentDailyTotals, categoryBreakdown, getRecentTransactions, filterTransactions, groupByDay,
   computeTodayQuota, dayLeft, dailyExpenses, cycleStartAvailable
@@ -41,10 +41,6 @@ describe("computeFinancials (valori della versione precedente)", () => {
   test("avanzi e debito dai cicli chiusi", () => {
     assert.equal(fin.risparmiCents, 55000);
     assert.equal(fin.debitoCents, 0);
-  });
-
-  test("proiezione a fine ciclo", () => {
-    assert.deepEqual(computeForecast(fin), { projectedExpenses: 101085, projectedRemainder: 43915 });
   });
 
   test("non modifica i dati ricevuti", () => {

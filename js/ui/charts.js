@@ -4,7 +4,7 @@
  */
 import { formatValuta } from "../core/money.js";
 import { addDays } from "../core/dates.js";
-import { dailyExpenses, cycleStartAvailable, computeForecast } from "../core/budget.js";
+import { dailyExpenses, cycleStartAvailable } from "../core/budget.js";
 
 const GSHORT = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -12,6 +12,8 @@ const dayLabel = (start, i) => { const d = addDays(start, i); return `${GSHORT[d
 const shortLabel = (start, i) => addDays(start, i).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
 /** "1.450 €": importi interi per gli assi. */
 const axisEur = (c) => formatValuta(Math.round(c / 100) * 100).replace(/,\d+/, "");
+/** Stime in euro interi: i centesimi darebbero una precisione che non c'è. */
+const euros = (c) => axisEur(c);
 
 /** Indice di "oggi" nel ciclo; per i cicli conclusi è l'ultimo giorno. */
 const lastIdx = (fin) => clamp(fin.daysPassed - 1, 0, fin.totalDays - 1);
@@ -26,19 +28,21 @@ function bindScrub(svg, onMove, onOut) {
 
 /**
  * Saldo del ciclo: parte dal disponibile dopo stipendio, PAC e fisse e scende con le spese.
+ * Dopo oggi la stima (core/forecast.js) è una linea tratteggiata dentro la sua forchetta.
  * @param {{ plot: Element, value: Element, sub: Element }} els
+ * @param fc risultato di computeForecast
  */
-export function drawBalance(els, fin) {
+export function drawBalance(els, fin, fc) {
   const el = els.plot;
   const per = dailyExpenses(fin);
   const n = fin.totalDays, today = lastIdx(fin), dayN = today + 1;
   const start = cycleStartAvailable(fin);
   const bal = [start];
   for (let i = 0; i < dayN; i++) bal.push(bal[i] - per[i]);
-  const { projectedRemainder } = computeForecast(fin);
-  const projEnd = dayN >= n ? bal[n] : projectedRemainder;
+  const projEnd = dayN >= n ? bal[n] : fc.projectedRemainder;
+  const projLo = dayN >= n ? projEnd : fc.remainderLowCents, projHi = dayN >= n ? projEnd : fc.remainderHighCents;
   const W = el.clientWidth || 340, H = 168, pr = 50, pt = 12, pb = 24;
-  const lo = Math.min(0, projEnd, ...bal), hi = Math.max(start, ...bal, 1);
+  const lo = Math.min(0, projLo, ...bal), hi = Math.max(start, ...bal, 1);
   const X = (i) => ((W - pr) * i) / n;
   const Y = (v) => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo || 1));
   const pts = bal.map((v, i) => [X(i), Y(v)]);
@@ -50,12 +54,13 @@ export function drawBalance(els, fin) {
   for (const v of [0, hi, Math.round(hi / 2)]) if (ticks.every((t) => Math.abs(Y(t) - Y(v)) >= 14)) ticks.push(v);
   const grid = ticks.map((v) => `<line class="grid" x1="0" x2="${W - pr + 6}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${W}" y="${Y(v) + 4}" text-anchor="end">${axisEur(v)}</text>`).join("");
   const projY = Y(projEnd);
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo disponibile del ciclo: ora ${formatValuta(bal[dayN])}, a fine ciclo stimato ${formatValuta(projEnd)}">
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo disponibile del ciclo: ora ${formatValuta(bal[dayN])}, a fine ciclo stimato ${formatValuta(projEnd)}${dayN < n ? `, tra ${formatValuta(projLo)} e ${formatValuta(projHi)}` : ""}">
       <defs><linearGradient id="lcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
       ${grid}
       ${start > 0 ? `<line class="ideal" x1="${X(0)}" y1="${Y(start)}" x2="${X(n)}" y2="${Y(0)}"/>` : ""}
       <path d="${d}L${last[0].toFixed(1)} ${Y(lo)}L${X(0)} ${Y(lo)}Z" fill="url(#lcg)" style="color:var(--series)"/>
       <path class="ln" d="${d}"/>
+      ${dayN < n ? `<path class="band${bad ? " bad" : ""}" d="M${last[0].toFixed(1)} ${last[1].toFixed(1)}L${X(n).toFixed(1)} ${Y(projHi).toFixed(1)}L${X(n).toFixed(1)} ${Y(projLo).toFixed(1)}Z"/>` : ""}
       ${dayN < n ? `<line class="proj${bad ? " bad" : ""}" x1="${last[0]}" y1="${last[1]}" x2="${X(n)}" y2="${projY}"/><circle class="pend${bad ? " bad" : ""}" cx="${X(n)}" cy="${projY}" r="4"/>` : ""}
       <circle class="now-pulse" cx="${last[0]}" cy="${last[1]}" r="5"/><circle class="now" cx="${last[0]}" cy="${last[1]}" r="5"/>
       <text class="ax" x="${X(0)}" y="${H - 6}">${shortLabel(fin.cycle.start, 0)}</text>
@@ -74,7 +79,7 @@ export function drawBalance(els, fin) {
       els.value.textContent = "";
       els.sub.innerHTML = dayN >= n
         ? `Ciclo concluso con <b class="${projEnd < 0 ? "neg" : ""}">${formatValuta(projEnd)}</b>`
-        : projEnd >= 0 ? `A fine ciclo ≈ <b>${formatValuta(projEnd)}</b> avanzati, a questo ritmo` : `A fine ciclo ≈ <b class="neg">${formatValuta(projEnd)}</b> a questo ritmo`;
+        : `A fine ciclo ${projEnd >= 0 ? "avanzano" : "mancano"} circa <b class="${projEnd < 0 ? "neg" : ""}">${euros(Math.abs(projEnd))}</b> <span class="rng">(da ${euros(projLo)} a ${euros(projHi)})</span>`;
       return;
     }
     const h = head(i);

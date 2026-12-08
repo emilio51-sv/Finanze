@@ -131,9 +131,17 @@
             <p class="tile-v v money" id="val-ritmo-spesa" data-live>—</p><p class="tile-n" id="val-ritmo-dettaglio">—</p>
           </article>
 
-          <article class="glass card tile">
-            <div class="tile-h"><h2>Spesa prevista</h2></div>
-            <p class="tile-v v money" id="forecast-end" data-live>—</p><p class="tile-n">a fine ciclo</p>
+          <article class="glass card tile w2 t-fc" id="tile-forecast" data-s="ok" aria-labelledby="fc-k">
+            <div class="tile-h"><h2 id="fc-k">Spesa prevista a fine ciclo</h2><span class="fc-chip" id="fc-chip"><i aria-hidden="true"></i><span id="fc-chip-t">In linea</span></span></div>
+            <p class="tile-v money" id="fc-v" data-live>—</p>
+            <p class="tile-n money fc-n" id="fc-n">—</p>
+            <div class="fc-bar" id="fc-bar" role="img" aria-label="">
+              <span class="fc-sp" id="fc-sp"></span><span class="fc-rg" id="fc-rg"></span><span class="fc-pt" id="fc-pt"></span><span class="fc-lim" id="fc-lim"></span>
+            </div>
+            <div class="fc-legend money" aria-hidden="true"><span id="fc-l-spent">spesi —</span><span id="fc-l-budget">spendibile —</span></div>
+            <div class="fc-foot">
+              <button type="button" class="tile-link" id="btn-fc-how" aria-haspopup="dialog">Come è calcolata<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
           </article>
 
           <article class="glass card tile w2 t-cats" id="section-spese-categoria">
@@ -537,6 +545,15 @@
     </header>
     <div id="summary-body"></div>
     <button type="button" class="btn btn-primary btn-block" id="btn-summary-ok" style="margin-top:14px">Ho capito</button>
+  </section>
+
+  <section id="modal-forecast" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-forecast-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-forecast-title">Come è calcolata la previsione</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div id="forecast-body"></div>
   </section>
 
   <!-- TOAST -->
