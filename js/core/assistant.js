@@ -45,7 +45,8 @@ export function buildAiContext(data, now) {
   const last3 = snaps.slice(-3);
   const liq = estimateLiquidity(data.settings?.liquidity, data.cycleSnapshots);
   const living = monthlyLivingCostCents(data.cycleSnapshots, fin);
-  const fund = liq ? emergencyFund(liq.cents, living.cents) : null;
+  const fundTarget = data.settings?.emergencyMonths || 3;
+  const fund = liq ? emergencyFund(liq.cents, living.cents, fundTarget) : null;
   const rate = savingRateSummary(data.cycleSnapshots, fin);
 
   /* movimenti del ciclo in corso e di quello prima, i più recenti per primi: per i cicli più vecchi bastano i totali */
@@ -89,6 +90,8 @@ export function buildAiContext(data, now) {
     spesa_mensile_tipo_fisse: euro(fin.monthlyFixedCents),
     spesa_mensile_tipo_variabili: euro(living.cents - (fin.monthlyFixedCents || 0)),
     mesi_coperti: fund ? Math.round(fund.months * 10) / 10 : null,
+    fondo_emergenza_obiettivo_mesi: fundTarget,
+    fondo_emergenza_mancante: fund ? euro(fund.missingCents) : null,
     tasso_risparmio: rate.avg == null ? null : Math.round(rate.avg * 100) / 100,
     cicli_chiusi: recent.map((s, i) => {
       const saving = s.monthlySavingCents || 0;

@@ -10,6 +10,7 @@ import { parseAmountInput } from "../data/validate.js";
 import { goalElement, recurringElement } from "./items.js";
 import { renderLimits } from "./limits.js";
 import { renderSalary } from "./menu.js";
+import { renderFondo } from "./fondo.js";
 
 const CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>`;
 
@@ -109,6 +110,7 @@ export function renderFisseView() {
   renderPlanSummary();
   renderSalary();
   renderSaving();
+  renderFondo();
   const recList = $("#recurring-list");
   recList.innerHTML = "";
   const recs = store.data.recurring || [];

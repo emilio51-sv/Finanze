@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { cycleSavingRate, savingRateSummary, monthlyLivingCostCents, emergencyFund, estimateLiquidity } from "../js/core/kpi.js";
+import { cycleSavingRate, savingRateSummary, monthlyLivingCostCents, emergencyFund, estimateLiquidity, monthlyGrowthCents, monthsToTarget } from "../js/core/kpi.js";
 import { migrate } from "../js/data/migrate.js";
 import { SCHEMA_VERSION } from "../js/data/schema.js";
 import { NOW } from "./fixtures.js";
@@ -48,6 +48,32 @@ describe("fondo di emergenza", () => {
     assert.equal(emergencyFund(435000, 145000).status, "ok");
     assert.equal(emergencyFund(870000, 145000).status, "good");
     assert.equal(emergencyFund(100, 0), null);
+  });
+
+  test("obiettivo scelto in mesi: quanto serve e quanto manca", () => {
+    const f = emergencyFund(140000, 53200, 6);
+    assert.equal(f.targetMonths, 6);
+    assert.equal(f.targetCents, 319200);
+    assert.equal(f.missingCents, 179200);
+    assert.equal(f.reached, false);
+    assert.equal(emergencyFund(140000, 53200).missingCents, 19600);
+    assert.equal(emergencyFund(200000, 53200, 3).reached, true);
+    assert.equal(emergencyFund(-5000, 53200).missingCents, 159600);
+  });
+
+  test("di quanto cresce il conto in un mese e quando arrivi", () => {
+    const withSaving = SNAPS.map((x) => ({ ...x, monthlySavingCents: 20000 }));
+    assert.deepEqual(monthlyGrowthCents(withSaving, 20000), { cents: Math.round((35000 + 5000 + 65000) / 3), fromCycles: 3 });
+    assert.deepEqual(monthlyGrowthCents([], 15000), { cents: 15000, fromCycles: 0 });
+    assert.equal(monthsToTarget(19600, 15000), 2);
+    assert.equal(monthsToTarget(0, 0), 0);
+    assert.equal(monthsToTarget(19600, -100), null);
+  });
+
+  test("migrazione v18: obiettivo del fondo a 3 mesi, valori non validi tornano a 3", () => {
+    assert.equal(migrate({ version: 17, settings: { payrollPayments: [] } }, NOW).data.settings.emergencyMonths, 3);
+    assert.equal(migrate({ version: 18, settings: { payrollPayments: [], emergencyMonths: 6 } }, NOW).data.settings.emergencyMonths, 6);
+    assert.equal(migrate({ version: 18, settings: { payrollPayments: [], emergencyMonths: 40 } }, NOW).data.settings.emergencyMonths, 3);
   });
 });
 

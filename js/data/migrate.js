@@ -11,6 +11,7 @@ import {
 import { isDateString } from "../core/dates.js";
 import { isValidCents } from "../core/money.js";
 import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot, checkNetWorth } from "./validate.js";
+import { EMERGENCY_TARGETS } from "../core/kpi.js";
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -86,7 +87,9 @@ const STEPS = [
     const last = (Array.isArray(p.netWorth) ? p.netWorth : []).filter((e) => isObj(e) && isDateString(e.date) && isValidCents(e.liquidityCents, { allowZero: true }))
       .sort((a, b) => a.date.localeCompare(b.date)).pop();
     return { ...p, settings: { ...p.settings, liquidity: last ? { cents: last.liquidityCents, date: last.date } : null } };
-  } }
+  } },
+  /* v18: obiettivo del fondo di emergenza, 3 mesi di spese */
+  { to: 18, run: (p) => ({ ...p, settings: { ...p.settings, emergencyMonths: 3 } }) }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -172,6 +175,7 @@ export function normalize(p) {
   const br = isObj(settings.backupReminder) ? settings.backupReminder : {};
   const lq = settings.liquidity;
   settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date } : null;
+  if (!EMERGENCY_TARGETS.includes(settings.emergencyMonths)) settings.emergencyMonths = 3;
   settings.backupReminder = { enabled: br.enabled !== false, snoozeUntil: isDateString(br.snoozeUntil) ? br.snoozeUntil : null };
   const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected, ...nw.rejected];
   return {

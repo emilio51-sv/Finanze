@@ -1139,3 +1139,27 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .ai-steps a, .ai-code a { color: var(--acc-t); }
 .ai-steps code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; background: var(--field); padding: 1px 5px; border-radius: 5px; }
 .ai-code .card-note { margin: 0; }
+
+/* Fondo di emergenza (Piano): mesi coperti, barra a un segmento per mese, conto in tre righe */
+.ef-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.ef-big { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+.ef-big span { font-size: calc(44px * var(--ts)); font-weight: var(--num, 600); letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ef-big small { font-size: calc(14px * var(--ts)); color: var(--ink2); font-weight: 500; }
+.ef-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 16px; }
+.ef-bar i { position: relative; height: 10px; border-radius: 5px; background: var(--field); overflow: hidden; }
+.ef-bar i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ink); transform: scaleX(var(--p)); transform-origin: left; transition: transform .7s var(--ease); }
+.ef-scale { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 6px; }
+.ef-scale span[data-min] { color: var(--ink2); font-weight: 600; white-space: nowrap; }
+.ef-scale span { text-align: right; font-size: calc(11.5px * var(--ts)); color: var(--ink3); font-variant-numeric: tabular-nums; }
+.ef-rows { margin: 14px 0 0; padding-top: 4px; border-top: .5px solid var(--line); }
+.ef-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: .5px solid var(--line); }
+.ef-rows dt { font-size: calc(15px * var(--ts)); color: var(--ink); }
+.ef-rows dt small { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 1px; }
+.ef-rows dd { margin: 0; font-size: calc(17px * var(--ts)); font-weight: var(--num, 600); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ef-rows .ef-miss dt, .ef-rows .ef-miss dd { font-weight: 600; }
+.ef-path { align-items: flex-start; margin-top: 12px; font-size: calc(14px * var(--ts)); line-height: 1.4; color: var(--ink); }
+.ef-path svg { margin-top: 2px; color: var(--sf); }
+.ef-path .sv-link { margin: 2px 0 -10px; }
+.ef-foot { font-size: calc(12.5px * var(--ts)); color: var(--ink3); line-height: 1.45; margin: 12px 0 0; }
+.ef-empty p, p.ef-empty { font-size: calc(14px * var(--ts)); color: var(--ink2); line-height: 1.45; margin: 4px 0 12px; }
+@media (prefers-reduced-motion: reduce) { .ef-bar i::after { transition: none; } }

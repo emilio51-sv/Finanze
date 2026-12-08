@@ -255,6 +255,12 @@
           <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Risparmi accantonati · avanzi dei cicli conclusi</span><b class="money" id="val-risparmi-accantonati">0,00 €</b></div></div>
         </article>
 
+        <article class="glass card ef-card" id="sub-fondo" style="margin-top:12px" aria-labelledby="ef-title">
+          <div class="card-h"><h2 id="ef-title">Fondo di emergenza</h2><button type="button" class="link-btn" id="btn-open-fondo">Obiettivo</button></div>
+          <p class="card-note">I soldi per vivere qualche mese senza stipendio, se succede un imprevisto. Stanno sul conto, pronti da usare.</p>
+          <div id="ef-body"></div>
+        </article>
+
         <article class="glass card" id="sub-fisse" style="margin-top:12px">
           <div class="card-h"><h2>Spese fisse</h2><button type="button" class="link-btn" id="btn-open-recurring-modal">Aggiungi</button></div>
           <p class="card-note">Rate, abbonamenti e spese annuali, accantonati a quote mensili.</p>
@@ -623,6 +629,29 @@
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-liq">Togli</button>
         <button type="submit" class="btn btn-primary">Salva</button>
       </div>
+    </form>
+  </section>
+
+  <!-- ================= FOGLIO OBIETTIVO DEL FONDO ================= -->
+  <section id="modal-fondo" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-fondo-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-fondo-title">Obiettivo del fondo</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <form id="form-fondo" novalidate>
+      <fieldset class="field" style="border:0;padding:0;margin:0">
+        <legend class="label">Quanti mesi di spese vuoi coprire</legend>
+        <div class="seg ef-seg" style="--n:4" id="ef-months">
+          <label><input type="radio" name="ef-months" value="3"><span>3 mesi</span></label>
+          <label><input type="radio" name="ef-months" value="4"><span>4 mesi</span></label>
+          <label><input type="radio" name="ef-months" value="5"><span>5 mesi</span></label>
+          <label><input type="radio" name="ef-months" value="6"><span>6 mesi</span></label>
+        </div>
+      </fieldset>
+      <p class="field-h">Di solito si consigliano 3 mesi con uno stipendio fisso e 6 se il reddito cambia da un mese all'altro o se qualcuno dipende da te.</p>
+      <p class="hint money" id="ef-hint" aria-live="polite"></p>
+      <div class="btn-row"><button type="submit" class="btn btn-primary">Salva</button></div>
     </form>
   </section>
 
