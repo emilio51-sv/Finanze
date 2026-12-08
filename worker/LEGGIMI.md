@@ -49,5 +49,5 @@ La chiave privata resta in `worker/.chiavi.json`, che git ignora: non condivider
 ## Note
 
 - Se cambi telefono o revochi le notifiche, il server cancella da solo l'iscrizione scaduta.
-- Il promemoria arriva senza contenuto: il testo lo scrive il service worker dell'app.
+- Il promemoria arriva senza contenuto: il testo (con il ritmo del ciclo) lo scrive il service worker dell'app, dai dati che restano sul telefono.
 - Costo: il piano gratuito di Workers e KV basta ampiamente per un utente.

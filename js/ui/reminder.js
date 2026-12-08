@@ -1,12 +1,14 @@
 /**
  * Promemoria serale con notifica push (vedi worker/LEGGIMI.md).
  * L'app si iscrive al server con l'ora scelta e, quando registri una spesa oggi, gli dice solo
- * "oggi ho registrato" (la data), così stasera il promemoria non arriva. Nessun importo lascia il telefono.
+ * "oggi ho registrato" (la data), così stasera il promemoria non arriva. Nessun importo lascia il telefono:
+ * il testo col ritmo del ciclo lo scrive il service worker da un riepilogo salvato qui (js/core/notifica.js).
  */
 import { $ } from "./dom.js";
 import { ctx } from "./context.js";
 import { PUSH_SERVER_URL, VAPID_PUBLIC_KEY } from "../config.js";
 import { toLocalDateString } from "../core/dates.js";
+import "../core/notifica.js";
 
 const configured = () => Boolean(PUSH_SERVER_URL && VAPID_PUBLIC_KEY);
 const supported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -61,6 +63,7 @@ async function enable() {
   const endpoint = await subscribe(hour);
   store.setSetting("reminder", { ...store.data.settings.reminder, enabled: true, hour, endpoint });
   if (todayLogged()) notifyLogged();
+  ctx.actions.renderAll();
   actions.showToast(`Promemoria attivo alle ${hour}:00`);
 }
 
@@ -87,6 +90,20 @@ export function notifyLogged() {
   const r = ctx.store.data.settings.reminder;
   if (!r.enabled || !r.endpoint || !configured()) return;
   post("/logged", { endpoint: r.endpoint, date: toLocalDateString(new Date()) }).catch(() => {});
+}
+
+/**
+ * Riepilogo del ciclo per il testo della notifica: lo legge il service worker la sera.
+ * Resta sul telefono (Cache API), si riscrive solo quando cambia.
+ */
+let lastSummary = null;
+export function saveNightlySummary(fin, quota, now) {
+  if (!ctx.store.data.settings.reminder.enabled || !("caches" in window)) return;
+  const N = globalThis.APEX_NOTIFICA;
+  const json = JSON.stringify(N.snapshot(fin, quota, now));
+  if (json === lastSummary) return;
+  lastSummary = json;
+  caches.open(N.CACHE).then((c) => c.put(N.KEY, new Response(json, { headers: { "Content-Type": "application/json" } }))).catch(() => { lastSummary = null; });
 }
 
 export function initReminder() {

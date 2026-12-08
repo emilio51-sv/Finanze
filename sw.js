@@ -4,7 +4,8 @@
  * del contenuto dei file, così ogni modifica scarica il nuovo insieme per intero e mai mescolato
  * con quello precedente. Un test fallisce se questo file non è aggiornato.
  */
-const CACHE = "apex-7e444b87aade";
+const CACHE = "apex-7fffe6d9728b";
+importScripts("./js/core/notifica.js");
 const ASSETS = [
   "./",
   "./index.html",
@@ -22,6 +23,7 @@ const ASSETS = [
   "./js/core/goals.js",
   "./js/core/kpi.js",
   "./js/core/money.js",
+  "./js/core/notifica.js",
   "./js/core/recurring.js",
   "./js/core/summary.js",
   "./js/core/voice.js",
@@ -79,7 +81,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE && k !== self.APEX_NOTIFICA.CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -93,10 +95,14 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   /* 1 sull'icona finché non apri l'app (js/ui/badge.js lo toglie) */
   const badge = "setAppBadge" in self.navigator ? self.navigator.setAppBadge(1).catch(() => {}) : Promise.resolve();
-  e.waitUntil(Promise.all([badge, self.registration.showNotification("Fine giornata", {
-    body: "Tutto in ordine? Controlla le spese di oggi.",
+  /* testo col ritmo del ciclo, dal riepilogo che l'app lascia sul telefono (js/core/notifica.js) */
+  const N = self.APEX_NOTIFICA;
+  const text = caches.open(N.CACHE).then((c) => c.match(N.KEY)).then((r) => (r ? r.json() : null))
+    .then((s) => N.message(s, new Date())).catch(() => N.FALLBACK);
+  e.waitUntil(Promise.all([badge, text.then(({ title, body }) => self.registration.showNotification(title, {
+    body,
     tag: "promemoria-serale"
-  })]));
+  }))]));
 });
 
 self.addEventListener("notificationclick", (e) => {

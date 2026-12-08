@@ -4,6 +4,7 @@
  */
 import { test, expect } from "@playwright/test";
 import { richData, NOW } from "../fixtures.js";
+import { migrate } from "../../js/data/migrate.js";
 
 const KEY = "finanze_pwa_master_v3";
 
@@ -145,6 +146,29 @@ test("funziona offline dopo la prima apertura", async ({ page, context }) => {
   await page.reload();
   await expect(page.locator("#header-date")).toContainText("novembre");
   await openMovimenti(page);
+});
+
+test("promemoria attivo: la notifica serale scrive il ritmo del ciclo", async ({ page, context }) => {
+  /* dati già migrati con il promemoria acceso, come su un telefono che l'ha attivato */
+  const data = migrate(richData(), NOW).data;
+  data.settings.reminder = { ...data.settings.reminder, enabled: true };
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(data)]);
+  await page.goto("./");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  /* l'app lascia il riepilogo sul telefono... */
+  await expect.poll(() => page.evaluate(async () => {
+    const r = await (await caches.open("riepilogo-notifica")).match("./riepilogo-notifica.json");
+    return r ? (await r.json()).date : null;
+  })).toBe("2026-11-28");
+  /* ...e il service worker ne ricava il testo */
+  const sw = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker");
+  const msg = await sw.evaluate(async () => {
+    const N = self.APEX_NOTIFICA;
+    const s = await (await (await caches.open(N.CACHE)).match(N.KEY)).json();
+    return N.message(s, new Date(2026, 10, 28, 21));
+  });
+  expect(msg.title).toMatch(/^Sei (in anticipo di \d|\d.* sopra il previsto|in linea)/);
 });
 
 test("switch: un tocco sulla riga o sulla levetta basta", async ({ page }) => {

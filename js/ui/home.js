@@ -19,6 +19,7 @@ import { computeForecast, forecastHistory } from "../core/forecast.js";
 import { renderForecast } from "./forecast.js";
 import { upcomingDues, isAutoPosted } from "../core/recurring.js";
 import { toLocalDateString } from "../core/dates.js";
+import { saveNightlySummary } from "./reminder.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -171,6 +172,7 @@ export function renderHome() {
   const fin = computeFinancials(store.data, now);
   const q = computeTodayQuota(fin, now);
   renderHero(q, fin, now);
+  saveNightlySummary(fin, q, now);
 
   const fc = computeForecast(fin, forecastHistory(store.data, fin.cycle), now);
   drawBalance({ plot: $("#lc"), value: $("#lc-v"), sub: $("#lc-s") }, fin, fc);
