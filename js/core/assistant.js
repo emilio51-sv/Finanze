@@ -163,6 +163,29 @@ export function spendSummary(days, credit, today) {
 }
 
 /** Dollari leggibili: sotto 1 $ con tre decimali (le singole risposte costano frazioni di centesimo). */
+/* Stime iniziali, prima di avere risposte vere: contesto tipo con prompt in cache (vedi PANORAMICA). */
+export const COST_ESTIMATE_MICROS = { domanda: 400, consiglio: 12000 };
+
+/**
+ * Costo tipico di una risposta: la media misurata su questo telefono, o la stima se non ce ne sono ancora.
+ * Con il credito rimasto dice anche quante risposte di quel tipo ci stanno.
+ * @returns {{ micros: number, measured: number, perCredit: number|null }}
+ */
+export function costProfile(stat, kind, residualCents = null) {
+  const measured = stat && stat.n > 0 ? stat.n : 0;
+  const micros = measured ? stat.micros / stat.n : COST_ESTIMATE_MICROS[kind];
+  const perCredit = residualCents != null && residualCents > 0 && micros > 0 ? Math.floor((residualCents * 10000) / micros) : null;
+  return { micros, measured, perCredit };
+}
+
+/** Dollari da milionesimi, leggibili anche quando sono pochissimi: 0,0004 $, 0,012 $, 1,25 $. */
+export function formatMicroDollars(micros) {
+  const v = Math.max(0, micros) / 1e6;
+  if (v === 0) return "0 $";
+  const digits = v < 0.001 ? 4 : v < 1 ? 3 : 2;
+  return `${v.toLocaleString("it-IT", { minimumFractionDigits: Math.min(digits, 2), maximumFractionDigits: digits })} $`;
+}
+
 export function formatDollars(cents) {
   const v = cents / 100;
   const digits = Math.abs(v) < 1 && v !== 0 ? 3 : 2;

@@ -1120,6 +1120,14 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .ai-chat small { font-size: calc(13px * var(--ts)); color: var(--ink3); }
 .ai-del { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--ink3); flex: none; }
 .ai-del svg { width: 19px; height: 19px; }
+.ai-costs { display: grid; gap: 8px; margin: 12px 0 4px; padding-top: 12px; border-top: .5px solid var(--line); }
+.ai-cost { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ai-cost > span { display: grid; gap: 1px; }
+.ai-cost > span:last-child { text-align: right; }
+.ai-cost b { font-size: calc(15px * var(--ts)); font-weight: 500; }
+.ai-cost > span:last-child b { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.ai-cost small { font-size: calc(12.5px * var(--ts)); color: var(--ink3); }
+.ai-costs .card-note { margin: 2px 0 0; }
 .ai-credit-form { display: flex; align-items: flex-end; gap: 10px; margin-top: 12px; }
 .ai-credit-form .field { flex: 1; }
 .ai-credit-form .btn { min-height: 48px; border-radius: 24px; }

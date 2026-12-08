@@ -9,11 +9,11 @@
 import { $, $$, prefersReducedMotion } from "./dom.js";
 import { ctx } from "./context.js";
 import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
-import { readAiAccess, writeAiAccess, readSpend, addSpend } from "../data/assistant-access.js";
+import { readAiAccess, writeAiAccess, readSpend, addSpend, readCostStats, addCostStat } from "../data/assistant-access.js";
 import { createAiClient, looksLikeKey } from "../data/ai-client.js";
 import { answer, toApiMessages } from "../core/assistant-ai.js";
 import { readChats, writeChats, chatTitle } from "../data/assistant-chats.js";
-import { buildAiContext, historyForServer, proposalToTx, describeReply, richText, partialRichText, spendSummary, formatDollars } from "../core/assistant.js";
+import { buildAiContext, historyForServer, proposalToTx, describeReply, richText, partialRichText, spendSummary, formatDollars, costProfile, formatMicroDollars } from "../core/assistant.js";
 import { parseEuroToCents } from "../core/money.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
@@ -58,11 +58,27 @@ export function renderAssistantButton() {
 }
 
 /* ---------- credito dell'API (solo nel Menu, solo con il codice) ---------- */
+function renderCosts(residualCents) {
+  const st = readCostStats();
+  const q = costProfile(st.domanda, "domanda", residualCents);
+  const a = costProfile(st.consiglio, "consiglio", residualCents);
+  const nLabel = (p) => (p.measured ? `media di ${p.measured} ${p.measured === 1 ? "risposta" : "risposte"}` : "stima");
+  $("#ai-cost-q").textContent = `${q.measured ? "" : "circa "}${formatMicroDollars(q.micros)}`;
+  $("#ai-cost-q-n").textContent = nLabel(q);
+  $("#ai-cost-a").textContent = `${a.measured ? "" : "circa "}${formatMicroDollars(a.micros)}`;
+  $("#ai-cost-a-n").textContent = nLabel(a);
+  const n = (v) => v.toLocaleString("it-IT");
+  $("#ai-cost-fit").textContent = q.perCredit != null
+    ? `Con il credito rimasto fai circa ${n(q.perCredit)} domande, oppure ${n(a.perCredit)} consigli. Dal secondo messaggio di una chat costano meno: prompt e dati sono già in memoria.`
+    : "Il consiglio costa di più perché ragiona Sonnet, un modello più capace. Dal secondo messaggio di una chat si spende meno: prompt e dati sono già in memoria.";
+}
+
 function renderCredit() {
   const access = readAiAccess();
   if (!access) return;
   const today = toLocalDateString(new Date());
   const sum = spendSummary(readSpend(), access.credit, today);
+  renderCosts(access.credit ? sum.residualCents : null);
   $("#ai-spent-month").textContent = formatDollars(sum.monthCents);
   const res = $("#ai-residual");
   if (!access.credit) {
@@ -392,6 +408,7 @@ async function send(text) {
       context: buildAiContext(ctx.store.data, new Date())
     }, { onText: (t) => tw.push(t) });
     addSpend(toLocalDateString(new Date()), reply.costMicros);
+    addCostStat(reply.kind === "consiglio" ? "consiglio" : "domanda", reply.costMicros);
     const item = { role: "assistant", reply };
     chat.items.push({ role: "user", text: q }, item);
     chat.updatedAt = Date.now();
