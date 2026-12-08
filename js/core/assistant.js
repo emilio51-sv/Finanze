@@ -117,6 +117,13 @@ export function richText(text) {
     .map((p) => `<p>${p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</p>`).join("");
 }
 
+/** Come richText, per un testo ancora a metà: un grassetto aperto si chiude subito, senza asterischi a vista. */
+export function partialRichText(text) {
+  const t = String(text || "");
+  const open = (t.match(/\*\*/g) || []).length % 2 === 1;
+  return richText(open ? (t.endsWith("**") ? t.slice(0, -2) : t + "**") : t.replace(/\*$/, ""));
+}
+
 /**
  * Spesa stimata dell'assistente dai costi per giorno del server (milionesimi di dollaro, date UTC).
  * Con il credito caricato ({ cents, date } in centesimi di dollaro) calcola anche il residuo stimato.

@@ -6,14 +6,14 @@
  * Senza chiave non cambia niente. Il tasto ✦ in alto a destra compare solo con la chiave.
  * Le spese proposte si salvano solo dopo il tocco su Registra.
  */
-import { $, $$ } from "./dom.js";
+import { $, $$, prefersReducedMotion } from "./dom.js";
 import { ctx } from "./context.js";
 import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
 import { readAiAccess, writeAiAccess, readSpend, addSpend } from "../data/assistant-access.js";
 import { createAiClient, looksLikeKey } from "../data/ai-client.js";
 import { answer, toApiMessages } from "../core/assistant-ai.js";
 import { readChats, writeChats, chatTitle } from "../data/assistant-chats.js";
-import { buildAiContext, historyForServer, proposalToTx, describeReply, richText, spendSummary, formatDollars } from "../core/assistant.js";
+import { buildAiContext, historyForServer, proposalToTx, describeReply, richText, partialRichText, spendSummary, formatDollars } from "../core/assistant.js";
 import { parseEuroToCents } from "../core/money.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
@@ -167,6 +167,46 @@ function renderChat() {
 /* ---------- conversazione ---------- */
 function log() { return $("#ai-log"); }
 function scrollDown() { const l = log(); l.scrollTop = l.scrollHeight; }
+/* segue il testo che si scrive solo se chi legge è già in fondo */
+function keepBottom() { const l = log(); if (l.scrollHeight - l.scrollTop - l.clientHeight < 90) l.scrollTop = l.scrollHeight; }
+
+/* Fa comparire il testo in arrivo con un ritmo costante: i pezzi dell'API arrivano a scatti,
+   qui escono pochi caratteri per fotogramma, in base al tempo e non alla frequenza dello schermo. */
+function typewriter(el) {
+  let target = "", shown = 0, raf = 0, done = null, last = 0;
+  const rm = prefersReducedMotion();
+  const paint = () => { el.innerHTML = partialRichText(target.slice(0, shown)); keepBottom(); };
+  const tick = (now) => {
+    raf = 0;
+    const left = target.length - shown;
+    if (left <= 0) { last = 0; if (done) { done(); done = null; } return; }
+    const dt = last ? Math.min(64, now - last) : 16;
+    last = now;
+    /* almeno 60 caratteri al secondo; con molto testo in attesa accelera e lo recupera in meno di un secondo */
+    shown += Math.max(1, Math.round(dt * Math.max(0.06, left / 300)));
+    paint();
+    raf = requestAnimationFrame(tick);
+  };
+  return {
+    get started() { return target.length > 0; },
+    push(t) {
+      if (!target) el.classList.remove("ai-wait");
+      target += t;
+      if (rm) { shown = target.length; paint(); } else if (!raf) raf = requestAnimationFrame(tick);
+    },
+    finish() {
+      return new Promise((res) => {
+        if (rm || shown >= target.length) { res(); return; }
+        done = res;
+        setTimeout(() => { if (done) { done(); done = null; } }, 4000); /* app in background: niente attese infinite */
+      });
+    },
+    stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+  };
+}
+
+/* gli elementi aggiunti da qui in poi entrano con una dissolvenza */
+function fadeInFrom(count) { [...log().children].slice(count).forEach((n) => n.classList.add("ai-new")); }
 
 function renderHello() {
   log().innerHTML = `<div class="ai-hello"><h3>Ciao.<br>Cosa ti serve?</h3><p>Scrivi una spesa come la diresti a voce, o fai una domanda sui tuoi soldi.</p>
@@ -320,22 +360,35 @@ async function send(text) {
   }
   const chat = current;
   const history = toApiMessages(historyForServer([...turnsOf(chat), { role: "user", text: q }]));
-  const typing = addText(`<span class="ai-typing" aria-label="Sto scrivendo"><i></i><i></i><i></i></span>`);
+  const typing = addText(`<span class="ai-typing" aria-label="Sto scrivendo"><i></i><i></i><i></i></span>`, "ai-wait");
+  [typing.previousElementSibling, typing].forEach((n) => n && n.classList.add("ai-new"));
   scrollDown();
+  const tw = typewriter(typing);
   try {
     const reply = await answer(createAiClient(access.apiKey), {
       about: access.about,
       messages: history,
       context: buildAiContext(ctx.store.data, new Date())
-    });
+    }, { onText: (t) => tw.push(t) });
     addSpend(toLocalDateString(new Date()), reply.costMicros);
-    typing.remove();
     const item = { role: "assistant", reply };
     chat.items.push({ role: "user", text: q }, item);
     chat.updatedAt = Date.now();
     persist();
-    if (current === chat && view === "chat") renderReply(item);
+    if (current === chat && view === "chat" && typing.isConnected) {
+      if (reply.kind === "testo" && tw.started) {
+        await tw.finish();
+        typing.innerHTML = richText(reply.text);
+      } else {
+        tw.stop();
+        const at = [...log().children].indexOf(typing);
+        typing.remove();
+        renderReply(item);
+        fadeInFrom(at);
+      }
+    } else { tw.stop(); typing.remove(); }
   } catch (e) {
+    tw.stop();
     typing.remove();
     if (!chat.items.length) { chats = chats.filter((c) => c !== chat); if (current === chat) current = null; }
     addText(`<p>${esc(errorText(e))}</p>`, "ai-err");

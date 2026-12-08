@@ -304,3 +304,74 @@ describe("prompt del consulente", () => {
     assert.match(ADVICE_SYSTEM, /Non nominare prodotti/);
   });
 });
+
+describe("risposte che si scrivono mentre arrivano", () => {
+  const sse = (events) => events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join("");
+  const textEvents = [
+    { type: "message_start", message: { id: "m", model: "claude-haiku-5-5", role: "assistant", content: [], usage: { input_tokens: 6000, output_tokens: 1 } } },
+    { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+    { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Hai speso " } },
+    { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "**412 €**." } },
+    { type: "content_block_stop", index: 0 },
+    { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 300 } },
+    { type: "message_stop" }
+  ];
+
+  test("ricompone testo e strumenti dagli eventi", async () => {
+    const { sseMessage } = await import("../js/data/ai-client.js");
+    const acc = sseMessage();
+    const seen = [];
+    sse(textEvents).split("\n\n").forEach((c) => acc.feed(c, (t) => seen.push(t)));
+    const m = acc.message();
+    assert.deepEqual(seen, ["Hai speso ", "**412 €**."]);
+    assert.equal(m.content[0].text, "Hai speso **412 €**.");
+    assert.equal(m.stop_reason, "end_turn");
+    assert.deepEqual(m.usage, { input_tokens: 6000, output_tokens: 300 });
+
+    const tool = sseMessage();
+    sse([
+      { type: "message_start", message: { model: "claude-haiku-5-5", content: [], usage: { input_tokens: 10 } } },
+      { type: "content_block_start", index: 0, content_block: { type: "tool_use", id: "t", name: "proponi_movimenti", input: {} } },
+      { type: "content_block_delta", index: 0, delta: { type: "input_json_delta", partial_json: '{"testo":"Ecco","movi' } },
+      { type: "content_block_delta", index: 0, delta: { type: "input_json_delta", partial_json: 'menti":[]}' } },
+      { type: "content_block_stop", index: 0 },
+      { type: "message_delta", delta: { stop_reason: "tool_use" }, usage: { output_tokens: 20 } }
+    ]).split("\n\n").forEach((c) => tool.feed(c));
+    assert.deepEqual(tool.message().content[0].input, { testo: "Ecco", movimenti: [] });
+  });
+
+  test("errore a metà flusso e flusso spezzato in pezzi qualsiasi", async () => {
+    const { sseMessage, createAiClient, AiError } = await import("../js/data/ai-client.js");
+    const acc = sseMessage();
+    assert.throws(() => acc.feed(`data: ${JSON.stringify({ type: "error", error: { type: "overloaded_error", message: "Overloaded" } })}`), (e) => e instanceof AiError && e.status === 529);
+    const raw = new TextEncoder().encode(sse(textEvents).replace(/\n/g, "\r\n"));
+    const body = new ReadableStream({ start(c) { for (let i = 0; i < raw.length; i += 7) c.enqueue(raw.slice(i, i + 7)); c.close(); } });
+    let sent = null;
+    const client = createAiClient("sk-ant-api03-abcdefghijklmnopqrstuv", async (url, init) => { sent = JSON.parse(init.body); return { ok: true, status: 200, body }; });
+    const parts = [];
+    const m = await client.messages.stream({ model: "claude-haiku-5-5" }, (t) => parts.push(t));
+    assert.equal(sent.stream, true);
+    assert.equal(parts.join(""), "Hai speso **412 €**.");
+    assert.equal(m.content[0].text, "Hai speso **412 €**.");
+  });
+
+  test("answer usa lo streaming solo se c'è chi ascolta", async () => {
+    const calls = [];
+    const msg = { model: "claude-haiku-5-5", stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: "text", text: "ok" }] };
+    const client = { messages: { create: async () => { calls.push("create"); return msg; }, stream: async (p, on) => { calls.push("stream"); on("ok"); return msg; } } };
+    const req = { messages: [{ role: "user", content: "a" }], context: { oggi: "2026-12-08", categorie: [] } };
+    const got = [];
+    assert.equal((await answer(client, req, { onText: (t) => got.push(t) })).text, "ok");
+    await answer(client, req);
+    assert.deepEqual(calls, ["stream", "create"]);
+    assert.deepEqual(got, ["ok"]);
+  });
+
+  test("testo a metà: niente asterischi a vista", async () => {
+    const { partialRichText } = await import("../js/core/assistant.js");
+    assert.equal(partialRichText("Hai speso **41"), "<p>Hai speso <b>41</b></p>");
+    assert.equal(partialRichText("Hai speso **"), "<p>Hai speso</p>");
+    assert.equal(partialRichText("Hai speso *"), "<p>Hai speso</p>");
+    assert.equal(partialRichText("**412 €** ok"), "<p><b>412 €</b> ok</p>");
+  });
+});
