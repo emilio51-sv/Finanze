@@ -4,7 +4,7 @@
  *
  * Si manda solo quello che serve per rispondere: numeri del ciclo in corso, spese fisse, obiettivi,
  * soldi sul conto, i cicli chiusi degli ultimi 6 mesi (col nome del mese e quanto si è risparmiato),
- * i totali per categoria degli ultimi 3 e i movimenti del ciclo in corso e dei due precedenti.
+ * i totali per categoria degli ultimi 3 e i movimenti del ciclo in corso e di quello prima.
  * Niente foto, niente impostazioni, niente iscrizioni push.
  */
 import { computeFinancials, computeTodayQuota, transactionsBetween } from "./budget.js";
@@ -13,7 +13,7 @@ import { estimateLiquidity, monthlyLivingCostCents, emergencyFund, savingRateSum
 import { isAutoPosted } from "./recurring.js";
 import { MAX_AMOUNT_CENTS } from "./money.js";
 
-export const MAX_MOVEMENTS = 400;
+export const MAX_MOVEMENTS = 250;
 export const MAX_HISTORY = 12;
 export const MAX_CYCLES = 6;
 const MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
@@ -48,8 +48,8 @@ export function buildAiContext(data, now) {
   const fund = liq ? emergencyFund(liq.cents, living.cents) : null;
   const rate = savingRateSummary(data.cycleSnapshots, fin);
 
-  /* movimenti dal ciclo di due cicli fa a oggi, i più recenti per primi */
-  const from = snaps.length >= 2 ? snaps[snaps.length - 2].startDate : snaps.length ? snaps[snaps.length - 1].startDate : fin.cycle.startStr;
+  /* movimenti del ciclo in corso e di quello prima, i più recenti per primi: per i cicli più vecchi bastano i totali */
+  const from = snaps.length ? snaps[snaps.length - 1].startDate : fin.cycle.startStr;
   const movimenti = transactionsBetween(data.transactions || [], from, fin.cycle.endStr)
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0))

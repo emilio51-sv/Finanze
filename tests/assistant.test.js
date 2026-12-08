@@ -1,4 +1,5 @@
 import { test, describe } from "node:test";
+const sys = (call) => (Array.isArray(call.system) ? call.system.map((b) => b.text).join("\n") : call.system);
 import assert from "node:assert/strict";
 import { richData, NOW } from "./fixtures.js";
 import { migrate } from "../js/data/migrate.js";
@@ -29,11 +30,11 @@ describe("contesto per l'assistente", () => {
     assert.ok(c.movimenti.some((m) => m[4] === "entrata" && m[1] === 250));
   });
 
-  test("solo i due cicli chiusi prima del corrente, totali per categoria degli ultimi tre", () => {
+  test("movimenti solo del ciclo in corso e di quello prima, totali per categoria degli ultimi tre", () => {
     const c = buildAiContext(data(), NOW);
     assert.equal(c.cicli_chiusi.length, 3);
-    assert.ok(!c.movimenti.some((m) => m[0] < "2026-09-26"), "niente movimenti di agosto");
-    assert.ok(c.movimenti.some((m) => m[3] === "Grande spesa"));
+    const last = c.cicli_chiusi.at(-1).inizio;
+    assert.ok(c.movimenti.length && !c.movimenti.some((m) => m[0] < last), "niente movimenti dei cicli più vecchi");
     assert.deepEqual(c.cicli_chiusi[0].per_categoria, { Auto: 900, Acquisti: 450 });
   });
 
@@ -160,8 +161,10 @@ describe("server: richieste all'assistente", () => {
     assert.equal(r.spese[0].amountCents, 130);
     assert.equal(c.calls.length, 1);
     assert.equal(c.calls[0].model, MODEL_FAST);
-    assert.match(c.calls[0].system, /<dati>/);
-    assert.match(c.calls[0].system, /Ho un fondo pensione/);
+    assert.match(sys(c.calls[0]), /<dati>/);
+    assert.deepEqual(c.calls[0].thinking, { type: "disabled" });
+    assert.ok(c.calls[0].system.every((b) => b.cache_control?.type === "ephemeral"), "prompt e dati in cache");
+    assert.match(sys(c.calls[0]), /Ho un fondo pensione/);
   });
 
   test("domande: risponde Haiku con testo", async () => {
@@ -180,7 +183,9 @@ describe("server: richieste all'assistente", () => {
     assert.equal(c.calls[1].model, MODEL_ADVICE);
     assert.equal(c.calls[1].output_config.format.type, "json_schema");
     assert.equal(c.calls[1].fallbacks, "default");
-    assert.match(c.calls[1].system, /Importo da dividere: 600 €/);
+    assert.match(sys(c.calls[1]), /Importo da dividere: 600 €/);
+    assert.doesNotMatch(sys(c.calls[1]), /"movimenti"/, "il consiglio usa i totali, non i movimenti");
+    assert.equal(c.calls[1].output_config.effort, "low");
   });
 
   test("rifiuto del modello: messaggio semplice, nessun errore", async () => {
@@ -413,4 +418,9 @@ describe("consiglio chiaro su somma e periodo", () => {
     assert.match(ADVICE_SYSTEM, /non metterla mai tra le voci/);
     for (const p of [ADVICE_SYSTEM, FAST_SYSTEM]) assert.match(p, /non scrivere mai i nomi dei blocchi/);
   });
+});
+
+test("costo: letture dalla cache di Sonnet a 0,05 volte l'input", () => {
+  assert.equal(costMicros("claude-sonnet-5-5", { input_tokens: 0, cache_read_input_tokens: 1_000_000, output_tokens: 0 }), 100_000);
+  assert.equal(costMicros("claude-haiku-5-5", { input_tokens: 0, cache_read_input_tokens: 1_000_000, output_tokens: 0 }), 10_000);
 });
