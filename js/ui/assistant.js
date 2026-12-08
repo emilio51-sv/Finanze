@@ -1,16 +1,20 @@
 /**
- * Assistente personale (solo su un telefono, con il codice personale).
+ * Assistente AI, con la chiave API di chi usa l'app.
  *
- * Nascosto a tutti: il tasto ✦ in alto compare solo dopo aver scritto il codice giusto, che si apre
- * toccando 5 volte la riga "Ciclo attuale" nel Menu. Il codice resta sul telefono (data/assistant-access.js)
- * e il server risponde solo a chi lo manda. Le spese proposte si salvano solo dopo il tocco su Registra.
+ * Si attiva dal Menu ("Attiva assistente AI") incollando la propria chiave: resta solo su questo
+ * telefono (data/assistant-access.js) e le richieste vanno direttamente ad Anthropic (data/ai-client.js).
+ * Senza chiave non cambia niente. Il tasto ✦ in alto a destra compare solo con la chiave.
+ * Le spese proposte si salvano solo dopo il tocco su Registra.
  */
-import { $ } from "./dom.js";
+import { $, $$ } from "./dom.js";
 import { ctx } from "./context.js";
 import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
-import { PUSH_SERVER_URL } from "../config.js";
-import { readAiAccess, writeAiAccess } from "../data/assistant-access.js";
-import { buildAiContext, historyForServer, proposalToTx, describeReply, richText } from "../core/assistant.js";
+import { readAiAccess, writeAiAccess, readSpend, addSpend } from "../data/assistant-access.js";
+import { createAiClient, looksLikeKey } from "../data/ai-client.js";
+import { answer, toApiMessages } from "../core/assistant-ai.js";
+import { readChats, writeChats, chatTitle } from "../data/assistant-chats.js";
+import { buildAiContext, historyForServer, proposalToTx, describeReply, richText, spendSummary, formatDollars } from "../core/assistant.js";
+import { parseEuroToCents } from "../core/money.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
 import { ICONS, catColor, blockColors } from "./icons.js";
@@ -22,6 +26,7 @@ const ICON = {
   ask: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/></svg>`,
   pie: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6"/></svg>`,
   info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>`,
   check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`
 };
 const SUGGESTIONS = [
@@ -31,31 +36,132 @@ const SUGGESTIONS = [
 ];
 const ALLOC_COLORS = ["var(--ok-f)", "var(--ink)", "#F59E0B", "var(--bars)", "#3B82F6"];
 
-let turns = [];          /* { role, text } per il server */
 let busy = false;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const serverUrl = () => (PUSH_SERVER_URL || "").replace(/\/$/, "");
-
-async function callServer(body) {
-  if (!serverUrl()) throw Object.assign(new Error("server"), { status: 0 });
-  const res = await fetch(serverUrl() + "/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  let data = null;
-  try { data = await res.json(); } catch (e) { data = null; }
-  if (!res.ok) throw Object.assign(new Error(data?.error || "server"), { status: res.status });
-  return data;
-}
 
 function errorText(e) {
-  if (!navigator.onLine) return "Sei offline. Quando torna la connessione riprova; intanto puoi registrare dal +.";
-  if (e.status === 401) return "Il codice non è più valido. Inseriscilo di nuovo toccando 5 volte «Ciclo attuale» nel Menu.";
-  if (e.status === 429) return "Per oggi l'assistente ha risposto abbastanza. Riprova domani.";
-  if (e.status === 503) return "L'assistente non è ancora configurato sul server.";
+  if (!navigator.onLine || e.status === 0) return "Sei offline. Quando torna la connessione riprova; intanto puoi registrare dal +.";
+  if (e.noCredit) return "Il credito della tua chiave è finito. Ricaricalo su platform.claude.com, alla voce Billing.";
+  if (e.status === 401 || e.status === 403) return "La chiave non è valida o è stata revocata. Aggiornala dal Menu, in Assistente AI.";
+  if (e.status === 429) return "Troppe richieste in poco tempo, o hai raggiunto il limite di spesa. Riprova tra poco.";
+  if (e.status === 529 || e.status >= 500) return "Claude è molto occupato in questo momento. Riprova tra poco.";
   return "Non riesco a raggiungere l'assistente. Riprova tra poco.";
 }
 
 /* ---------- tasto in alto ---------- */
 export function renderAssistantButton() {
-  $("#btn-ai").classList.toggle("hidden", !readAiAccess());
+  const on = Boolean(readAiAccess());
+  $("#btn-ai").classList.toggle("hidden", !on);
+  $("#ai-menu-on").classList.toggle("hidden", !on);
+  $("#ai-menu-off").classList.toggle("hidden", on);
+  renderCredit();
+}
+
+/* ---------- credito dell'API (solo nel Menu, solo con il codice) ---------- */
+function renderCredit() {
+  const access = readAiAccess();
+  if (!access) return;
+  const today = toLocalDateString(new Date());
+  const sum = spendSummary(readSpend(), access.credit, today);
+  $("#ai-spent-month").textContent = formatDollars(sum.monthCents);
+  const res = $("#ai-residual");
+  if (!access.credit) {
+    $("#ai-residual-label").textContent = "Credito rimasto";
+    res.textContent = "Scrivi il credito";
+    res.classList.toggle("low", false);
+  } else {
+    const d = parseLocalDateString(access.credit.date).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+    $("#ai-residual-label").textContent = `Credito rimasto, stima su ${formatDollars(access.credit.cents)} caricati ${/^(8|11) /.test(d) ? "l’" : "il "}${d}`;
+    res.textContent = formatDollars(sum.residualCents);
+    res.classList.toggle("low", sum.residualCents < 200);
+  }
+}
+
+function saveCredit(e) {
+  e.preventDefault();
+  const access = readAiAccess();
+  const raw = $("#ai-credit-input").value.trim();
+  const cents = parseEuroToCents(raw);
+  if (!access || !Number.isInteger(cents) || cents <= 0) { $("#ai-credit-input").focus(); return; }
+  writeAiAccess({ ...access, credit: { cents, date: toLocalDateString(new Date()) } });
+  $("#ai-credit-input").value = "";
+  $("#ai-credit-input").blur();
+  renderCredit();
+  ctx.actions.showToast("Credito salvato: da oggi conto la spesa da qui");
+}
+
+/* ---------- chat salvate sul telefono ---------- */
+let chats = [];          /* vedi data/assistant-chats.js */
+let current = null;      /* chat aperta, null = nuova */
+let view = "chat";       /* "chat" o "list" */
+
+const persist = () => writeChats(chats);
+const turnsOf = (chat) => (chat ? chat.items.map((it) => it.role === "user" ? { role: "user", text: it.text } : { role: "assistant", text: describeReply(it.reply) }) : []);
+
+function whenLabel(ms) {
+  const d = new Date(ms);
+  const today = toLocalDateString(new Date());
+  const ds = toLocalDateString(d);
+  if (ds === today) return d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  if (ds === toLocalDateString(y)) return "Ieri";
+  return d.toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+}
+
+function setView(v) {
+  view = v;
+  const sheet = $("#modal-ai");
+  sheet.classList.toggle("ai-listing", v === "list");
+  $("#modal-ai-title").firstChild.textContent = v === "list" ? "Le tue chat" : "Assistente";
+  $("#ai-chats").setAttribute("aria-pressed", String(v === "list"));
+}
+
+function renderList() {
+  setView("list");
+  const l = log();
+  if (!chats.length) {
+    l.innerHTML = `<div class="ai-hello"><p>Nessuna chat salvata. Le chat restano solo su questo iPhone.</p></div>`;
+    return;
+  }
+  l.innerHTML = `<ul class="ai-list">${chats.map((c) => `<li>
+      <button type="button" class="ai-chat" data-open="${esc(c.id)}"><b>${esc(c.title)}</b><small>${whenLabel(c.updatedAt)}</small></button>
+      <button type="button" class="ai-del" data-del="${esc(c.id)}" aria-label="Elimina la chat ${esc(c.title)}">${ICON.trash}</button></li>`).join("")}</ul>`;
+  l.scrollTop = 0;
+  l.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => openChat(b.dataset.open)));
+  l.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => deleteChat(b.dataset.del)));
+}
+
+function openChat(id) {
+  current = chats.find((c) => c.id === id) || null;
+  renderChat();
+}
+
+function newChat() {
+  current = null;
+  renderChat();
+  $("#ai-input").focus({ preventScroll: true });
+}
+
+function deleteChat(id) {
+  const idx = chats.findIndex((c) => c.id === id);
+  if (idx === -1) return;
+  const [removed] = chats.splice(idx, 1);
+  persist();
+  if (current && current.id === id) current = null;
+  renderList();
+  ctx.actions.showToast("Chat eliminata", () => {
+    chats.splice(Math.min(idx, chats.length), 0, removed);
+    persist();
+    if (view === "list") renderList();
+  });
+}
+
+function renderChat() {
+  setView("chat");
+  log().innerHTML = "";
+  if (!current || !current.items.length) { renderHello(); return; }
+  current.items.forEach((it) => { if (it.role === "user") addMine(it.text); else renderReply(it); });
+  scrollDown();
 }
 
 /* ---------- conversazione ---------- */
@@ -86,6 +192,13 @@ function addText(html, cls = "") {
   return d;
 }
 
+function renderReply(item) {
+  const reply = item.reply;
+  if (reply.kind === "spese" && Array.isArray(reply.spese)) renderProposals(item);
+  else if (reply.kind === "consiglio" && Array.isArray(reply.voci)) renderAdvice(reply);
+  else addText(richText(reply.text || "Non ho una risposta."));
+}
+
 function dayLabel(dateStr) {
   const today = toLocalDateString(new Date());
   const y = new Date(); y.setDate(y.getDate() - 1);
@@ -94,49 +207,63 @@ function dayLabel(dateStr) {
   return dateStr === toLocalDateString(y) ? `ieri, ${d}` : d;
 }
 
-function txCard(tx) {
+function txCard(tx, tag = "button") {
   const cats = ctx.store.data.categories;
   const cat = cats.find((c) => c.id === tx.categoryId);
   const isIncome = tx.type === "income";
   const color = isIncome ? null : blockColors(catColor(cat?.key || tx.categoryId));
   const icon = isIncome ? ICONS.income : (ICONS[cat?.key || tx.categoryId] || ICONS.varie);
   const what = isIncome ? "Entrata extra" : (cat?.nome || "Varie");
-  return `<button type="button" class="ai-card ai-tx" aria-label="Modifica ${esc(tx.note || what)}">
+  const attrs = tag === "button" ? `type="button" aria-label="Modifica ${esc(tx.note || what)}"` : "";
+  return `<${tag} ${attrs} class="ai-card ai-tx">
     <span class="ic" style="${isIncome ? "background:var(--ok-f);color:#fff" : `background:${color.bg};color:${color.ink}`}">${icon}</span>
     <div><b>${esc(tx.note || what)}</b><small>${esc(what)} · ${dayLabel(tx.date)}</small></div>
-    <span class="money ${isIncome ? "pos" : ""}">${isIncome ? "+" : ""}${formatValuta(tx.amountCents)}</span></button>`;
+    <span class="money ${isIncome ? "pos" : ""}">${isIncome ? "+" : ""}${formatValuta(tx.amountCents)}</span></${tag}>`;
 }
 
-function renderProposals(reply) {
+const doneHtml = (n, total) => `<p class="ai-done">${ICON.check}<span>${n === 1 ? "Registrata" : `Registrate ${n}`}${total ? ` · ${formatValuta(total)}` : ""}</span></p>`;
+
+/** Schede da confermare. `item.saved` ricorda cosa è successo, così una chat riaperta non registra due volte. */
+function renderProposals(item) {
   const { store } = ctx;
+  const reply = item.reply;
   const today = toLocalDateString(new Date());
   let list = reply.spese.map((p) => proposalToTx(p, store.data.categories, today)).filter(Boolean);
   addText(richText(reply.text));
   const box = document.createElement("div");
   box.className = "ai-props";
   log().append(box);
+  if (item.saved) {
+    box.innerHTML = item.saved === "undone" ? `<p class="ai-muted">Annullato.</p>`
+      : item.saved === "edited" ? `<p class="ai-muted">Aperta nel foglio del +.</p>`
+      : `${(item.savedList || list).map((t) => txCard(t, "div")).join("")}${doneHtml((item.savedList || list).length, 0)}`;
+    return;
+  }
 
   const draw = () => {
     if (!list.length) { box.innerHTML = `<p class="ai-muted">Nessuna spesa da registrare.</p>`; return; }
-    box.innerHTML = `${list.map(txCard).join("")}
+    box.innerHTML = `${list.map((t) => txCard(t)).join("")}
       <p class="ai-muted">Tocca una spesa per cambiarla.</p>
       <div class="ai-acts"><button type="button" class="btn btn-primary" data-save>${list.length === 1 ? "Registra" : `Registra ${list.length} ${list.every((t) => t.type === "income") ? "entrate" : "spese"}`}</button></div>`;
     box.querySelectorAll(".ai-tx").forEach((b, i) => b.addEventListener("click", () => {
       const tx = list[i];
       list = list.filter((_, j) => j !== i);
+      reply.spese = reply.spese.filter((_, j) => j !== i);
+      if (!list.length) item.saved = "edited";
+      persist();
       draw();
       ctx.actions.openTxModal({ ...tx, id: "" }, { asNew: true });
     }));
     box.querySelector("[data-save]").addEventListener("click", () => {
       const saved = list;
       list = [];
-      saveAll(saved, box);
+      saveAll(saved, box, item);
     });
   };
   draw();
 }
 
-function saveAll(list, box) {
+function saveAll(list, box, item) {
   const { store, actions } = ctx;
   const today = toLocalDateString(new Date());
   const base = Date.now();
@@ -148,14 +275,19 @@ function saveAll(list, box) {
     return id;
   });
   resync();
+  item.saved = "yes";
+  item.savedList = list;
+  persist();
   if (list.some((t) => t.date === today)) notifyLogged();
   try { navigator.vibrate && navigator.vibrate(10); } catch (e) { /* non supportato */ }
   actions.renderAll();
   const total = list.filter((t) => t.type === "expense").reduce((a, t) => a + t.amountCents, 0);
-  box.innerHTML = `<p class="ai-done">${ICON.check}<span>${list.length === 1 ? "Registrata" : `Registrate ${list.length}`}${total ? ` · ${formatValuta(total)}` : ""}</span></p>`;
+  box.innerHTML = doneHtml(list.length, total);
   actions.showToast(`${list.length === 1 ? "1 movimento registrato" : `${list.length} movimenti registrati`}`, () => {
     ids.forEach((id) => store.removeTx(id));
     resync();
+    item.saved = "undone";
+    persist();
     box.innerHTML = `<p class="ai-muted">Annullato.</p>`;
     actions.renderAll();
   });
@@ -178,26 +310,34 @@ async function send(text) {
   const q = String(text || "").trim();
   if (!q || busy || !access) return;
   busy = true;
+  if (view === "list") renderChat();
   $("#ai-input").value = "";
   syncSend();
   addMine(q);
-  turns.push({ role: "user", text: q });
+  if (!current) {
+    current = { id: crypto.randomUUID ? crypto.randomUUID() : `chat_${Date.now()}`, title: chatTitle(q), updatedAt: Date.now(), items: [] };
+    chats.unshift(current);
+  }
+  const chat = current;
+  const history = toApiMessages(historyForServer([...turnsOf(chat), { role: "user", text: q }]));
   const typing = addText(`<span class="ai-typing" aria-label="Sto scrivendo"><i></i><i></i><i></i></span>`);
   scrollDown();
   try {
-    const reply = await callServer({
-      code: access.code, about: access.about,
-      messages: historyForServer(turns),
+    const reply = await answer(createAiClient(access.apiKey), {
+      about: access.about,
+      messages: history,
       context: buildAiContext(ctx.store.data, new Date())
     });
+    addSpend(toLocalDateString(new Date()), reply.costMicros);
     typing.remove();
-    if (reply.kind === "spese" && Array.isArray(reply.spese)) renderProposals(reply);
-    else if (reply.kind === "consiglio" && Array.isArray(reply.voci)) renderAdvice(reply);
-    else addText(richText(reply.text || "Non ho una risposta."));
-    turns.push({ role: "assistant", text: describeReply(reply) });
+    const item = { role: "assistant", reply };
+    chat.items.push({ role: "user", text: q }, item);
+    chat.updatedAt = Date.now();
+    persist();
+    if (current === chat && view === "chat") renderReply(item);
   } catch (e) {
     typing.remove();
-    turns.pop();
+    if (!chat.items.length) { chats = chats.filter((c) => c !== chat); if (current === chat) current = null; }
     addText(`<p>${esc(errorText(e))}</p>`, "ai-err");
   } finally {
     busy = false;
@@ -225,79 +365,110 @@ function toggleMic() {
   try { rec.start(); } catch (e) { stopMic(); }
 }
 
+/* ---------- tastiera di iOS ----------
+   Con la tastiera aperta iOS non accorcia 100dvh e sposta la pagina: il foglio va messo a mano
+   nell'area visibile (visualViewport), altrimenti finisce sotto la tastiera o fuori posto. */
+function fitToKeyboard() {
+  const sheet = $("#modal-ai");
+  const vv = window.visualViewport;
+  if (!vv || !sheet.classList.contains("open")) return;
+  const keyboard = window.innerHeight - vv.height > 120;
+  sheet.classList.toggle("kb", keyboard);
+  if (keyboard) {
+    sheet.style.top = `${Math.round(vv.offsetTop + 8)}px`;
+    sheet.style.height = `${Math.round(vv.height - 16)}px`;
+  } else {
+    sheet.style.top = "";
+    sheet.style.height = "";
+  }
+  scrollDown();
+}
+function resetKeyboardFit() {
+  const sheet = $("#modal-ai");
+  sheet.classList.remove("kb");
+  sheet.style.top = "";
+  sheet.style.height = "";
+}
+
 /* ---------- apertura e codice ---------- */
 export function openAssistant() {
   if (!readAiAccess()) return;
-  if (!turns.length) renderHello();
+  chats = readChats();
+  if (current) current = chats.find((c) => c.id === current.id) || null;
+  renderChat();
   syncSend();
   openSheet($("#modal-ai"));
   scrollDown();
 }
 
-function openCodeSheet() {
+function openKeySheet() {
   const access = readAiAccess();
-  $("#ai-code-input").value = "";
+  $("#ai-key-input").value = "";
   $("#ai-about").value = access?.about || "";
-  $("#ai-code-input").placeholder = access ? "Già attivo: lascia vuoto per tenerlo" : "";
-  $("#ai-code-off").classList.toggle("hidden", !access);
-  $("#ai-code-save").textContent = access ? "Salva" : "Attiva";
-  showCodeMsg("");
-  openSheet($("#modal-ai-code"));
+  $("#ai-key-input").placeholder = access ? "Già salvata: lascia vuoto per tenerla" : "sk-ant-…";
+  $("#ai-steps").classList.toggle("hidden", Boolean(access));
+  $("#ai-key-off").classList.toggle("hidden", !access);
+  $("#ai-key-save").textContent = access ? "Salva" : "Attiva";
+  showKeyMsg("");
+  openSheet($("#modal-ai-key"));
 }
 
-function showCodeMsg(text, ok = false) {
-  const m = $("#ai-code-msg");
+function showKeyMsg(text, ok = false) {
+  const m = $("#ai-key-msg");
   m.classList.toggle("hidden", !text);
   m.classList.toggle("ok", ok);
   m.innerHTML = text ? `${ok ? ICON.check : ""}<span>${esc(text)}</span>` : "";
 }
 
-async function saveCode(e) {
+async function saveKey(e) {
   e.preventDefault();
   const prev = readAiAccess();
-  const code = $("#ai-code-input").value.trim() || prev?.code || "";
+  const typed = $("#ai-key-input").value.trim();
+  const apiKey = typed || prev?.apiKey || "";
   const about = $("#ai-about").value.trim();
-  if (!code) { showCodeMsg("Scrivi il codice."); return; }
-  const btn = $("#ai-code-save");
+  if (!apiKey) { showKeyMsg("Incolla la chiave API."); return; }
+  if (!looksLikeKey(apiKey)) { showKeyMsg("Questa non sembra una chiave API: deve iniziare con sk-ant-."); return; }
+  const btn = $("#ai-key-save");
   btn.disabled = true;
   try {
-    await callServer({ code, check: true });
-    writeAiAccess({ code, about });
+    if (typed) await createAiClient(apiKey).check();
+    writeAiAccess({ apiKey, about, credit: prev?.credit || null });
     renderAssistantButton();
-    showCodeMsg("Codice giusto. Assistente attivo su questo iPhone.", true);
-    $("#ai-code-off").classList.remove("hidden");
-    setTimeout(closeAllModals, 1100);
+    showKeyMsg(prev ? "Salvato." : "Chiave valida. Assistente attivo: lo trovi in alto a destra.", true);
+    $("#ai-key-off").classList.remove("hidden");
+    setTimeout(closeAllModals, 1200);
   } catch (err) {
-    showCodeMsg(err.status === 401 ? "Codice non valido." : errorText(err));
+    showKeyMsg(err.status === 401 || err.status === 403 ? "Chiave non valida. Copiala di nuovo da platform.claude.com." : errorText(err));
   } finally { btn.disabled = false; }
 }
 
 function turnOff() {
   writeAiAccess(null);
-  turns = [];
+  chats = []; current = null;
+  writeChats([]);
   renderAssistantButton();
   closeAllModals();
-  ctx.actions.showToast("Assistente disattivato su questo iPhone");
-}
-
-/** 5 tocchi in 3 secondi sulla riga del ciclo nel Menu aprono il codice. */
-function secretTaps(el) {
-  let n = 0, t0 = 0;
-  el.addEventListener("click", () => {
-    const now = Date.now();
-    if (now - t0 > 3000) { n = 0; t0 = now; }
-    if (++n >= 5) { n = 0; openCodeSheet(); }
-  });
+  ctx.actions.showToast("Assistente disattivato: chiave e chat cancellate da questo iPhone");
 }
 
 export function initAssistant() {
   renderAssistantButton();
   $("#btn-ai").addEventListener("click", openAssistant);
+  $("#ai-chats").addEventListener("click", () => (view === "list" ? renderChat() : renderList()));
+  $("#ai-new").addEventListener("click", newChat);
+  $("#ai-credit-form").addEventListener("submit", saveCredit);
+  $$('[data-tab="impostazioni"]').forEach((b) => b.addEventListener("click", renderCredit));
+  $("#ai-activate").addEventListener("click", openKeySheet);
+  $("#ai-manage").addEventListener("click", openKeySheet);
   $("#ai-form").addEventListener("submit", (e) => { e.preventDefault(); send($("#ai-input").value); });
   $("#ai-input").addEventListener("input", syncSend);
   $("#ai-mic").addEventListener("click", toggleMic);
-  $("#ai-code-form").addEventListener("submit", saveCode);
-  $("#ai-code-off").addEventListener("click", turnOff);
-  secretTaps($("#menu-cycle"));
-  onSheetsClosed(stopMic);
+  $("#ai-key-form").addEventListener("submit", saveKey);
+  $("#ai-key-off").addEventListener("click", turnOff);
+  onSheetsClosed(() => { stopMic(); resetKeyboardFit(); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fitToKeyboard);
+    window.visualViewport.addEventListener("scroll", fitToKeyboard);
+  }
+  $("#ai-input").addEventListener("focus", () => setTimeout(fitToKeyboard, 50));
 }

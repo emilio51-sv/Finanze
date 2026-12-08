@@ -137,9 +137,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .avatar { width: 44px; height: 44px; border-radius: 22px; overflow: hidden; display: grid; place-items: center; flex: none; font-size: calc(14px * var(--ts)); font-weight: 700; letter-spacing: .02em; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 /* intestazione: foto più grande del "?", che resta 36 px a vista e 44 px al tocco */
-#btn-help { position: relative; width: 36px; height: 36px; border-radius: 18px; }
-#btn-help::before { content: ""; position: absolute; inset: -4px; border-radius: 22px; }
-#btn-help svg { width: 18px; height: 18px; }
 /* aiuto e foto profilo: capsule di vetro chiaro come le box */
 .top-actions .ibtn { background: linear-gradient(160deg, rgba(255,255,255,.5), rgba(255,255,255,0) 55%), rgb(var(--tint) / var(--ga));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 -1px 0 rgba(0,0,0,.06), inset 0 0 0 .5px rgba(255,255,255,.4), 0 6px 16px -8px rgba(0,0,0,.3); }
@@ -643,7 +640,7 @@ html.big-text .backup-nav .btn:last-child, html.big-text .tour-nav .btn:last-chi
    ========================================================= */
 :root { --tour-safe-top: env(safe-area-inset-top, 0px); --tour-safe-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 html.touring { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 12px); scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
-#btn-help.pulse { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 55%, transparent); animation: help-pulse 2.2s var(--ease) infinite; color: var(--acc-t); }
+#btn-help.pulse .ic { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 55%, transparent); animation: help-pulse 2.2s var(--ease) infinite; }
 @keyframes help-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 50%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--acc) 0%, transparent); } }
 .tour { position: fixed; inset: 0; z-index: 110; touch-action: none; opacity: 0; transition: opacity .22s; }
 .tour.on { opacity: 1; }
@@ -1004,7 +1001,11 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
    ASSISTENTE (solo con il codice personale, ui/assistant.js)
    ========================================================= */
 .ai-top svg { color: var(--acc-t); }
-.ai-sheet { display: flex; flex-direction: column; height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); max-height: 760px; padding-bottom: 12px; }
+.ai-sheet { display: flex; flex-direction: column; height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); max-height: 760px; padding-bottom: 12px;
+  /* foglio alto e sopra il mercurio animato: pieno, senza sfocatura, così si apre senza scatti */
+  background: var(--solid); -webkit-backdrop-filter: none; backdrop-filter: none; will-change: transform; contain: layout paint; }
+.ai-sheet.kb { bottom: auto; max-height: none; padding-bottom: 8px; }
+.ai-sheet.kb .ai-priv, .ai-sheet.kb .handle { display: none; }
 .ai-sheet .sheet-head { gap: 10px; }
 .ai-ttl { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 .ai-orb { width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; background: var(--acc); color: var(--acc-ink); flex: none; }
@@ -1073,3 +1074,27 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .ai-code-msg { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--over-f) 12%, transparent); color: var(--over); font-size: calc(14.5px * var(--ts)); font-weight: 500; }
 .ai-code-msg.ok { background: color-mix(in srgb, var(--ok-f) 14%, transparent); color: var(--ok); }
 .ai-code-msg svg { width: 18px; height: 18px; flex: none; }
+.ai-hbtn { position: relative; width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; color: var(--ink2); flex: none; }
+.ai-hbtn::before { content: ""; position: absolute; inset: -4px; border-radius: 22px; }
+.ai-hbtn svg { width: 19px; height: 19px; }
+.ai-hbtn[aria-pressed="true"] { background: var(--field); color: var(--ink); }
+.ai-listing .ai-ttl small { visibility: hidden; }
+.ai-list { list-style: none; display: grid; gap: 2px; margin: 0; padding: 0; }
+.ai-list li { display: flex; align-items: center; gap: 4px; border-bottom: .5px solid var(--line); }
+.ai-list li:last-child { border-bottom: 0; }
+.ai-chat { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; padding: 12px 4px; min-height: 56px; color: var(--ink); }
+.ai-chat b { font-size: calc(16px * var(--ts)); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-chat small { font-size: calc(13px * var(--ts)); color: var(--ink3); }
+.ai-del { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--ink3); flex: none; }
+.ai-del svg { width: 19px; height: 19px; }
+.ai-credit-form { display: flex; align-items: flex-end; gap: 10px; margin-top: 12px; }
+.ai-credit-form .field { flex: 1; }
+.ai-credit-form .btn { min-height: 48px; border-radius: 24px; }
+#menu-ai .row b { font-variant-numeric: tabular-nums; }
+#menu-ai .row b.low { color: var(--warn); }
+#menu-ai a { color: var(--acc-t); }
+.ai-steps { margin: 0; padding: 0 0 0 22px; display: grid; gap: 8px; font-size: calc(14.5px * var(--ts)); color: var(--ink2); line-height: 1.45; }
+.ai-steps li::marker { color: var(--ink3); font-weight: 600; }
+.ai-steps a, .ai-code a { color: var(--acc-t); }
+.ai-steps code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; background: var(--field); padding: 1px 5px; border-radius: 5px; }
+.ai-code .card-note { margin: 0; }

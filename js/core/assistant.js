@@ -116,3 +116,25 @@ export function richText(text) {
   return esc.split(/\n{2,}|\n(?=[-•]\s)/).map((p) => p.trim()).filter(Boolean)
     .map((p) => `<p>${p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</p>`).join("");
 }
+
+/**
+ * Spesa stimata dell'assistente dai costi per giorno del server (milionesimi di dollaro, date UTC).
+ * Con il credito caricato ({ cents, date } in centesimi di dollaro) calcola anche il residuo stimato.
+ */
+export function spendSummary(days, credit, today) {
+  const entries = Object.entries(days || {}).filter(([d, v]) => isDateString(d) && Number.isFinite(v) && v > 0);
+  const month = today.slice(0, 7);
+  const toCents = (micros) => micros / 10000;
+  const monthCents = toCents(entries.filter(([d]) => d.startsWith(month)).reduce((a, [, v]) => a + v, 0));
+  const totalCents = toCents(entries.reduce((a, [, v]) => a + v, 0));
+  if (!credit) return { monthCents, totalCents, sinceCents: null, residualCents: null };
+  const sinceCents = toCents(entries.filter(([d]) => d >= credit.date).reduce((a, [, v]) => a + v, 0));
+  return { monthCents, totalCents, sinceCents, residualCents: credit.cents - sinceCents };
+}
+
+/** Dollari leggibili: sotto 1 $ con tre decimali (le singole risposte costano frazioni di centesimo). */
+export function formatDollars(cents) {
+  const v = cents / 100;
+  const digits = Math.abs(v) < 1 && v !== 0 ? 3 : 2;
+  return `${v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: digits })} $`;
+}

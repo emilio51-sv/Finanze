@@ -52,21 +52,6 @@ const who = spawnSync("npx", ["--yes", "wrangler@4", "whoami"], { cwd: here, enc
 if (!/associated with the email|You are logged in/i.test((who.stdout || "") + (who.stderr || ""))) wrangler(["login"]);
 }
 
-/* Dipendenze del server (SDK di Claude per l'assistente): l'app resta senza dipendenze. */
-step("Dipendenze del server");
-const npm = spawnSync("npm", ["ci", "--no-audit", "--no-fund"], { cwd: here, stdio: "inherit" });
-if (npm.status !== 0) { console.error("✗ npm ci in worker/ non è riuscito."); process.exit(1); }
-
-/** Assistente personale: chiave dell'API Claude e codice personale, se presenti, diventano secret del Worker. */
-function assistantSecrets() {
-  const key = process.env.ANTHROPIC_API_KEY, code = process.env.APEX_CODICE_AI;
-  if (!key || !code) { console.log("\n(assistente: secret ANTHROPIC_API_KEY e APEX_CODICE_AI non impostati, lo salto)"); return; }
-  if (code.length < 12) { console.error("✗ APEX_CODICE_AI deve avere almeno 12 caratteri."); process.exit(1); }
-  step("Assistente: chiave e codice come secret del server");
-  wrangler(["secret", "put", "ANTHROPIC_API_KEY"], { input: key });
-  wrangler(["secret", "put", "APEX_CODICE_AI"], { input: code });
-}
-
 /* Già configurato (chiavi in js/config.js, archivio in wrangler.toml): ripubblico solo il codice del server,
    senza cambiare chiavi, così le iscrizioni esistenti restano valide. */
 const tomlNow = readFileSync(join(here, "wrangler.toml"), "utf8");
@@ -74,7 +59,6 @@ const cfgNow = readFileSync(join(root, "js", "config.js"), "utf8");
 if (/^id = "[0-9a-f]{32}"$/m.test(tomlNow) && /VAPID_PUBLIC_KEY = "[A-Za-z0-9_-]{20,}";/.test(cfgNow) && !existsSync(join(here, ".chiavi.json"))) {
   step("Già configurato: ripubblico solo il server");
   wrangler(["deploy"], { capture: true });
-  assistantSecrets();
   console.log("\n✓ Server aggiornato, chiavi invariate.");
   process.exit(0);
 }
@@ -109,7 +93,6 @@ let url = findWorkerUrl(wrangler(["deploy"], { capture: true }));
 
 step("Chiave privata come secret");
 wrangler(["secret", "put", "VAPID_PRIVATE_JWK"], { input: JSON.stringify(keys.privateJwk) });
-assistantSecrets();
 
 if (!url) url = process.argv.find((a) => a.startsWith("https://"));
 if (!url) {

@@ -1,5 +1,5 @@
 /**
- * Passi della guida interattiva (pulsante "?" in alto) e calcolo della posizione del fumetto.
+ * Passi della guida interattiva (voce "Guida dell’app" nel Menu) e calcolo della posizione del fumetto.
  * Nessun DOM qui: il file è importato anche dai test, che controllano che ogni bersaglio esista.
  *
  * Ogni passo: tab da aprire, selettore del bersaglio, `card: true` per evidenziare la scheda
@@ -55,8 +55,8 @@ export const TOUR_STEPS = [
     text: "Una notifica la sera, all'ora che scegli, per ricordarti di registrare le spese. Di solito arriva solo nei giorni in cui non hai registrato nulla; con \"Ogni sera\" arriva sempre. Serve APEX aggiunta alla schermata Home e il permesso alle notifiche." },
   { tab: "impostazioni", target: "#menu-dati", title: "Backup",
     text: "I dati restano solo su questo iPhone. Salva una copia in File o su iCloud Drive: se passano 7 giorni senza backup, te lo ricordo in Oggi." },
-  { tab: "oggi", target: "#btn-help", title: "Tutto qui",
-    text: "Puoi rivedere questa guida quando vuoi toccando il punto di domanda." },
+  { tab: "impostazioni", target: "#btn-help", title: "Tutto qui",
+    text: "Puoi rivedere questa guida quando vuoi dal Menu, alla voce Guida dell’app." },
 ];
 
 /** Margine fra bersaglio, fumetto e bordi dello schermo. */

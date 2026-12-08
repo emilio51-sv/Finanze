@@ -1,5 +1,5 @@
 /**
- * Guida interattiva: il pulsante "?" in alto accende un riflettore su un elemento alla volta,
+ * Guida interattiva: la voce "Guida dell’app" nel Menu accende un riflettore su un elemento alla volta,
  * passando da una scheda all'altra, con Avanti, Indietro ed Esci.
  * Mentre la guida è aperta l'app sottostante è `inert`; Esc chiude, le frecce cambiano passo.
  */
@@ -112,7 +112,7 @@ export function endTour() {
   opener = null;
 }
 
-/** Finché lo stipendio non è impostato il "?" pulsa, al posto della vecchia scheda di benvenuto. */
+/** Finché lo stipendio non è impostato la voce della guida pulsa, al posto della vecchia scheda di benvenuto. */
 export function renderHelpHint() {
   const hasSalary = getPayrollPayments(ctx.store.data.settings).some((p) => p.amountCents > 0);
   $("#btn-help").classList.toggle("pulse", !hasSalary);

@@ -81,7 +81,6 @@
       <div class="when"><p class="eyebrow" id="header-cycle">—</p><b id="header-date">—</b></div>
       <div class="top-actions">
         <button type="button" class="ibtn glass ai-top hidden" id="btn-ai" aria-label="Assistente"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".7"/></svg></button>
-        <button type="button" class="ibtn glass" id="btn-help" aria-label="Guida dell’app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></button>
       </div>
     </header>
 
@@ -293,6 +292,31 @@
             <input type="file" id="utility-profile-input" accept="image/*" hidden>
           </article>
 
+          <article class="glass card" id="menu-ai" aria-labelledby="ai-menu-title">
+            <div class="card-h"><h2 id="ai-menu-title">Assistente AI</h2><small id="ai-credit-updated"></small></div>
+            <div id="ai-menu-off">
+              <p class="card-note" style="margin:0 0 10px">Registra le spese a parole, chiedi dei tuoi soldi e ricevi idee su come dividere i risparmi. Funziona con la tua chiave Claude.</p>
+              <button type="button" class="btn btn-primary btn-block" id="ai-activate">Attiva assistente AI</button>
+            </div>
+            <div id="ai-menu-on" class="hidden">
+              <div class="row"><span>Speso questo mese</span><b id="ai-spent-month">—</b></div>
+              <div class="row"><span id="ai-residual-label">Credito rimasto</span><b id="ai-residual">—</b></div>
+              <form class="ai-credit-form" id="ai-credit-form" novalidate>
+                <div class="field"><label class="label" for="ai-credit-input">Credito caricato oggi ($)</label><input type="text" inputmode="decimal" id="ai-credit-input" placeholder="Es. 10" autocomplete="off"></div>
+                <button type="submit" class="btn btn-primary">Salva</button>
+              </form>
+              <p class="card-note" style="margin:8px 0 4px">Stima fatta su questo iPhone dai token di ogni risposta. Il saldo esatto è su <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a>, alla voce Billing.</p>
+              <button type="button" class="link-btn" id="ai-manage" style="margin:0;min-height:44px;padding:0">Chiave e note su di te</button>
+            </div>
+          </article>
+
+          <article class="glass card" id="menu-guida" style="padding-block:6px">
+            <button type="button" class="action" id="btn-help">
+              <span class="ic" style="--c:#0EA5E9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></span>
+              <span class="setting-copy"><b>Guida dell’app</b><small>Un giro delle schermate, passo per passo</small></span><span class="chev" aria-hidden="true">›</span>
+            </button>
+          </article>
+
           <article class="glass card" id="menu-aspetto">
             <div class="row-title" id="theme-label">Aspetto</div>
             <div class="seg" role="radiogroup" aria-labelledby="theme-label" style="margin:10px 0 6px">
@@ -439,6 +463,8 @@
     <div class="handle" aria-hidden="true"></div>
     <header class="sheet-head">
       <div class="ai-ttl"><span class="ai-orb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".7"/></svg></span><h2 class="sheet-title" id="modal-ai-title">Assistente<small>Solo su questo iPhone</small></h2></div>
+      <button type="button" class="ai-hbtn" id="ai-chats" aria-label="Le tue chat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6" fill="currentColor"/><circle cx="4" cy="12" r=".6" fill="currentColor"/><circle cx="4" cy="18" r=".6" fill="currentColor"/></svg></button>
+      <button type="button" class="ai-hbtn" id="ai-new" aria-label="Nuova chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L13 14l-4 1 1-4z"/></svg></button>
       <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="ai-log" id="ai-log" aria-live="polite"></div>
@@ -453,19 +479,26 @@
     <p class="ai-priv">Legge solo i tuoi numeri. Non sposta soldi.</p>
   </section>
 
-  <section id="modal-ai-code" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-ai-code-title">
+  <section id="modal-ai-key" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-ai-key-title">
     <div class="handle" aria-hidden="true"></div>
     <header class="sheet-head">
-      <h2 class="sheet-title" id="modal-ai-code-title">Codice personale</h2>
+      <h2 class="sheet-title" id="modal-ai-key-title">Assistente AI</h2>
       <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
-    <form class="ai-code" id="ai-code-form" novalidate>
-      <p id="ai-code-intro">Scrivi il tuo codice una volta sola: questo iPhone lo ricorda e in alto, accanto al ?, compare il tasto dell’Assistente.</p>
-      <div class="field"><label class="label" for="ai-code-input">Codice</label><input type="password" id="ai-code-input" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200"></div>
+    <form class="ai-code" id="ai-key-form" novalidate>
+      <p>L’assistente usa Claude con la <b>tua</b> chiave: paghi solo quello che usi, di solito pochi centesimi al mese. La chiave resta su questo iPhone e va solo ad Anthropic.</p>
+      <ol class="ai-steps" id="ai-steps">
+        <li>Apri <a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a> e crea un account.</li>
+        <li>In <b>Billing</b> aggiungi un po’ di credito (bastano 5&nbsp;$) e, in <b>Limits</b>, un limite di spesa al mese.</li>
+        <li>In <b>API Keys</b> premi <b>Create Key</b>, chiamala “APEX” e copia la chiave: inizia con <code>sk-ant-</code>.</li>
+        <li>Incollala qui sotto e premi Attiva.</li>
+      </ol>
+      <div class="field"><label class="label" for="ai-key-input">Chiave API</label><input type="password" id="ai-key-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…" maxlength="300"></div>
       <div class="field"><label class="label" for="ai-about">Cosa deve sapere di te (facoltativo)</label><textarea id="ai-about" rows="3" maxlength="600" placeholder="Es. fondo pensione, investimenti che hai già, obiettivi"></textarea></div>
-      <p class="ai-code-msg hidden" id="ai-code-msg" role="status"></p>
-      <button type="submit" class="btn btn-primary btn-block" id="ai-code-save">Attiva</button>
-      <button type="button" class="btn btn-soft-danger btn-block hidden" id="ai-code-off">Disattiva su questo iPhone</button>
+      <p class="ai-code-msg hidden" id="ai-key-msg" role="status"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="ai-key-save">Attiva</button>
+      <button type="button" class="btn btn-soft-danger btn-block hidden" id="ai-key-off">Disattiva e cancella chiave e chat</button>
+      <p class="card-note">Chi ha in mano il tuo iPhone sbloccato può usare l’assistente. Se perdi il telefono, revoca la chiave da platform.claude.com.</p>
     </form>
   </section>
 

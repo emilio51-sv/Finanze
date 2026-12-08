@@ -1,21 +1,43 @@
 /**
- * Codice personale dell'assistente, solo su questo telefono.
- * Sta in una chiave a parte di localStorage, fuori dal documento dei dati: non finisce nei backup
- * e non passa da un telefono all'altro con un ripristino.
+ * Assistente: chiave API di chi usa l'app, note su di sé, credito caricato e spesa stimata.
+ * Tutto solo su questo telefono, in chiavi a parte di localStorage: fuori dal documento dei dati,
+ * quindi non finisce nei backup e non passa ad altri telefoni con un ripristino.
  */
-export const AI_KEY = "apex_assistente_v1";
+export const AI_KEY = "apex_assistente_v2";
+export const SPEND_KEY = "apex_assistente_spesa_v1";
+const OLD_KEY = "apex_assistente_v1"; /* codice personale della prima versione: non serve più */
 
 export function readAiAccess(storage = globalThis.localStorage) {
   try {
     const v = JSON.parse(storage.getItem(AI_KEY) || "null");
-    return v && typeof v.code === "string" && v.code ? { code: v.code, about: typeof v.about === "string" ? v.about : "" } : null;
+    if (!(v && typeof v.apiKey === "string" && v.apiKey)) return null;
+    const credit = v.credit && Number.isInteger(v.credit.cents) && typeof v.credit.date === "string" ? { cents: v.credit.cents, date: v.credit.date } : null;
+    return { apiKey: v.apiKey, about: typeof v.about === "string" ? v.about : "", credit };
   } catch (e) { return null; }
 }
 
 export function writeAiAccess(access, storage = globalThis.localStorage) {
   try {
-    if (access) storage.setItem(AI_KEY, JSON.stringify({ code: access.code, about: access.about || "" }));
-    else storage.removeItem(AI_KEY);
+    storage.removeItem(OLD_KEY);
+    if (access) storage.setItem(AI_KEY, JSON.stringify({ apiKey: access.apiKey, about: access.about || "", credit: access.credit || null }));
+    else { storage.removeItem(AI_KEY); storage.removeItem(SPEND_KEY); }
     return true;
   } catch (e) { return false; }
+}
+
+/** Spesa stimata per giorno locale, in milionesimi di dollaro. */
+export function readSpend(storage = globalThis.localStorage) {
+  try {
+    const v = JSON.parse(storage.getItem(SPEND_KEY) || "{}");
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  } catch (e) { return {}; }
+}
+
+export function addSpend(dateStr, micros, storage = globalThis.localStorage) {
+  if (!(micros > 0)) return;
+  const days = readSpend(storage);
+  days[dateStr] = (Number(days[dateStr]) || 0) + Math.round(micros);
+  /* tengo circa due anni */
+  const keep = Object.keys(days).sort().slice(-730);
+  try { storage.setItem(SPEND_KEY, JSON.stringify(Object.fromEntries(keep.map((k) => [k, days[k]])))); } catch (e) { /* spazio pieno: la stima salta un giorno */ }
 }
