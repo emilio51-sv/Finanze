@@ -32,7 +32,7 @@ export const TOUR_STEPS = [
   { tab: "movimenti", target: "#cycles-archive", title: "Cicli passati",
     text: "L'archivio dei cicli chiusi, con saldo e riepilogo di ognuno." },
   { tab: "movimenti", target: "#movimenti-filter-row", title: "Cerca e filtra",
-    text: "Cerca per nota, categoria o importo ed esporta in CSV. Tocca un movimento per modificarlo, anche se è in un ciclo già chiuso: l'app ti mostra prima cosa cambia." },
+    text: "Cerca per nota, categoria o importo; il tasto con le righe filtra per tipo e categoria, la freccia esporta in CSV. Tocca un movimento per modificarlo, anche se è in un ciclo già chiuso: l'app ti mostra prima cosa cambia." },
 
   { tab: "fisse", target: "#plan-summary", title: "Il tuo piano",
     text: "Il riassunto di dove va lo stipendio prima ancora di spendere: fisse, risparmio, obiettivi e quello che resta." },

@@ -1,5 +1,5 @@
 /** Scheda "Menu": profilo, aspetto, modalità rapida, parametri ciclo, dati e salvataggio. */
-import { $ } from "./dom.js";
+import { $, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
 import { applyTheme } from "./theme.js";
 import { centsToInput } from "../core/money.js";
@@ -22,8 +22,8 @@ export function renderSalary() {
   const salaryInput = $("#cfg-cycle-salary");
   if (document.activeElement !== salaryInput) salaryInput.value = latestPayment?.amountCents === undefined ? "" : centsToInput(latestPayment.amountCents);
   const cycle = getPayrollCycle(store.data.settings, now);
-  const f = { day: "2-digit", month: "2-digit", year: "numeric" };
-  const lbl = `Ciclo attuale: ${cycle.start.toLocaleDateString("it-IT", f)} – ${cycle.end.toLocaleDateString("it-IT", f)}`;
+  /* stesso formato del resto dell'app: "27 nov – 26 dic" */
+  const lbl = `Ciclo attuale: ${shortDate(cycle.start)} – ${shortDate(cycle.end)}`;
   $("#cfg-salary-cycle-label").textContent = lbl;
   $("#menu-cycle").textContent = lbl;
   renderSalaryNote();

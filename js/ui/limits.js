@@ -12,20 +12,32 @@ const spentByCategory = (data = ctx.store.data) => {
   return Object.fromEntries(rows.map((r) => [r.category.id, r.cents]));
 };
 
+/* Chiuso si vedono i limiti impostati e, fino ad arrivare a tre righe, le categorie dove spendi di più. */
+let showAllLimits = false;
+const LIMITS_MIN_ROWS = 3;
+
 export function renderLimits() {
   const { categories } = ctx.store.data;
   const spent = spentByCategory();
-  $("#limits-list").innerHTML = categories.map((c) => {
+  const set = categories.filter((c) => c.limitCents > 0);
+  const unset = categories.filter((c) => !(c.limitCents > 0)).sort((a, b) => (spent[b.id] || 0) - (spent[a.id] || 0));
+  const shown = showAllLimits ? categories : [...set, ...unset.slice(0, Math.max(0, LIMITS_MIN_ROWS - set.length))];
+  const hidden = categories.length - shown.length;
+  const rows = shown.map((c) => {
     const lim = c.limitCents > 0 ? c.limitCents : null;
     const st = lim ? limitStatus(spent[c.id] || 0, lim) : null;
     const sub = lim
       ? `<span class="lim" data-s="${st}">${STATE_ICONS[st]}${formatValuta(spent[c.id] || 0)} di ${formatValuta(lim)}</span>`
-      : "Nessun limite";
+      : (spent[c.id] ? `Nessun limite · spesi ${formatValuta(spent[c.id])}` : "Nessun limite");
     return `<div class="item" role="button" tabindex="0" data-limit="${escapeHtml(c.id)}" style="--c:${catColor(c.key)}" aria-label="${escapeHtml(c.nome)}: ${lim ? `limite ${formatValuta(lim)}` : "nessun limite"}. Modifica">
       <span class="ic">${ICONS[c.key] || ICONS.varie}</span>
       <span class="item-meta"><span class="item-title">${escapeHtml(c.nome)}</span><span class="item-sub money">${sub}</span></span>
       <span class="item-amt money">${lim ? formatValuta(lim) : `<span class="muted">Imposta</span>`}</span></div>`;
   }).join("");
+  const more = showAllLimits || hidden > 0
+    ? `<button type="button" class="link-btn limits-more" aria-expanded="${showAllLimits}">${showAllLimits ? "Mostra meno" : `Tutte le ${categories.length} categorie`}</button>`
+    : "";
+  $("#limits-list").innerHTML = rows + more;
 }
 
 function openLimit(id) {
@@ -72,7 +84,10 @@ export function limitNotice(before, categoryId) {
 export { spentByCategory };
 
 export function initLimits() {
-  $("#limits-list").addEventListener("click", (e) => { const row = e.target.closest("[data-limit]"); if (row) openLimit(row.dataset.limit); });
+  $("#limits-list").addEventListener("click", (e) => {
+    if (e.target.closest(".limits-more")) { showAllLimits = !showAllLimits; renderLimits(); return; }
+    const row = e.target.closest("[data-limit]"); if (row) openLimit(row.dataset.limit);
+  });
   $("#form-limit").addEventListener("submit", saveLimit);
   $("#btn-delete-limit").addEventListener("click", () => { $("#limit-amount").value = ""; $("#form-limit").requestSubmit(); });
 }

@@ -250,7 +250,7 @@ body.pill-on .scroll-edge { height: calc(env(safe-area-inset-top, 0px) + 84px);
 .hg-t .hg-mark { position: absolute; z-index: 2; top: 3px; bottom: 3px; width: 2px; margin-left: -1px; border-radius: 1px; left: calc(4px + (100% - 8px) * var(--m, 0)); background: var(--ink); opacity: .75; transition: left .9s var(--spring); }
 .hg-t { position: relative; height: 26px; border-radius: 13px; overflow: hidden; }
 .hg-t > i { position: absolute; left: 4px; top: 4px; bottom: 4px; border-radius: 9px; width: calc((100% - 8px) * var(--v, 1)); transition: width .9s var(--spring); }
-.hg-t.m > i.fill { min-width: 0; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.14); transform-origin: left center; }
+.hg-t.m > i.fill { min-width: 0; background: var(--ink); box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.14); transform-origin: left center; }
 .hg-t.m > i.fill.zero { opacity: 0; }
 .hg-t.m > i.fill.slosh { animation: slosh .9s var(--ease); }
 @keyframes slosh { 25% { transform: scaleX(.985) scaleY(1.12); } 55% { transform: scaleX(1.006) scaleY(.94); } 80% { transform: scaleY(1.03); } }
@@ -410,6 +410,7 @@ body.pill-on .scroll-edge { height: calc(env(safe-area-inset-top, 0px) + 84px);
 .stepper-label b { font-size: calc(16px * var(--ts)); font-weight: 600; text-transform: capitalize; }
 .stepper-label small { font-size: calc(12.5px * var(--ts)); color: var(--ink3); }
 .filters { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; margin: 12px 0 0; }
+#movimenti-filter-row { grid-template-columns: minmax(0, 1fr) 48px 48px; }
 .filters-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 8px; }
 .export-btn { width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; color: var(--acc-t); }
 .export-btn svg { width: 20px; height: 20px; }
@@ -629,7 +630,7 @@ html.big-text .pay-nav { flex-direction: column; }
 .backup-nav { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 14px; }
 .backup-nav .btn { min-height: 46px; font-size: calc(16px * var(--ts)); }
 #backup-card-later { background: var(--field); color: var(--ink); }
-.backup-toggle { padding: 0 8px 0 10px; border-top: .5px solid var(--line); }
+.backup-toggle { padding: 0 0 0 46px; border-top: .5px solid var(--line); }
 
 /* testo grande (vedi ui/textsize.js): le righe vanno a capo invece di troncarsi */
 html.big-text .item-title, html.big-text .item-sub, html.big-text .cat-line span:first-child { white-space: normal; overflow: visible; }
@@ -960,7 +961,7 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .cr-l b { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-l .money { font-weight: var(--num); white-space: nowrap; }
 .cr-bar { position: relative; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: inset 0 1px 1px rgba(0,0,0,.12); }
-.cr-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.14); transform-origin: left; animation: crgrow .7s cubic-bezier(.22,1,.36,1) both; }
+.cr-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--ink); box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.14); transform-origin: left; animation: crgrow .7s cubic-bezier(.22,1,.36,1) both; }
 .cr-bar i.ov { border-radius: 0 4px 4px 0; background: repeating-linear-gradient(135deg, var(--over-f) 0 3px, color-mix(in srgb, var(--over-f) 35%, transparent) 3px 6px); box-shadow: none; }
 .cr-bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
 .cr-n { font-size: calc(12.5px * var(--ts)); color: var(--ink2); display: inline-flex; align-items: center; gap: 5px; }
@@ -1131,11 +1132,35 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .ai-credit-form { display: flex; align-items: flex-end; gap: 10px; margin-top: 12px; }
 .ai-credit-form .field { flex: 1; }
 .ai-credit-form .btn { min-height: 48px; border-radius: 24px; }
-#menu-ai .row b { font-variant-numeric: tabular-nums; }
-#menu-ai .row b.low { color: var(--warn); }
-#menu-ai a { color: var(--acc-t); }
+.ai-settings .row b { font-variant-numeric: tabular-nums; }
+.ai-settings .row b.low { color: var(--warn); }
+.ai-settings .row:first-child { border-top: 0; }
+.ai-settings a { color: var(--acc-t); }
+/* Assistente attivo: nel Menu è una riga sola, i dettagli sono nel foglio */
+#menu-ai.is-on { padding-block: 6px; }
+#menu-ai.is-on .card-h { display: none; }
 .ai-steps { margin: 0; padding: 0 0 0 22px; display: grid; gap: 8px; font-size: calc(14.5px * var(--ts)); color: var(--ink2); line-height: 1.45; }
 .ai-steps li::marker { color: var(--ink3); font-weight: 600; }
 .ai-steps a, .ai-code a { color: var(--acc-t); }
 .ai-steps code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; background: var(--field); padding: 1px 5px; border-radius: 5px; }
 .ai-code .card-note { margin: 0; }
+
+/* ---------- Revisione v3 ----------
+   A · Barre in grafite in chiaro (bianco su grigio chiaro era sotto il 3:1); in scuro restano chiare.
+   Il segno "previsto a oggi" e quello del limite hanno un bordo nel colore opposto, così restano visibili sopra la barra.
+   C · Il rosso della tinta resta per le azioni (Registra, tab attiva, pulsanti): i link diventano neutri con ›.
+   D · Movimenti: Tipo e Categoria dietro un tasto filtri. */
+:root { --ink-inv: #fff; }
+:root[data-theme="dark"] { --ink-inv: #0A0A0C; }
+.hg-t .hg-mark, .cr-bar em { box-shadow: 0 0 0 1.5px var(--ink-inv); }
+.link-btn, .tile-link, .sv-link, .cat-more, .export-btn { color: var(--ink); }
+.link-btn::after, .sv-link::after { content: "\00a0›"; color: var(--ink3); font-weight: 400; }
+.tile-link svg { color: var(--ink3); }
+.item-amt .muted { color: var(--ink3); font-weight: 500; }
+.limits-more { display: block; margin: 6px 0 -6px; padding: 0; text-align: left; }
+.export-btn { position: relative; }
+.export-btn[aria-expanded="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.filt-dot { position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 2px var(--ink-inv); opacity: 0; transition: opacity .2s; }
+.export-btn.on .filt-dot { opacity: 1; }
+.limits-more[aria-expanded="true"]::after { content: none; }
+.sheet .ai-settings .ai-credit-form { flex-direction: row; align-items: flex-end; gap: 10px; }
