@@ -67,8 +67,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Andamento del ciclo:** disponibile giorno per giorno, stima a fine ciclo con la sua forchetta (fascia, rossa se negativa) e ritmo previsto, esplorabile col dito.
 - **Ritmo:** quanto sei in anticipo o sopra il previsto a oggi.
 - **Spesa prevista a fine ciclo (`core/forecast.js`, `ui/forecast.js`):** riquadro largo con stima in euro interi, forchetta, margine sullo spendibile e stato a parole (In linea · Al limite · Oltre lo spendibile). Il ritmo dei giorni che restano fonde quello del ciclo in corso con quello degli ultimi 3 cicli chiusi (senza storico: spendibile ÷ giorni), con peso giorni chiusi / (giorni chiusi + 7). Le spese una tantum (almeno sei giorni di spesa abituale e almeno 75 €) contano una volta sola. «Come è calcolata» apre un foglio con il conto passo per passo.
-- **Tasso di risparmio** (`core/kpi.js`, accanto a Ritmo): (accantonato a inizio ciclo + saldo a fine ciclo) ÷ entrate, media pesata degli ultimi 3 cicli chiusi; senza cicli chiusi mostra la parte già accantonata nel ciclo in corso. In arancio con icona se negativo.
-- **Fondo di emergenza e Patrimonio** (due riquadri dopo Spendibile, aprono il foglio Patrimonio): mesi di spese coperti dalla liquidità (fisse mensili + media delle variabili degli ultimi 3 cicli), con stato a parole (sotto 3 mesi · fra 3 e 6 · 6 o più); patrimonio netto in euro interi con la variazione dall'aggiornamento prima, "da aggiornare" dopo 35 giorni.
+- **I tuoi risparmi** (`core/kpi.js`, `ui/kpi.js`, card larga dopo Spendibile): il totale messo da parte (risparmio tenuto + avanzi dei cicli chiusi) e due frasi in parole semplici. "Metti da parte il X% di quello che guadagni": (accantonato a inizio ciclo + saldo a fine ciclo) ÷ entrate, media degli ultimi 3 cicli chiusi; senza cicli chiusi, la parte già accantonata nel ciclo in corso. "Con i soldi sul conto vivi N mesi senza stipendio": soldi sul conto ÷ (spese fisse + media delle variabili degli ultimi 3 cicli), in arancio con icona sotto i 3 mesi.
 - **Spesa giornaliera:** barre di tutto il ciclo contro la media prevista, con la quota di oggi tratteggiata.
 - **Risparmi accantonati:** avanzi dei cicli chiusi.
 - **Piani di accumulo:** quota mensile, accantonato e barra verso l'obiettivo (`targetCents`).
@@ -88,7 +87,6 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Ordine della scheda:** selettore del ciclo (chiamato con le date, es. "27 nov – 26 dic · stipendio di novembre"), poi ricerca, filtri e lista; grafico, riepilogo e cicli passati dopo la lista. Il totale di ogni giorno separa uscite ed entrate.
 - **Lista Raggruppata:** movimenti per giorno con subtotale. Tocco per modificare o eliminare (eliminazione annullabile).
 
-- **Andamento dei cicli:** barre delle spese variabili degli ultimi 6 cicli chiusi, media mobile su 3 cicli tratteggiata e tasso di risparmio sotto ogni barra, con una frase sull'ultimo ciclo rispetto alla media.
 
 ### C. Scheda "Piano" (spese fisse e PAC)
 - **Riepilogo:** entrate, debito, PAC, spese fisse e quanto resta per le spese di ogni giorno.
@@ -97,8 +95,8 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **PAC & obiettivi di risparmio:** nome, quota a ciclo, già accantonati, obiettivo opzionale e data entro cui raggiungerlo (`deadline`). `core/goals.js` calcola quanto mettere da parte a ogni ciclo per arrivarci in tempo (il foglio propone "Usa questa quota") e, senza scadenza, quando ci arrivi con la quota attuale. Ogni obiettivo mostra lo stato con icona e parole: in linea, servono X in più, raggiunto, scadenza passata. Totale mensile protetto.
 - **Risparmio mensile** (`settings.monthlySavingCents`, schema v12): una cifra fissa messa da parte a ogni stipendio, come le spese fisse, prima di calcolare lo spendibile. Si imposta in cima al Piano; la Home mostra il conto esplicito (entrate − fisse − risparmio − obiettivi = spendibile). Un obiettivo può prendere la quota dal risparmio (`goals[].fromSaving`) invece di aggiungersi; se gli obiettivi collegati chiedono di più, si accantona la cifra più alta. Il riepilogo di fine ciclo dice se il risparmio è stato rispettato (`savingCheck`: intero se il ciclo non chiude in rosso, altrimenti il disavanzo lo riduce). Cambiandolo si sceglie **Da subito** (vale per il ciclo in corso e la quota si ricalcola) o **Dal prossimo ciclo** (`settings.pendingSaving`, schema v13: entra in vigore quando inizia il ciclo successivo, dopo che quello in corso si è chiuso col valore vecchio); negli ultimi 7 giorni del ciclo la scelta predefinita è la seconda.
 
-### C2. Foglio "Patrimonio" (`ui/kpi.js`, schema v16)
-- Inserito a mano una volta al mese: liquidità sui conti, investimenti al valore di oggi, fondo pensione e TFR, altro, debiti residui. `netWorth[]` = { id `nw_AAAA-MM`, date, liquidityCents, investmentsCents, pensionCents, otherCents, debtCents }: un nuovo inserimento nello stesso mese sostituisce il precedente, così resta lo storico mensile. Nessun consiglio d'investimento: solo i numeri.
+### C2. Foglio "Soldi sul conto" (`ui/kpi.js`, schema v17)
+- Un solo campo, da scrivere una volta: quanto c'è sui conti (corrente e deposito). `settings.liquidity` = { cents, date }. Da lì l'app stima da sola il saldo aggiungendo, per ogni ciclo chiuso dopo quella data, risparmio mensile tenuto + avanzo (o togliendo il disavanzo); PAC e obiettivi non contano perché escono verso gli investimenti. Si corregge dallo stesso foglio. Il vecchio `netWorth` (v16) resta nei dati e la v17 prende da lì la liquidità più recente.
 
 ### D. Menu (ultima voce della barra in basso)
 - **Profilo:** foto (ritagliata a 256 px), ciclo attuale.
