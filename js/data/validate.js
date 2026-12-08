@@ -48,6 +48,8 @@ export function checkTransaction(t, i = 0) {
     }
   };
   if (!(typeof t.recurringId === "string" && t.recurringId)) delete out.value.recurringId;
+  /* le entrate extra non hanno categoria: anche quelle salvate prima la perdono */
+  if (t.type === "income") delete out.value.categoryId;
   return out;
 }
 

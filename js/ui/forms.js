@@ -50,11 +50,13 @@ function draftTx() {
   const existing = editId ? store.findTx(editId) : null;
   const isQuick = Boolean(store.data.settings.quickMode);
   const picked = document.querySelector('input[name="tx-category"]:checked')?.value || "varie";
+  const type = txType();
   return {
     id: editId || newId("tx"),
-    type: txType(),
+    type,
     amountCents: bufCents(),
-    categoryId: isQuick ? (existing ? existing.categoryId : "varie") : picked,
+    /* un'entrata extra non ha categoria: non pesa su categorie, limiti e spese */
+    ...(type === "income" ? {} : { categoryId: isQuick ? (existing?.categoryId || "varie") : picked }),
     date: $("#tx-date").value || toLocalDateString(new Date()),
     note: $("#tx-note").value.trim(),
     createdAt: existing?.createdAt || Date.now(),
@@ -95,6 +97,11 @@ function updateTx() {
   amt.textContent = buf ? `${groupThousands(Number(e || 0))}${d !== undefined ? "," + d : ""}\u00A0€` : "0,00\u00A0€";
   amt.classList.toggle("zero", !c);
   if (c) clearAmountError();
+  const income = txType() === "income";
+  amt.classList.toggle("is-income", income);
+  if (income && c) amt.textContent = `+${amt.textContent}`;
+  amt.setAttribute("aria-label", income ? "Importo dell’entrata" : "Importo della spesa");
+  $("#modal-category-group").classList.toggle("hidden", income);
 
   const editing = Boolean($("#tx-edit-id").value);
   const now = todayQuota();
@@ -105,7 +112,7 @@ function updateTx() {
   const touchesToday = c && (next.remainingCents !== now.remainingCents);
   $("#tx-after-text").innerHTML = now.quotaCents <= 0 && !touchesToday ? "Oggi non c’è quota disponibile"
     : !touchesToday ? `Oggi ti restano <b class="money">${formatValuta(now.remainingCents)}</b> su <span class="money">${formatValuta(now.quotaCents)}</span>`
-    : next.remainingCents >= 0 ? `${editing ? "Con questa modifica" : "Dopo questa spesa"} ti restano <b class="money">${formatValuta(next.remainingCents)}</b> per oggi`
+    : next.remainingCents >= 0 ? `${editing ? "Con questa modifica" : income ? "Con questa entrata" : "Dopo questa spesa"} ti restano <b class="money">${formatValuta(next.remainingCents)}</b> per oggi`
     : `Superi la quota di oggi di <b class="money">${formatValuta(-next.remainingCents)}</b>${next.tomorrowCents !== null ? ` · da domani <span class="money">${formatValuta(next.tomorrowCents)}</span> al giorno` : ""}`;
   const q = Math.max(1, now.quotaCents);
   const w0 = Math.max(0, Math.min(1, now.remainingCents / q)), w1 = Math.max(0, Math.min(1, next.remainingCents / q));
@@ -124,7 +131,7 @@ function updateTx() {
 
   const save = $("#btn-save-tx");
   save.disabled = !c;
-  save.textContent = !c ? "Inserisci l’importo" : editing ? `Salva ${formatValuta(c)}` : `Registra ${formatValuta(c)}`;
+  save.textContent = !c ? "Inserisci l’importo" : editing ? `Salva ${formatValuta(c)}` : income ? `Registra entrata di ${formatValuta(c)}` : `Registra ${formatValuta(c)}`;
 }
 
 function keyIn(k) {
@@ -156,7 +163,8 @@ export function openTxModal(tx = null) {
     $("#tx-auto-note").classList.toggle("hidden", !tx.recurringId);
     const rad = document.querySelector(`input[name="tx-type"][value="${tx.type}"]`);
     if (rad) rad.checked = true;
-    const catRad = $$('input[name="tx-category"]').find((r) => r.value === tx.categoryId);
+    /* un'entrata non ha categoria: se diventa uscita parte dalla prima */
+    const catRad = $$('input[name="tx-category"]').find((r) => r.value === tx.categoryId) || $$('input[name="tx-category"]')[0];
     if (catRad) catRad.checked = true;
   } else {
     $("#tx-edit-id").value = "";

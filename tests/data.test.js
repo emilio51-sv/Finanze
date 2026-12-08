@@ -31,7 +31,8 @@ describe("migrazioni", () => {
     assert.ok(migrated);
     assert.equal(rejected, 0);
     assert.equal(data.version, SCHEMA_VERSION);
-    assert.deepEqual(data.transactions, before.transactions);
+    /* unica differenza voluta: le entrate extra perdono la categoria */
+    assert.deepEqual(data.transactions, before.transactions.map(({ categoryId, ...t }) => (t.type === "income" ? t : { ...t, categoryId })));
     assert.deepEqual(data.recurring.map(({ autoPost, startDate, postedThrough, ...r }) => r), before.recurring);
     assert.deepEqual(data.goals.map(({ deadline, fromSaving, ...g }) => g), before.goals);
     assert.deepEqual(data.settings.payrollPayments, before.settings.payrollPayments);
@@ -189,6 +190,13 @@ describe("validazione", () => {
     assert.equal(checkTransaction({ ...tx("a", "2026-11-28", 100), type: "transfer" }).error, "tipo non valido");
     assert.equal(checkTransaction(tx("a", "2026-11-28", 0)).error, "importo non valido");
     assert.equal(checkTransaction({ ...tx("", "2026-11-28", 100), categoryId: undefined }, 7).value.id, "tx_mig_7");
+  });
+
+  test("le entrate extra non hanno categoria, anche quelle salvate prima", () => {
+    const inc = checkTransaction(tx("i", "2026-11-28", 5000, "carburante", "income")).value;
+    assert.equal(inc.type, "income");
+    assert.equal("categoryId" in inc, false);
+    assert.equal(checkTransaction(tx("e", "2026-11-28", 5000, "carburante")).value.categoryId, "carburante");
   });
 });
 

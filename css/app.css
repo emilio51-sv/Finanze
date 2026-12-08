@@ -543,6 +543,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .amt { font-family: var(--round); font-weight: 600; font-size: 50px; letter-spacing: -.035em; text-align: center; line-height: 1.1; margin: 2px 0 0; }
 .amt.zero { color: var(--ink3); }
 .amt.is-error { animation: shake .4s; color: var(--over); }
+.amt.is-income:not(.zero) { color: var(--ok); }
 @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 .after { display: grid; gap: 7px; margin: 0 4px; }
 .after p { text-align: center; font-size: calc(14px * var(--ts)); color: var(--ink2); min-height: 19px; }
