@@ -24,7 +24,7 @@ import { createPool } from "./ui/pool.js";
 import { initSummary, maybeShowSummary } from "./ui/summary.js";
 import { initLimits } from "./ui/limits.js";
 import { initReminder } from "./ui/reminder.js";
-import { initBadge, updateBadge } from "./ui/badge.js";
+import { initBadge } from "./ui/badge.js";
 import { initTour } from "./ui/tour.js";
 import { initBackup } from "./ui/backup.js";
 import { initTextSize } from "./ui/textsize.js";
@@ -55,7 +55,6 @@ function renderAll() {
   for (const [name, render] of views) {
     try { render(); } catch (e) { console.error(`render ${name}`, e); }
   }
-  updateBadge();
 }
 
 /* ---------- navigazione ---------- */
