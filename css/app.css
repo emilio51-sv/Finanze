@@ -1163,3 +1163,13 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .ef-foot { font-size: calc(12.5px * var(--ts)); color: var(--ink3); line-height: 1.45; margin: 12px 0 0; }
 .ef-empty p, p.ef-empty { font-size: calc(14px * var(--ts)); color: var(--ink2); line-height: 1.45; margin: 4px 0 12px; }
 @media (prefers-reduced-motion: reduce) { .ef-bar i::after { transition: none; } }
+.ef-feed { margin-top: 16px; padding-top: 14px; border-top: .5px solid var(--line); }
+.ef-feed h3 { margin: 0 0 4px; font-size: calc(15px * var(--ts)); font-weight: 600; }
+.ef-feed p { margin: 0 0 8px; font-size: calc(13.5px * var(--ts)); color: var(--ink2); line-height: 1.45; }
+.ef-feed p.ef-next { color: var(--ink); }
+.ef-feed ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.ef-feed li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: .5px solid var(--line); }
+.ef-feed li span { font-size: calc(14.5px * var(--ts)); }
+.ef-feed li small { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 1px; }
+.ef-feed li b { font-size: calc(15.5px * var(--ts)); font-weight: var(--num, 600); font-variant-numeric: tabular-nums; }
+.ef-feed li b.pos { color: var(--ok); }

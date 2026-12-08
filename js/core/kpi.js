@@ -98,3 +98,37 @@ export function estimateLiquidity(liquidity, snapshots) {
   const added = after.reduce((a, s) => a + (s.balanceCents || 0) + (s.monthlySavingCents || 0), 0);
   return { cents: Math.max(0, liquidity.cents + added), baseCents: liquidity.cents, baseDate: liquidity.date, addedCents: added, cycles: after.length };
 }
+
+/**
+ * Fondo di emergenza che si alimenta da solo. Dei soldi sul conto scritti a mano entra nel fondo
+ * al massimo l'obiettivo; poi, a ogni ciclo chiuso dopo quella data, quello che il ciclo ha risparmiato
+ * (risparmio mensile tenuto + avanzo) va nel fondo finché è pieno, e il resto resta libero sul conto.
+ * Un ciclo in rosso toglie prima dai soldi liberi, poi dal fondo.
+ * Fondo + liberi = estimateLiquidity(...).cents.
+ * @returns {null|{ fundCents, freeCents, targetCents, missingCents, full, startCents,
+ *   entries: Array<{ startDate, endDate, savedCents, toFundCents, fundAfterCents }> }}
+ */
+export function emergencyLedger(liquidity, snapshots, livingCostCents, targetMonths = EMERGENCY_MIN_MONTHS) {
+  if (!liquidity || !Number.isFinite(liquidity.cents) || !(livingCostCents > 0)) return null;
+  const targetCents = targetMonths * livingCostCents;
+  const base = Math.max(0, liquidity.cents);
+  let fund = Math.min(base, targetCents);
+  let free = base - fund;
+  const startCents = fund;
+  const entries = [];
+  for (const s of sortedClosed(snapshots).filter((x) => x.startDate >= liquidity.date)) {
+    const saved = (s.balanceCents || 0) + (s.monthlySavingCents || 0);
+    let toFund = 0;
+    if (saved >= 0) {
+      toFund = Math.min(saved, Math.max(0, targetCents - fund));
+      free += saved - toFund;
+    } else {
+      const fromFree = Math.min(free, -saved);
+      free -= fromFree;
+      toFund = -Math.min(fund, -saved - fromFree);
+    }
+    fund += toFund;
+    entries.push({ startDate: s.startDate, endDate: s.endDate, savedCents: saved, toFundCents: toFund, fundAfterCents: fund });
+  }
+  return { fundCents: fund, freeCents: free, targetCents, missingCents: Math.max(0, targetCents - fund), full: fund >= targetCents, startCents, entries };
+}

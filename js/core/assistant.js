@@ -9,7 +9,7 @@
  */
 import { computeFinancials, computeTodayQuota, transactionsBetween } from "./budget.js";
 import { toLocalDateString, isDateString } from "./dates.js";
-import { estimateLiquidity, monthlyLivingCostCents, emergencyFund, savingRateSummary } from "./kpi.js";
+import { estimateLiquidity, monthlyLivingCostCents, emergencyFund, emergencyLedger, savingRateSummary } from "./kpi.js";
 import { isAutoPosted } from "./recurring.js";
 import { MAX_AMOUNT_CENTS } from "./money.js";
 
@@ -47,6 +47,7 @@ export function buildAiContext(data, now) {
   const living = monthlyLivingCostCents(data.cycleSnapshots, fin);
   const fundTarget = data.settings?.emergencyMonths || 3;
   const fund = liq ? emergencyFund(liq.cents, living.cents, fundTarget) : null;
+  const ledger = emergencyLedger(data.settings?.liquidity, data.cycleSnapshots, living.cents, fundTarget);
   const rate = savingRateSummary(data.cycleSnapshots, fin);
 
   /* movimenti del ciclo in corso e di quello prima, i più recenti per primi: per i cicli più vecchi bastano i totali */
@@ -91,7 +92,9 @@ export function buildAiContext(data, now) {
     spesa_mensile_tipo_variabili: euro(living.cents - (fin.monthlyFixedCents || 0)),
     mesi_coperti: fund ? Math.round(fund.months * 10) / 10 : null,
     fondo_emergenza_obiettivo_mesi: fundTarget,
-    fondo_emergenza_mancante: fund ? euro(fund.missingCents) : null,
+    fondo_emergenza_nel_fondo: ledger ? euro(ledger.fundCents) : null,
+    fondo_emergenza_mancante: ledger ? euro(ledger.missingCents) : null,
+    conto_libero_oltre_il_fondo: ledger ? euro(ledger.freeCents) : null,
     tasso_risparmio: rate.avg == null ? null : Math.round(rate.avg * 100) / 100,
     cicli_chiusi: recent.map((s, i) => {
       const saving = s.monthlySavingCents || 0;

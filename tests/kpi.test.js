@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { cycleSavingRate, savingRateSummary, monthlyLivingCostCents, emergencyFund, estimateLiquidity, monthlyGrowthCents, monthsToTarget } from "../js/core/kpi.js";
+import { cycleSavingRate, savingRateSummary, monthlyLivingCostCents, emergencyFund, estimateLiquidity, monthlyGrowthCents, monthsToTarget, emergencyLedger } from "../js/core/kpi.js";
 import { migrate } from "../js/data/migrate.js";
 import { SCHEMA_VERSION } from "../js/data/schema.js";
 import { NOW } from "./fixtures.js";
@@ -98,5 +98,35 @@ describe("soldi sul conto", () => {
     assert.deepEqual(d.settings.liquidity, { cents: 560000, date: "2026-12-02" });
     assert.equal(migrate({ version: 15, settings: { payrollPayments: [] } }, NOW).data.settings.liquidity, null);
     assert.equal(migrate({ version: 17, settings: { payrollPayments: [], liquidity: { cents: -4, date: "x" } } }, NOW).data.settings.liquidity, null);
+  });
+});
+
+describe("fondo che si alimenta con i risparmi", () => {
+  const withSaving = SNAPS.map((x) => ({ ...x, monthlySavingCents: 20000 }));
+  /* risparmiato per ciclo: 35.000, 5.000, 65.000 */
+  test("i risparmi di ogni ciclo chiuso entrano nel fondo finché è pieno, il resto resta libero", () => {
+    const l = emergencyLedger({ cents: 50000, date: "2026-08-01" }, withSaving, 30000, 3);
+    assert.equal(l.targetCents, 90000);
+    assert.equal(l.startCents, 50000);
+    assert.deepEqual(l.entries.map((e) => e.toFundCents), [35000, 5000, 0]);
+    assert.equal(l.fundCents, 90000);
+    assert.equal(l.freeCents, 65000);
+    assert.equal(l.full, true);
+    assert.equal(l.fundCents + l.freeCents, estimateLiquidity({ cents: 50000, date: "2026-08-01" }, withSaving).cents);
+  });
+
+  test("oltre l'obiettivo i soldi scritti restano liberi; un ciclo in rosso toglie prima dai liberi", () => {
+    const red = [{ ...SNAPS[0], balanceCents: -40000, monthlySavingCents: 0 }];
+    const l = emergencyLedger({ cents: 100000, date: "2026-08-01" }, red, 30000, 3);
+    assert.equal(l.startCents, 90000);
+    assert.equal(l.entries[0].toFundCents, -30000);
+    assert.equal(l.freeCents, 0);
+    assert.equal(l.fundCents, 60000);
+    assert.equal(l.missingCents, 30000);
+  });
+
+  test("senza soldi sul conto o senza spese, niente fondo", () => {
+    assert.equal(emergencyLedger(null, SNAPS, 30000), null);
+    assert.equal(emergencyLedger({ cents: 1, date: "2026-01-01" }, SNAPS, 0), null);
   });
 });
