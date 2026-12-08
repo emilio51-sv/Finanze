@@ -402,3 +402,15 @@ describe("il consulente conosce le regole di APEX", () => {
     assert.match(FAST_SYSTEM, /non dire mai che una cosa non c'è/);
   });
 });
+
+describe("consiglio chiaro su somma e periodo", () => {
+  test("lo schema chiede somma, periodo e origine; la pulizia li tiene senza tag", async () => {
+    const { ADVICE_SCHEMA, cleanAdvice, ADVICE_SYSTEM, FAST_SYSTEM } = await import("../js/core/assistant-ai.js");
+    for (const k of ["importo", "periodo", "origine"]) assert.ok(ADVICE_SCHEMA.required.includes(k), k);
+    const a = cleanAdvice({ testo: "x", importo: 620, periodo: "ottobre · 27 ott – 26 nov", origine: "<b>600 €</b> risparmio mensile + 20 € avanzo", voci: [{ nome: "Fondo emergenza", euro: 620, motivo: "m" }] });
+    assert.equal(a.periodo, "ottobre · 27 ott – 26 nov");
+    assert.equal(a.origine, "600 € risparmio mensile + 20 € avanzo");
+    assert.match(ADVICE_SYSTEM, /non metterla mai tra le voci/);
+    for (const p of [ADVICE_SYSTEM, FAST_SYSTEM]) assert.match(p, /non scrivere mai i nomi dei blocchi/);
+  });
+});

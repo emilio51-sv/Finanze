@@ -357,7 +357,9 @@ function renderAdvice(reply) {
   if (reply.text) addText(richText(reply.text));
   const card = document.createElement("div");
   card.className = "ai-card";
-  card.innerHTML = `<div class="ai-alloc">
+  const head = reply.periodo || reply.origine
+    ? `<div class="ai-alloc-h"><b class="money">${formatValuta(total * 100).replace(",00", "")}</b><span>${esc([reply.periodo, reply.origine].filter(Boolean).join(" · "))}</span></div>` : "";
+  card.innerHTML = `<div class="ai-alloc">${head}
     <div class="stack" aria-hidden="true">${reply.voci.map((v, i) => `<i style="flex:${v.euro};background:${ALLOC_COLORS[i % ALLOC_COLORS.length]}"></i>`).join("")}</div>
     ${reply.voci.map((v, i) => `<div class="r"><b><span class="dot" style="background:${ALLOC_COLORS[i % ALLOC_COLORS.length]}"></span>${esc(v.nome)}</b><span class="money">${formatValuta(v.euro * 100).replace(",00", "")}</span><small>${esc(v.motivo)} <span class="sr-only">(${Math.round((v.euro / total) * 100)}%)</span></small></div>`).join("")}
     </div><p class="ai-note">${ICON.info}<span>Indicazioni generali sui tuoi numeri, non consulenza personalizzata. Non indico prodotti né il momento per comprare.</span></p>`;
