@@ -375,3 +375,30 @@ describe("risposte che si scrivono mentre arrivano", () => {
     assert.equal(partialRichText("**412 €** ok"), "<p><b>412 €</b> ok</p>");
   });
 });
+
+describe("il consulente conosce le regole di APEX", () => {
+  test("cicli col nome del mese dello stipendio e quanto si è risparmiato", async () => {
+    const { cycleMonthLabel } = await import("../js/core/assistant.js");
+    assert.equal(cycleMonthLabel("2026-10-27"), "ottobre 2026");
+    const c = buildAiContext(data(), NOW);
+    assert.equal(c.ciclo.mese, "novembre 2026");
+    const ott = c.cicli_chiusi.find((x) => x.mese === "ottobre 2026");
+    assert.equal(ott.inizio, "2026-10-27");
+    assert.equal(ott.risparmiato, ott.risparmio_mensile + ott.avanzo);
+    assert.equal(ott.obiettivi, 200);
+    assert.ok("gia_messo_da_parte" in c.obiettivi[0] && !("accantonato" in c.obiettivi[0]));
+    assert.equal(c.spesa_mensile_tipo, Math.round((c.spesa_mensile_tipo_fisse + c.spesa_mensile_tipo_variabili) * 100) / 100);
+  });
+
+  test("regole nei due prompt, importo e periodo dichiarati, niente affermazioni su ciò che manca", async () => {
+    const { FAST_SYSTEM, ADVICE_SYSTEM } = await import("../js/core/assistant-ai.js");
+    for (const p of [FAST_SYSTEM, ADVICE_SYSTEM]) {
+      assert.match(p, /<come_funziona_apex>/);
+      assert.match(p, /risparmio mensile \+ avanzo/);
+      assert.doesNotMatch(p, /Fonchim/);
+    }
+    assert.match(ADVICE_SYSTEM, /<importo_da_dividere>/);
+    assert.match(ADVICE_SYSTEM, /non dire che non ce l'ha/);
+    assert.match(FAST_SYSTEM, /non dire mai che una cosa non c'è/);
+  });
+});

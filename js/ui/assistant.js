@@ -108,16 +108,28 @@ function whenLabel(ms) {
   return d.toLocaleDateString("it-IT", { day: "numeric", month: "short" });
 }
 
+/* Transizioni del foglio: solo opacità e spostamento, curva senza rimbalzo, come l'apertura. */
+const EASE = "cubic-bezier(.32, .72, 0, 1)";
+function motion(el, frames, ms = 260) {
+  if (!el || prefersReducedMotion() || !el.animate) return null;
+  return el.animate(frames, { duration: ms, easing: EASE, fill: "backwards" });
+}
+/* contenuto nuovo nel foglio: entra scorrendo di poco nel verso della navigazione */
+const slideIn = (dir) => motion(log(), [{ opacity: 0, transform: `translateX(${dir * 14}px)` }, { opacity: 1, transform: "none" }]);
+
 function setView(v) {
   view = v;
   const sheet = $("#modal-ai");
   sheet.classList.toggle("ai-listing", v === "list");
-  $("#modal-ai-title").firstChild.textContent = v === "list" ? "Le tue chat" : "Assistente";
+  const title = v === "list" ? "Le tue chat" : "Assistente";
+  const t = $("#modal-ai-title").firstChild;
+  if (t.textContent !== title) { t.textContent = title; motion($("#modal-ai-title"), [{ opacity: 0 }, { opacity: 1 }], 200); }
   $("#ai-chats").setAttribute("aria-pressed", String(v === "list"));
 }
 
-function renderList() {
+function renderList(dir = 0) {
   setView("list");
+  if (dir) slideIn(dir);
   const l = log();
   if (!chats.length) {
     l.innerHTML = `<div class="ai-hello"><p>Nessuna chat salvata. Le chat restano solo su questo iPhone.</p></div>`;
@@ -133,12 +145,12 @@ function renderList() {
 
 function openChat(id) {
   current = chats.find((c) => c.id === id) || null;
-  renderChat();
+  renderChat(1);
 }
 
 function newChat() {
   current = null;
-  renderChat();
+  renderChat(view === "list" ? 1 : -1);
   $("#ai-input").focus({ preventScroll: true });
 }
 
@@ -148,16 +160,23 @@ function deleteChat(id) {
   const [removed] = chats.splice(idx, 1);
   persist();
   if (current && current.id === id) current = null;
-  renderList();
+  const row = log().querySelector(`[data-del="${CSS.escape(id)}"]`)?.closest("li");
+  const anim = row && motion(row, [{ opacity: 1, height: `${row.offsetHeight}px` }, { opacity: 0, height: "0px" }], 240);
+  const redraw = () => { if (view === "list") renderList(); };
+  if (anim) { row.style.overflow = "hidden"; anim.onfinish = redraw; anim.effect.updateTiming({ fill: "forwards" }); } else redraw();
   ctx.actions.showToast("Chat eliminata", () => {
     chats.splice(Math.min(idx, chats.length), 0, removed);
     persist();
-    if (view === "list") renderList();
+    if (view !== "list") return;
+    renderList();
+    const back = log().querySelector(`[data-del="${CSS.escape(id)}"]`)?.closest("li");
+    motion(back, [{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], 260);
   });
 }
 
-function renderChat() {
+function renderChat(dir = 0) {
   setView("chat");
+  if (dir) slideIn(dir);
   log().innerHTML = "";
   if (!current || !current.items.length) { renderHello(); return; }
   current.items.forEach((it) => { if (it.role === "user") addMine(it.text); else renderReply(it); });
@@ -350,7 +369,7 @@ async function send(text) {
   const q = String(text || "").trim();
   if (!q || busy || !access) return;
   busy = true;
-  if (view === "list") renderChat();
+  if (view === "list") renderChat(1);
   $("#ai-input").value = "";
   syncSend();
   addMine(q);
@@ -507,7 +526,7 @@ function turnOff() {
 export function initAssistant() {
   renderAssistantButton();
   $("#btn-ai").addEventListener("click", openAssistant);
-  $("#ai-chats").addEventListener("click", () => (view === "list" ? renderChat() : renderList()));
+  $("#ai-chats").addEventListener("click", () => (view === "list" ? renderChat(1) : renderList(-1)));
   $("#ai-new").addEventListener("click", newChat);
   $("#ai-credit-form").addEventListener("submit", saveCredit);
   $$('[data-tab="impostazioni"]').forEach((b) => b.addEventListener("click", renderCredit));
