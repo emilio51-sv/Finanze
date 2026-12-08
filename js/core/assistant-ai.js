@@ -209,21 +209,23 @@ export function cleanAdvice(obj) {
  * Risponde a una richiesta già ripulita.
  * @returns {Promise<{kind:"spese",text,spese}|{kind:"consiglio",text,voci,totale}|{kind:"testo",text}>}
  */
-export async function answer(client, req) {
+export async function answer(client, req, opts = {}) {
   const cost = { micros: 0 };
-  const reply = await reply_(client, req, cost);
+  const reply = await reply_(client, req, cost, opts.onText);
   return Object.defineProperty(reply, "costMicros", { value: cost.micros, enumerable: false });
 }
 
-async function reply_(client, req, cost) {
+async function reply_(client, req, cost, onText) {
   const system = `${FAST_SYSTEM}\n\nCategorie: ${CATEGORIES_NOTE(req.context)}.\n\n${dataBlock(req)}`;
-  const fast = await client.messages.create({
+  const params = {
     model: MODEL_FAST,
     max_tokens: 4000,
     system,
     tools: fastTools(req.context),
     messages: req.messages
-  });
+  };
+  /* con onText il testo arriva mentre viene scritto; spese e consigli restano schede complete */
+  const fast = onText && client.messages.stream ? await client.messages.stream(params, onText) : await client.messages.create(params);
   cost.micros += costMicros(fast.model || MODEL_FAST, fast.usage);
   if (fast.stop_reason === "refusal") return { kind: "testo", text: REFUSED };
 

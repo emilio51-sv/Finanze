@@ -1079,7 +1079,11 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .ai-typing i:nth-child(2) { animation-delay: .15s; }
 .ai-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes aiDot { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ai-typing i, .ai-mic.listening { animation: none; } }
+/* risposte e messaggi nuovi entrano morbidi; il testo che si scrive cresce senza salti */
+.ai-new { animation: aiIn .34s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes aiIn { from { opacity: 0; transform: translateY(8px); } }
+.ai-log { scroll-behavior: auto; }
+@media (prefers-reduced-motion: reduce) { .ai-typing i, .ai-mic.listening, .ai-new { animation: none; } }
 .ai-code { display: grid; gap: 14px; padding: 4px 2px 2px; }
 .ai-code > p:first-child { font-size: calc(15px * var(--ts)); color: var(--ink2); line-height: 1.45; }
 .ai-code textarea { width: 100%; border-radius: 14px; border: 0; background: var(--field); padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ink); resize: none; }
