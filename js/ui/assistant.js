@@ -13,7 +13,7 @@ import { readAiAccess, writeAiAccess, readSpend, addSpend, readCostStats, addCos
 import { createAiClient, looksLikeKey } from "../data/ai-client.js";
 import { answer, toApiMessages } from "../core/assistant-ai.js";
 import { readChats, writeChats, chatTitle } from "../data/assistant-chats.js";
-import { buildAiContext, historyForServer, proposalToTx, describeReply, richText, partialRichText, spendSummary, formatDollars, costProfile, formatMicroDollars } from "../core/assistant.js";
+import { buildAiContext, historyForServer, proposalToTx, describeReply, richText, partialRichText, spendSummary, formatDollars, costProfile, formatCost } from "../core/assistant.js";
 import { parseEuroToCents } from "../core/money.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
@@ -54,20 +54,23 @@ export function renderAssistantButton() {
   $("#btn-ai").classList.toggle("hidden", !on);
   $("#ai-menu-on").classList.toggle("hidden", !on);
   $("#ai-menu-off").classList.toggle("hidden", on);
+  $("#menu-ai").classList.toggle("is-on", on);
   renderCredit();
 }
 
 /* ---------- credito dell'API (solo nel Menu, solo con il codice) ---------- */
+let lastFit = null;
 function renderCosts(residualCents) {
   const st = readCostStats();
   const q = costProfile(st.domanda, "domanda", residualCents);
   const a = costProfile(st.consiglio, "consiglio", residualCents);
   const nLabel = (p) => (p.measured ? `media di ${p.measured} ${p.measured === 1 ? "risposta" : "risposte"}` : "stima");
-  $("#ai-cost-q").textContent = `${q.measured ? "" : "circa "}${formatMicroDollars(q.micros)}`;
+  $("#ai-cost-q").textContent = formatCost(q.micros, !q.measured);
   $("#ai-cost-q-n").textContent = nLabel(q);
-  $("#ai-cost-a").textContent = `${a.measured ? "" : "circa "}${formatMicroDollars(a.micros)}`;
+  $("#ai-cost-a").textContent = formatCost(a.micros, !a.measured);
   $("#ai-cost-a-n").textContent = nLabel(a);
   const n = (v) => v.toLocaleString("it-IT");
+  lastFit = q.perCredit;
   $("#ai-cost-fit").textContent = q.perCredit != null
     ? `Con il credito rimasto fai circa ${n(q.perCredit)} domande, oppure ${n(a.perCredit)} consigli. Dal secondo messaggio di una chat costano meno: prompt e dati sono già in memoria.`
     : "Il consiglio costa di più perché ragiona Sonnet, un modello più capace. Dal secondo messaggio di una chat si spende meno: prompt e dati sono già in memoria.";
@@ -91,6 +94,15 @@ function renderCredit() {
     res.textContent = formatDollars(sum.residualCents);
     res.classList.toggle("low", sum.residualCents < 200);
   }
+  /* riga del Menu: solo quello che serve sapere a colpo d'occhio */
+  $("#ai-menu-sub").textContent = !access.credit
+    ? "Scrivi il credito caricato per sapere quanto ti resta"
+    : `Credito ${formatDollars(sum.residualCents)}${lastFit != null ? ` · ${lastFit.toLocaleString("it-IT")} domande` : ""}`;
+}
+
+function openAiSettings() {
+  renderCredit();
+  openSheet($("#modal-ai-settings"));
 }
 
 function saveCredit(e) {
@@ -551,6 +563,7 @@ export function initAssistant() {
   $$('[data-tab="impostazioni"]').forEach((b) => b.addEventListener("click", renderCredit));
   $("#ai-activate").addEventListener("click", openKeySheet);
   $("#ai-manage").addEventListener("click", openKeySheet);
+  $("#ai-menu-on").addEventListener("click", openAiSettings);
   $("#ai-form").addEventListener("submit", (e) => { e.preventDefault(); send($("#ai-input").value); });
   $("#ai-input").addEventListener("input", syncSend);
   $("#ai-mic").addEventListener("click", toggleMic);

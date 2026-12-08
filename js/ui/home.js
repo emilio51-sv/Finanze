@@ -280,7 +280,7 @@ export function renderCategories(fin) {
         <small class="cr-n">${note}</small></span></div>`;
   };
   const others = rest.length
-    ? `<div class="cr is-rest" aria-label="Altre ${rest.length} categorie: ${formatValuta(restCents)}"><span class="cr-ic" style="--c:${catColor("varie")}" aria-hidden="true">${ICONS.varie}</span><span class="cr-main" aria-hidden="true"><span class="cr-l"><b>Altre ${rest.length}</b><span class="money">${formatValuta(restCents)}</span></span><span class="cr-bar"><i style="width:${(restCents / max) * 100}%"></i></span><small class="cr-n">${rest.map((r) => escapeHtml(r.category.nome)).join(", ")}</small></span></div>`
+    ? `<div class="cr is-rest" aria-label="Altre ${rest.length} categorie: ${formatValuta(restCents)}"><span class="cr-ic" style="--c:${catColor("varie")}" aria-hidden="true">${ICONS.varie}</span><span class="cr-main" aria-hidden="true"><span class="cr-l"><b>Altre ${rest.length} categorie</b><span class="money">${formatValuta(restCents)}</span></span><span class="cr-bar"><i style="width:${(restCents / max) * 100}%"></i></span><small class="cr-n">${rest.map((r) => escapeHtml(r.category.nome)).join(", ")}</small></span></div>`
     : "";
   const more = all.length > shown.length || state.showAllCats
     ? `<button type="button" class="cat-more" id="cat-more" aria-expanded="${state.showAllCats}">${state.showAllCats ? "Mostra meno" : "Tutte le categorie e i limiti"}</button>`
