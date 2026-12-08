@@ -1,9 +1,0 @@
-{
-  "name": "finanze-worker",
-  "private": true,
-  "type": "module",
-  "description": "Dipendenze del solo server (Cloudflare Worker). L'app resta senza dipendenze.",
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.18.0"
-  }
-}

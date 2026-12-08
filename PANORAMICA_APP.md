@@ -60,7 +60,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 
 ### A. Scheda "Oggi" (Dashboard)
 - **Barra in alto:** ricerca movimenti, occhio per nascondere gli importi (`settings.maskAmounts`), `+`.
-- **Guida interattiva (`ui/tour.js`, passi in `ui/tour-steps.js`):** il pulsante "?" in alto accende un riflettore su un elemento alla volta, passando per Oggi, Movimenti, Piano e Menu, con Avanti, Indietro ed Esci (Esc e frecce da tastiera; tocco fuori dal fumetto = avanti). I passi con bersaglio nascosto vengono saltati; un test verifica che ogni bersaglio esista in `index.html`. Sostituisce la card di primo avvio: finché non è registrato uno stipendio maggiore di zero il "?" pulsa. Al primo avvio non esiste alcun accredito: il ciclo è stimato sul giorno fisso finché non si registra lo stipendio.
+- **Guida interattiva (`ui/tour.js`, passi in `ui/tour-steps.js`):** la voce "Guida dell’app" nel Menu (il "?" in alto non c'è più) accende un riflettore su un elemento alla volta, passando per Oggi, Movimenti, Piano e Menu, con Avanti, Indietro ed Esci (Esc e frecce da tastiera; tocco fuori dal fumetto = avanti). I passi con bersaglio nascosto vengono saltati; un test verifica che ogni bersaglio esista in `index.html`. Sostituisce la card di primo avvio: finché non è registrato uno stipendio maggiore di zero l'icona della voce pulsa. Al primo avvio non esiste alcun accredito: il ciclo è stimato sul giorno fisso finché non si registra lo stipendio.
 - **Hero "Saldo del ciclo" con la Clessidra:** in grande il saldo del ciclo (cifra animata, rossa solo se sotto zero); sotto, in secondo piano, quanto si può spendere oggi. Se una spesa supera la quota di oggi la riga mostra "Da domani, al giorno" con la nuova quota e "Quota di oggi superata di X" in tono neutro, senza negativo rosso. Stato (In linea · Attenzione sotto il 30% o quota di oggi superata · Sforato solo con saldo del ciclo negativo), e due barre a confronto: *Quota rimasta* (mercurio) e *Giornata rimasta* (dalle 6 a mezzanotte). Se la prima è più lunga il ritmo è tranquillo; sotto, quanto si può spendere ogni ora fino a mezzanotte. La quota è fissata a inizio giornata (`computeTodayQuota`): disponibile a inizio giornata diviso per i giorni rimasti, oggi incluso.
 - **Verdetti e leggibilità (revisione v2):** la capsula in alto dice lo stato del **ciclo** ("Ciclo · In linea"); la riga sotto le barre è il verdetto di **oggi**, in arancio con icona quando la quota scende più in fretta della giornata (`hero.dataset.pace`). Dietro l'hero il mercurio si sfuma in un alone di vetro smerigliato senza bordi (`.hero::before`), così il testo resta leggibile in ogni fotogramma. Le barre di progresso restano bianche.
 - **Sotto il saldo (Home corta):** niente riquadri che ripetono gli stessi numeri. Il ritmo è una frase sotto la barra del budget («In anticipo di 66 € sul previsto» / «Sopra il previsto di X €», con icona e colore); «Budget del ciclo ›» apre la composizione del ciclo; la stima a fine ciclo è il titolo dell'Andamento, con il link «Come è calcolata la stima». Poi categorie, I tuoi risparmi, ultimi movimenti.
@@ -108,11 +108,16 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Parametri Ciclo:** data e importo di ogni accredito.
 - **Dati & Salvataggio:** backup JSON, **ripristino da backup** (con validazione e conferma), **"Azzera tutti i dati"** che scarica prima un backup e chiede di scrivere AZZERA.
 
-### D2. Assistente personale (nascosto, solo con il codice)
-- Funzione privata: il tasto ✦ in alto compare solo sul telefono dove è stato scritto il codice personale (5 tocchi sulla riga "Ciclo attuale" nel Menu, foglio "Codice personale"). Il codice resta in `localStorage` alla chiave `apex_assistente_v1` (`data/assistant-access.js`), fuori dal documento dei dati e dai backup; nessuna modifica allo schema.
+### D2. Assistente AI (con la propria chiave)
+- Facoltativo, per chi vuole: Menu → "Assistente AI" → **Attiva assistente AI**. Una mini guida in 4 passi spiega come creare una chiave API su platform.claude.com (account, credito in Billing e limite di spesa in Limits, API Keys → Create Key). La chiave viene controllata gratis (`GET /v1/models`) prima di salvarla. Ognuno paga il proprio uso; nessun server di APEX in mezzo.
+- La chiave e le note "Cosa deve sapere di te" restano in `localStorage` alla chiave `apex_assistente_v2` (`data/assistant-access.js`), fuori dal documento dei dati e dai backup; nessuna modifica allo schema. "Disattiva e cancella chiave e chat" toglie tutto dal telefono. La vecchia chiave `apex_assistente_v1` (codice personale) viene rimossa.
+- Il tasto ✦ in alto a destra compare solo quando l'assistente è attivo. La Guida dell'app è nel Menu ("Guida dell'app").
+- Chiamate dirette dal browser a `api.anthropic.com` (`data/ai-client.js`, fetch senza SDK, intestazione `anthropic-dangerous-direct-browser-access`). Logica e prompt in `core/assistant-ai.js` (puro, testato): Claude Haiku 5.5 per spese e domande, con strumenti `proponi_movimenti` e `consiglio_risparmi`; quando serve un consiglio sui risparmi risponde Claude Sonnet 5.5 con output JSON strutturato.
 - Foglio "Assistente" (`ui/assistant.js`): spese scritte o dettate diventano schede da confermare (toccare una scheda la apre nel foglio del + già compilata), domande sui propri dati, consigli su come dividere i risparmi con barra e voci in euro e avvertenza fissa "indicazioni generali, non consulenza personalizzata".
 - Il contesto inviato lo prepara `core/assistant.js` (puro, testato): numeri del ciclo, spese fisse, obiettivi, soldi sul conto, totali per categoria degli ultimi 3 cicli chiusi, movimenti del ciclo in corso e dei due precedenti.
-- Server: percorso `POST /ai` del Worker (`worker/assistant.js`), con codice e chiave API come secret. Claude Haiku 5.5 per spese e domande, Claude Sonnet 5.5 per i consigli sui risparmi. Istruzioni in `worker/LEGGIMI.md`.
+- Più chat: salvate solo sul telefono (`data/assistant-chats.js`, chiave `apex_assistente_chat_v1`, al massimo 30), elenco con il tasto ☰ del foglio, nuova chat con ✎, eliminazione annullabile. Una chat riaperta ricorda le spese già registrate.
+- Tastiera di iOS: con la tastiera aperta il foglio si adatta all'area visibile (`visualViewport`). Il foglio è pieno, senza sfocatura, per aprirsi senza scatti sopra il mercurio animato.
+- Credito (Menu, solo con l'assistente attivo): l'app stima il costo di ogni risposta dai token (`usage`) e lo somma per giorno sul telefono (`apex_assistente_spesa_v1`); mostra la spesa del mese e il residuo stimato rispetto al credito caricato scritto a mano. Il saldo esatto resta su platform.claude.com, alla voce Billing.
 
 ### E. Foglio di Inserimento (Tasto +)
 - Uscita / Entrata extra (il titolo del foglio segue la scelta). Un'entrata extra si mostra in verde con il segno +, non ha categoria (le categorie spariscono dal foglio) e non pesa su spese per categoria, limiti e CSV; le entrate salvate prima con una categoria la perdono al caricamento (`checkTransaction`).
@@ -137,16 +142,21 @@ js/core/              calcolo PURO: nessun DOM, nessuno storage, la data è semp
   cycle.js            cicli di stipendio e giorni del ciclo
   budget.js           disponibile, budget di oggi, ritmo, chiusura cicli, debito, proiezioni, liste
   voice.js            importi detti a voce in italiano
+  assistant.js        contesto e storico per l'assistente AI, credito stimato
+  assistant-ai.js     prompt, strumenti e risposte dell'assistente (Haiku 5.5 e Sonnet 5.5)
 js/data/              livello dati
   schema.js           versione dello schema, chiavi, valori iniziali
   migrate.js          migrazioni e pulizia idempotente
   validate.js         controlli su importi digitati, record e backup
   persist.js          archivio sul dispositivo: IndexedDB + copia di riserva in localStorage
   store.js            unico accesso ai dati (storage e orologio iniettabili)
+  ai-client.js        chiamate ad api.anthropic.com con la chiave di chi usa l'app
+  assistant-access.js chiave, note e spesa stimata dell'assistente, solo sul telefono
+  assistant-chats.js  chat dell'assistente, solo sul telefono
 js/ui/                una schermata per modulo: home, movimenti, fisse, menu, forms (fogli), sheets, theme, toast;
                       charts (grafici del ciclo), pool (sfondo a mercurio)
 tests/                test con node:test, nessuna dipendenza
-worker/               server facoltativo del promemoria serale e dell'assistente (Cloudflare Worker), non fa parte dell'app
+worker/               server facoltativo del promemoria serale (Cloudflare Worker), non fa parte dell'app
 ```
 
 Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'interfaccia legge i numeri da lì e non ricalcola nulla. Nessun modulo di `js/ui` scrive in `localStorage` o IndexedDB direttamente: passa sempre dallo `Store`.
@@ -182,4 +192,4 @@ Movimenti e stipendi si possono inserire, modificare o eliminare anche con una d
 - **Contrasto:** nel tema chiaro `--ink3` passa a .62 di opacità e i colori di stato a `--ok #17693A`, `--warn #8A4C00`, `--over #B01E14`, così il testo secondario e di stato supera 4,5:1 anche sullo sfondo nudo. Nel tema scuro `--acc` diventa `#E0261C` perché il testo bianco dei pulsanti rossi superi 4,5:1. Verificato con axe-core su tutte le schermate in entrambi i temi: nessuna violazione.
 - **VoiceOver:** le righe dell'archivio cicli leggono mese, date, avanzo o disavanzo e spese; tolti ruoli ARIA non validi (`list` su `article`, `listitem` su `button`).
 - **Testo grande (`ui/textsize.js`):** su iPhone `font: -apple-system-body` segue Impostazioni › Schermo e luminosità › Dimensioni testo; il fattore `--ts` (da 1 a 1,35) scala i testi dell'interfaccia fino a 24 px, le cifre grandi restano fisse. Con `html.big-text` le righe vanno a capo e i pulsanti affiancati si impilano. Si rilegge al ritorno nell'app.
-- **Aree di tocco:** tutti i controlli almeno 44 × 44 pt di area di tocco (occhio, "?" e chiudi foglio la allargano con uno pseudo-elemento).
+- **Aree di tocco:** tutti i controlli almeno 44 × 44 pt di area di tocco (occhio, pulsanti dei fogli e chiudi foglio la allargano con uno pseudo-elemento).

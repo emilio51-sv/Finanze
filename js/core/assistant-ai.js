@@ -1,9 +1,9 @@
 /**
- * Assistente personale di APEX: logica del percorso POST /ai del Worker.
+ * Assistente di APEX: istruzioni, strumenti e lettura delle risposte dell'API Claude.
  *
- * Funziona solo per chi conosce il codice personale (secret APEX_CODICE_AI). La chiave dell'API Claude
- * (secret ANTHROPIC_API_KEY) resta sul server. Il client dell'SDK arriva da worker.js, così questo
- * modulo si prova in Node senza rete e senza dipendenze.
+ * Ognuno usa la propria chiave API, salvata solo sul suo telefono: le richieste vanno dal telefono
+ * direttamente ad Anthropic (data/ai-client.js), senza passare da altri server. Il client arriva
+ * da fuori, così questo modulo si prova in Node senza rete.
  *
  *   Claude Haiku 5.5   legge le spese scritte o dettate e risponde alle domande sui dati
  *   Claude Sonnet 5.5  consigli su come dividere i risparmi (Haiku lo chiama con lo strumento consiglio_risparmi)
@@ -11,49 +11,44 @@
 
 export const MODEL_FAST = "claude-haiku-5-5";
 export const MODEL_ADVICE = "claude-sonnet-5-5";
-export const MAX_AI_BODY = 64 * 1024;
-export const MAX_TURNS = 12;
 export const MAX_TEXT = 1500;
-export const DAILY_LIMIT = 150;
-export const MAX_BAD_CODES = 20;
+
+/**
+ * Prezzi in dollari per milione di token (input, output), da platform.claude.com/pricing.
+ * Servono a stimare la spesa: il dato ufficiale resta quello della Console.
+ */
+export const PRICES = {
+  "claude-haiku-5-5": [0.1, 0.5],
+  "claude-sonnet-5-5": [2, 10],
+  "claude-sonnet-5": [2, 10],
+  "claude-opus-5-5": [4, 20]
+};
+
+/** Costo di una risposta in milionesimi di dollaro, dai token che l'API dichiara in `usage`. */
+export function costMicros(model, usage) {
+  if (!usage) return 0;
+  const key = Object.keys(PRICES).find((k) => String(model || "").startsWith(k)) || MODEL_ADVICE;
+  const [pin, pout] = PRICES[key];
+  const inTok = (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) * 1.25 + (usage.cache_read_input_tokens || 0) * 0.1;
+  return Math.round(inTok * pin + (usage.output_tokens || 0) * pout);
+}
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Confronto del codice in tempo costante: si confrontano le impronte SHA-256, mai le stringhe. */
-export async function sameCode(given, secret) {
-  if (typeof given !== "string" || typeof secret !== "string" || !secret) return false;
-  const enc = new TextEncoder();
-  const [a, b] = await Promise.all([given, secret].map((s) => crypto.subtle.digest("SHA-256", enc.encode(s))));
-  const x = new Uint8Array(a), y = new Uint8Array(b);
-  let diff = 0;
-  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
-  return diff === 0;
-}
-
-/**
- * Richiesta dell'app ripulita: { code, check } per la sola verifica del codice, oppure
- * { code, messages, context, about } per una domanda. null se non valida.
- */
-export function cleanAiRequest(body) {
-  if (!isObj(body) || typeof body.code !== "string" || !body.code || body.code.length > 200) return null;
-  if (body.check === true) return { code: body.code, check: true };
-  if (!Array.isArray(body.messages) || !body.messages.length || body.messages.length > MAX_TURNS) return null;
-  const messages = [];
-  for (const m of body.messages) {
-    if (!isObj(m) || (m.role !== "user" && m.role !== "assistant") || typeof m.text !== "string") return null;
-    const text = m.text.trim().slice(0, MAX_TEXT);
-    if (!text) return null;
-    /* turni consecutivi dello stesso ruolo: li unisco */
-    const prev = messages[messages.length - 1];
-    if (prev && prev.role === m.role) prev.content += "\n" + text;
-    else messages.push({ role: m.role, content: text });
+/** Conversazione per l'API: testo pulito, turni dello stesso ruolo uniti, si parte e si finisce con una domanda. */
+export function toApiMessages(turns) {
+  const out = [];
+  for (const t of turns || []) {
+    if (!isObj(t) || (t.role !== "user" && t.role !== "assistant") || typeof t.text !== "string") continue;
+    const text = t.text.trim().slice(0, MAX_TEXT);
+    if (!text) continue;
+    const prev = out[out.length - 1];
+    if (prev && prev.role === t.role) prev.content += "\n" + text;
+    else out.push({ role: t.role, content: text });
   }
-  while (messages.length && messages[0].role !== "user") messages.shift();
-  if (!messages.length || messages[messages.length - 1].role !== "user") return null;
-  if (!isObj(body.context) || !DATE_RE.test(body.context.oggi || "")) return null;
-  const about = typeof body.about === "string" ? body.about.trim().slice(0, 600) : "";
-  return { code: body.code, messages, context: body.context, about };
+  while (out.length && out[0].role !== "user") out.shift();
+  return out.length && out[out.length - 1].role === "user" ? out : null;
 }
 
 const CATEGORIES_NOTE = (ctx) => (Array.isArray(ctx.categorie) ? ctx.categorie.map((c) => `${c.id} (${c.nome})`).join(", ") : "varie");
@@ -193,6 +188,12 @@ export function cleanAdvice(obj) {
  * @returns {Promise<{kind:"spese",text,spese}|{kind:"consiglio",text,voci,totale}|{kind:"testo",text}>}
  */
 export async function answer(client, req) {
+  const cost = { micros: 0 };
+  const reply = await reply_(client, req, cost);
+  return Object.defineProperty(reply, "costMicros", { value: cost.micros, enumerable: false });
+}
+
+async function reply_(client, req, cost) {
   const system = `${FAST_SYSTEM}\n\nCategorie: ${CATEGORIES_NOTE(req.context)}.\n\n${dataBlock(req)}`;
   const fast = await client.messages.create({
     model: MODEL_FAST,
@@ -201,6 +202,7 @@ export async function answer(client, req) {
     tools: fastTools(req.context),
     messages: req.messages
   });
+  cost.micros += costMicros(fast.model || MODEL_FAST, fast.usage);
   if (fast.stop_reason === "refusal") return { kind: "testo", text: REFUSED };
 
   const tool = fast.content.find((b) => b.type === "tool_use");
@@ -209,11 +211,11 @@ export async function answer(client, req) {
     if (!spese.length) return { kind: "testo", text: "Non ho capito l'importo. Riprova, per esempio: \"caffè 1,30\"." };
     return { kind: "spese", text: String(tool.input?.testo || "").trim() || "Controlla e registra:", spese };
   }
-  if (tool && tool.name === "consiglio_risparmi") return advise(client, req, tool.input?.importo);
+  if (tool && tool.name === "consiglio_risparmi") return advise(client, req, tool.input?.importo, cost);
   return { kind: "testo", text: textOf(fast.content) || "Non ho una risposta. Prova a chiedere in un altro modo." };
 }
 
-async function advise(client, req, amount) {
+async function advise(client, req, amount, cost) {
   const ask = Number.isFinite(amount) && amount > 0 ? `\n\nImporto da dividere: ${Math.round(amount)} €.` : "";
   const res = await client.beta.messages.create({
     model: MODEL_ADVICE,
@@ -224,6 +226,7 @@ async function advise(client, req, amount) {
     system: `${ADVICE_SYSTEM}\n\n${dataBlock(req)}${ask}`,
     messages: req.messages
   });
+  cost.micros += costMicros(res.model || MODEL_ADVICE, res.usage);
   if (res.stop_reason === "refusal") return { kind: "testo", text: REFUSED };
   let parsed = null;
   try { parsed = JSON.parse(textOf(res.content)); } catch (e) { parsed = null; }

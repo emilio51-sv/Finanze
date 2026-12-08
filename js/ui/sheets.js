@@ -38,7 +38,7 @@ function enableSheetDrag(sheet) {
   let startY = 0, currentY = 0, dragging = false;
   targets.forEach((h) => {
     h.addEventListener("pointerdown", (event) => {
-      if (event.target.closest(".sheet-close")) return;
+      if (event.target.closest(".sheet-close, button, a, input")) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
       dragging = true; startY = event.clientY; currentY = 0;
       sheet.classList.add("dragging");

@@ -7,16 +7,12 @@
  *   POST /subscribe     { subscription, hour, timeZone, always }  iscrive o aggiorna ("always": anche nei giorni registrati)
  *   POST /unsubscribe   { endpoint }                      cancella
  *   POST /logged        { endpoint, date }                "oggi ho registrato": niente promemoria stasera
- *   POST /ai            { code, messages, context, about }  assistente personale (vedi assistant.js)
  *   cron ogni 15 minuti                                   manda il promemoria a chi è all'ora giusta
  *
  * Variabili (wrangler.toml / secret): ALLOWED_ORIGIN, VAPID_PUBLIC_KEY, VAPID_PRIVATE_JWK, VAPID_SUBJECT
- * Assistente (solo secret, facoltativi): ANTHROPIC_API_KEY, APEX_CODICE_AI
  * Archivio: KV namespace legato come SUBS.
  */
-import Anthropic from "@anthropic-ai/sdk";
 import { cleanSubscription, isPushEndpoint, shouldNotify, localNow } from "./logic.js";
-import { answer, cleanAiRequest, sameCode, MAX_AI_BODY, DAILY_LIMIT, MAX_BAD_CODES } from "./assistant.js";
 
 const MAX_BODY = 4096;
 
@@ -32,9 +28,9 @@ function cors(env, res) {
 }
 const json = (env, status, data) => cors(env, new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } }));
 
-async function readBody(req, max = MAX_BODY) {
+async function readBody(req) {
   const text = await req.text();
-  if (text.length > max) return null;
+  if (text.length > MAX_BODY) return null;
   try { return JSON.parse(text); } catch (e) { return null; }
 }
 
@@ -56,43 +52,14 @@ async function sendPush(env, sub) {
   });
 }
 
-/** Contatore del giorno (UTC) in KV: richieste all'assistente o codici sbagliati. */
-async function bump(env, name) {
-  const key = `${name}:${new Date().toISOString().slice(0, 10)}`;
-  const n = Number(await env.SUBS.get(key)) + 1;
-  await env.SUBS.put(key, String(n), { expirationTtl: 2 * 86400 });
-  return n;
-}
-const countOf = async (env, name) => Number(await env.SUBS.get(`${name}:${new Date().toISOString().slice(0, 10)}`)) || 0;
-
-/** Assistente personale: risponde solo a chi manda il codice giusto. */
-async function assistant(env, body) {
-  if (!env.ANTHROPIC_API_KEY || !env.APEX_CODICE_AI) return json(env, 503, { error: "assistente non configurato" });
-  const req = cleanAiRequest(body);
-  if (!req) return json(env, 400, { error: "richiesta non valida" });
-  if (await countOf(env, "ai-bad") >= MAX_BAD_CODES) return json(env, 429, { error: "troppi tentativi, riprova domani" });
-  if (!(await sameCode(req.code, env.APEX_CODICE_AI))) { await bump(env, "ai-bad"); return json(env, 401, { error: "codice non valido" }); }
-  if (req.check) return json(env, 200, { ok: true });
-  if (await bump(env, "ai") > DAILY_LIMIT) return json(env, 429, { error: "limite di oggi raggiunto" });
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1 });
-  try {
-    return json(env, 200, await answer(client, req));
-  } catch (e) {
-    const status = e instanceof Anthropic.RateLimitError ? 429 : e instanceof Anthropic.AuthenticationError ? 503 : 502;
-    console.error("assistente", e?.status, e?.message);
-    return json(env, status, { error: status === 503 ? "chiave dell'assistente non valida" : "assistente non raggiungibile" });
-  }
-}
-
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return cors(env, new Response(null, { status: 204 }));
     if (req.method !== "POST") return json(env, 405, { error: "metodo non ammesso" });
     if (req.headers.get("Origin") !== env.ALLOWED_ORIGIN) return json(env, 403, { error: "origine non ammessa" });
-    const path = new URL(req.url).pathname;
-    const body = await readBody(req, path === "/ai" ? MAX_AI_BODY : MAX_BODY);
+    const body = await readBody(req);
     if (!body) return json(env, 400, { error: "richiesta non valida" });
-    if (path === "/ai") return assistant(env, body);
+    const path = new URL(req.url).pathname;
 
     if (path === "/subscribe") {
       const sub = cleanSubscription(body);
