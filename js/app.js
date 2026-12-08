@@ -99,7 +99,7 @@ Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openR
 initTextSize(() => renderAll());
 ctx.pool = createPool($("#pool"));
 initToast();
-initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast"), $("#modal-liquidity"), $("#modal-ai"), $("#modal-ai-key"), $("#modal-ai-settings")]);
+initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast"), $("#modal-liquidity"), $("#modal-ai"), $("#modal-ai-key"), $("#modal-ai-settings"), $("#modal-fondo"), $("#modal-destina"), $("#modal-spesa-cassa")]);
 initKpi();
 initFondo();
 initSummary();
