@@ -292,3 +292,15 @@ describe("chiamate dirette ad Anthropic con la propria chiave", () => {
     await assert.rejects(off.messages.create({}), (e) => e.status === 0 && e.type === "network");
   });
 });
+
+describe("prompt del consulente", () => {
+  test("ruolo, ordine delle priorità e limiti approvati", async () => {
+    const { FAST_SYSTEM, ADVICE_SYSTEM } = await import("../js/core/assistant-ai.js");
+    assert.match(FAST_SYSTEM, /consulente di finanza personale/);
+    assert.match(FAST_SYSTEM, /commercialista o CAF/);
+    assert.match(FAST_SYSTEM, /non dici quando comprare o vendere/);
+    const order = ["1. Debiti", "2. Fondo emergenza", "3. Spese note e obiettivi", "4. Fondo pensione", "5. Investimento a lungo termine"].map((s) => ADVICE_SYSTEM.indexOf(s));
+    assert.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), "ordine delle priorità");
+    assert.match(ADVICE_SYSTEM, /Non nominare prodotti/);
+  });
+});
