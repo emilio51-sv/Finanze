@@ -129,7 +129,7 @@ export function proposalToTx(p, categories, today) {
 export function describeReply(reply) {
   if (!reply) return "";
   if (reply.kind === "spese") return `${reply.text} ${reply.spese.map((s) => `${s.note || "Movimento"} ${euro(s.amountCents)} € (${s.date})`).join("; ")}`;
-  if (reply.kind === "consiglio") return `${reply.text} ${reply.voci.map((v) => `${v.nome}: ${v.euro} €`).join("; ")}`;
+  if (reply.kind === "consiglio") return `${reply.text} ${[reply.periodo, reply.origine].filter(Boolean).join(", ")} ${reply.voci.map((v) => `${v.nome}: ${v.euro} €`).join("; ")}`.replace(/\s+/g, " ").trim();
   return reply.text || "";
 }
 

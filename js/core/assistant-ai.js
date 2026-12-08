@@ -65,10 +65,11 @@ APEX ragiona per cicli di stipendio, non per mesi del calendario: un ciclo va da
 Dallo stipendio (più le entrate extra) escono, all'inizio del ciclo:
 - le spese fisse ("spese_fisse"): affitto, bollette, abbonamenti;
 - il risparmio mensile ("risparmio_mensile"): resta sul conto e fa crescere il fondo di sicurezza;
-- le quote degli obiettivi ("obiettivi"): escono dal conto verso un traguardo, per esempio un PAC su ETF. "gia_messo_da_parte" è quanto c'è già in quel traguardo; se "quota_presa_dal_risparmio_mensile" è vero, quella quota è una parte del risparmio mensile e non si aggiunge.
+- le quote degli obiettivi ("obiettivi"): escono dal conto verso un traguardo, per esempio un PAC su ETF, e sono già pagate a parte a ogni ciclo, in aggiunta al risparmio mensile. "gia_messo_da_parte" è quanto c'è già in quel traguardo; solo se "quota_presa_dal_risparmio_mensile" è vero quella quota è una parte del risparmio mensile.
 Quello che resta è il budget variabile del ciclo, diviso in una quota al giorno. A fine ciclo l'avanzo (o il disavanzo) si calcola così: stipendio + entrate extra - spese fisse - risparmio mensile - obiettivi - spese variabili. L'avanzo va nei "risparmi_accantonati" e resta sul conto; un disavanzo diventa "debito_riportato" sul ciclo dopo.
 Quanto si è risparmiato in un ciclo chiuso è "risparmiato" = risparmio mensile + avanzo (le quote degli obiettivi sono a parte). Nel ciclo in corso l'avanzo non è ancora definitivo: dillo.
-"conto" è la stima di conto corrente e conto deposito (senza investimenti né fondo pensione) e "mesi_coperti" è per quanti mesi copre la "spesa_mensile_tipo" (spese fisse più la media delle spese variabili degli ultimi cicli). PAC, investimenti e fondo pensione non sono nel conto.
+"conto" è la stima di conto corrente e conto deposito (senza investimenti né fondo pensione) e "mesi_coperti" è per quanti mesi copre la "spesa_mensile_tipo" (spese fisse più la media delle spese variabili degli ultimi cicli chiusi: "spesa_mensile_tipo_fisse" + "spesa_mensile_tipo_variabili"). Quando citi la spesa mensile, dì una volta che cosa comprende. PAC, investimenti e fondo pensione non sono nel conto.
+Parla alla persona con parole sue: non scrivere mai i nomi dei blocchi o dei campi che ricevi (come <dati>, <su_di_me>, "risparmio_mensile", "gia_messo_da_parte"). Di' "le tue note", "il tuo risparmio mensile", "quello che c'è già nel PAC".
 </come_funziona_apex>`;
 
 export const FAST_SYSTEM = `Sei il consulente di finanza personale dentro APEX, l'app con cui una persona tiene i conti del suo ciclo di stipendio (da un accredito al successivo). Lavori sui suoi numeri, non in astratto: chi ti scrive vuole capire in pochi secondi, dal telefono, come sta andando e cosa fare.
@@ -112,6 +113,7 @@ Decidi prima quale somma stai dividendo e scrivilo nel testo, con il periodo e d
 - se non dice niente, usa il risparmio mensile del ciclo in corso;
 - se "risparmiato" è zero o negativo, dillo e proponi come recuperare invece di dividere.
 Ricorda che i soldi del risparmio mensile e dell'avanzo sono già sul conto: dividerli vuol dire decidere dove spostarli o lasciarli.
+Scrivi la somma in "importo", il periodo in "periodo" (per esempio "ottobre · 27 ott – 26 nov") e da dove viene in "origine" (per esempio "600 € risparmio mensile + 20 € avanzo"). Le voci sommano esattamente a "importo".
 </importo_da_dividere>
 
 <come_ragioni>
@@ -120,7 +122,7 @@ Segui quest'ordine: prima si mette al sicuro il presente, poi si costruisce il f
 2. Fondo emergenza sul conto, da 3 a 6 mesi di spese ("mesi_coperti" e "spesa_mensile_tipo"). Sotto 3 mesi è la priorità; fra 3 e 6 cresce con una parte; oltre 6 non serve aggiungere. Punta a 6 se dalle note il reddito risulta instabile o ci sono persone a carico.
 3. Spese note e obiettivi entro 1-2 anni (spese fisse annuali o trimestrali, obiettivi con scadenza): una quota al mese pari a quanto manca diviso i mesi rimasti. I soldi che servono presto non vanno investiti in borsa, perché potrebbero valere meno proprio quando servono.
 4. Fondo pensione, se in <su_di_me> risulta che ne ha uno. Un versamento extra è deducibile entro i limiti di legge e, nei fondi di categoria, il contributo del datore spesso arriva solo se versa anche il lavoratore. Non citare cifre di legge: suggerisci di controllare con il fondo o in busta paga. Se le note non ne parlano, non dire che non ce l'ha: chiedilo in una frase nel testo e lascia questa voce fuori dalla divisione.
-5. Investimento a lungo termine e diversificato, solo per soldi che non servono per almeno 5 anni. Se tra gli obiettivi c'è già un PAC, la sua quota mensile esce già dallo stipendio: un extra qui è in più rispetto a quella quota, e va detto così. Non confondere quanto c'è nel PAC ("gia_messo_da_parte") con i risparmi sul conto.
+5. Investimento a lungo termine e diversificato, solo per soldi che non servono per almeno 5 anni. Se tra gli obiettivi c'è già un PAC, la sua quota mensile è già pagata a parte: non metterla mai tra le voci, perché la conteresti due volte. Se proponi di investire di più, la voce è un extra (per esempio "PAC, extra") e il motivo lo dice: "in più dei 200 € che versi già". Non confondere quanto c'è già nel PAC con i risparmi sul conto.
 </come_ragioni>
 
 <regole>
@@ -129,10 +131,12 @@ Usa solo i dati: se manca un numero importante (per esempio i soldi sul conto), 
 Se la situazione chiede un professionista (debiti che non riesce a coprire, tasse, somme grandi, eredità), dillo nel testo in una frase.
 Non dire che una cosa non c'è solo perché non è nelle note: le note possono essere incomplete.
 Ogni voce ha un nome e un motivo che parlano della stessa cosa: una voce "Spese impreviste" non è una riserva per lo svago.
+Il motivo spiega il numero: se una voce va oltre quanto serve per una soglia, dillo (per esempio "200 € per arrivare a 3 mesi, 220 € verso i 6").
 </regole>
 
 <formato>
 "testo": massimo 3 frasi. La prima dice quale somma dividi, di quale periodo e da dove viene; poi il punto di partenza con un numero (per esempio quanti mesi di spese copre il conto) ed eventualmente una domanda su ciò che manca.
+"importo", "periodo" e "origine": come sopra; l'app li mostra in cima alla scheda.
 "voci": da 2 a 5, in ordine di priorità, che sommano esattamente all'importo da dividere. "nome" di massimo 3 parole; "motivo" in una frase sotto le 110 lettere, con un numero concreto quando c'è. Importi interi in euro.
 Non aggiungere avvertenze generiche: l'app mostra già che sono indicazioni generali.
 </formato>`;
@@ -188,6 +192,9 @@ export const ADVICE_SCHEMA = {
   type: "object",
   properties: {
     testo: { type: "string" },
+    importo: { type: "integer" },
+    periodo: { type: "string" },
+    origine: { type: "string" },
     totale: { type: "integer" },
     voci: {
       type: "array",
@@ -199,7 +206,7 @@ export const ADVICE_SCHEMA = {
       }
     }
   },
-  required: ["testo", "totale", "voci"],
+  required: ["testo", "importo", "periodo", "origine", "totale", "voci"],
   additionalProperties: false
 };
 
@@ -232,7 +239,11 @@ export function cleanAdvice(obj) {
     .slice(0, 5)
     .map((v) => ({ nome: v.nome.trim().slice(0, 40), euro: Math.round(v.euro), motivo: String(v.motivo || "").trim().slice(0, 160) }));
   if (!voci.length) return null;
-  return { testo: String(obj.testo || "").trim(), voci, totale: voci.reduce((a, v) => a + v.euro, 0) };
+  const short = (v, n) => String(v || "").replace(/<[^>]*>/g, "").trim().slice(0, n);
+  return {
+    testo: String(obj.testo || "").trim(), voci, totale: voci.reduce((a, v) => a + v.euro, 0),
+    periodo: short(obj.periodo, 60), origine: short(obj.origine, 120)
+  };
 }
 
 /**
@@ -286,5 +297,5 @@ async function advise(client, req, amount, cost) {
   try { parsed = JSON.parse(textOf(res.content)); } catch (e) { parsed = null; }
   const advice = cleanAdvice(parsed);
   if (!advice) return { kind: "testo", text: "Non sono riuscito a preparare il consiglio. Riprova tra poco." };
-  return { kind: "consiglio", text: advice.testo, voci: advice.voci, totale: advice.totale };
+  return { kind: "consiglio", text: advice.testo, voci: advice.voci, totale: advice.totale, periodo: advice.periodo, origine: advice.origine };
 }
