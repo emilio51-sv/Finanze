@@ -15,7 +15,7 @@
  *   8    obiettivi di risparmio: `goals[].deadline` (data entro cui raggiungere `targetCents`)
  *   9    limiti per categoria: `categories[].limitCents` (null = nessun limite)
  *  10    promemoria serale: `settings.reminder` { enabled, hour, endpoint, always }
- *  11    `settings.appBadge`: quota di oggi sul numerino dell'icona
+ *  11    `settings.appBadge`: quota di oggi sul numerino dell'icona (non più usato)
  *  12    risparmio mensile: `settings.monthlySavingCents`; `goals[].fromSaving` (quota presa dal risparmio)
  *  13    `settings.pendingSaving` { cents, afterCycle }: nuovo risparmio che parte dal prossimo ciclo
  *  14    `settings.backupReminder` { enabled, snoozeUntil }: promemoria settimanale del backup

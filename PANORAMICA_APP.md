@@ -96,7 +96,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Profilo:** foto (ritagliata a 256 px), ciclo attuale.
 - **Aspetto:** Automatico · Chiaro · Scuro.
 - **Modalità Rapida.**
-- **Quota di oggi sull'icona** (alternativa al widget, che un'app web non può avere sull'iPhone): con `settings.appBadge` il numerino dell'icona mostra gli euro interi rimasti di oggi (Badging API, iOS 16.4+, app sulla Home, permesso notifiche). Si aggiorna quando apri o chiudi l'app; a quota finita sparisce.
+- **Numero sull'icona**: solo 1 quando arriva il promemoria serale (lo mette il service worker con la Badging API), tolto appena apri l'app. Niente euro sull'icona: senza unità e fermo all'ultima apertura sembrava un conteggio di notifiche. `settings.appBadge` resta nei dati ma non è più usato.
 - **Promemoria serale:** notifica push all'ora scelta (18–23, di default 21) solo nei giorni senza registrazioni, oppure ogni sera con l'interruttore "Ogni sera". Serve il piccolo server in `worker/` (Cloudflare Worker, istruzioni in `worker/LEGGIMI.md`) e i valori in `js/config.js`; finché mancano, la voce risulta "da configurare". Il server conserva solo iscrizione push, ora, fuso e la data dell'ultima registrazione: nessun importo. `settings.reminder` = { enabled, hour, endpoint, always }. Server pubblicato da GitHub Actions ("Attiva promemoria"; rilanciato ripubblica solo il codice, senza cambiare chiavi) e controllabile con "Verifica promemoria".
 - **Parametri Ciclo:** data e importo di ogni accredito.
 - **Dati & Salvataggio:** backup JSON, **ripristino da backup** (con validazione e conferma), **"Azzera tutti i dati"** che scarica prima un backup e chiede di scrivere AZZERA.
@@ -153,7 +153,7 @@ Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'int
 - **Oggi**: quota con le due barre, prossimi addebiti, saldo del ciclo con ritmo e stima, categorie con limiti, conto esplicito del ciclo (entrate − fisse − risparmio − obiettivi = spendibile), ultimi 5 movimenti.
 - **Movimenti**: ciclo selezionato con grafico della spesa giornaliera, archivio "Cicli passati" (tocca per riaprire il riepilogo), ricerca, filtri ed esporta CSV.
 - **Piano**: riepilogo, stipendio e ciclo, risparmio mensile (con i risparmi accantonati), spese fisse, obiettivi, limiti per categoria.
-- **Menu** (barra in basso): solo preferenze: aspetto, modalità rapida, numerino sull'icona, promemoria, backup, azzeramento.
+- **Menu** (barra in basso): solo preferenze: aspetto, modalità rapida, promemoria, backup, azzeramento.
 
 ## Modifiche a cicli chiusi (`core/closed.js`)
 Movimenti e stipendi si possono inserire, modificare o eliminare anche con una data passata. Se toccano un ciclo già chiuso, le fotografie dei cicli (`cycleSnapshots`) si ricalcolano sui movimenti attuali mantenendo le regole di allora (quota delle spese fisse, accantonamento, risparmio mensile); il riporto (risparmi o debito) sui cicli successivi si aggiorna. Uno stipendio con data passata può dividere un ciclo chiuso in due: il nuovo ciclo eredita le regole di quello che lo conteneva. Prima di salvare, il foglio della spesa e il riquadro dello stipendio mostrano cosa cambia; dopo, l'avviso lo ripete (con Annulla per le spese).

@@ -48,7 +48,7 @@ export const TOUR_STEPS = [
   { tab: "oggi", target: "#utility-profile", title: "Menu e profilo",
     text: "L'ultima voce della barra in basso apre il Menu con aspetto, promemoria e backup." },
   { tab: "impostazioni", target: "#menu-aspetto", title: "Aspetto e modalità rapida",
-    text: "Tema chiaro o scuro, modalità rapida senza categorie e la quota di oggi sull'icona dell'app." },
+    text: "Tema chiaro o scuro, modalità rapida senza categorie e il promemoria serale." },
   { tab: "impostazioni", target: "#menu-promemoria", title: "Promemoria serale",
     text: "Una notifica la sera, all'ora che scegli, per ricordarti di registrare le spese. Di solito arriva solo nei giorni in cui non hai registrato nulla; con \"Ogni sera\" arriva sempre. Serve APEX aggiunta alla schermata Home e il permesso alle notifiche." },
   { tab: "impostazioni", target: "#menu-dati", title: "Backup",

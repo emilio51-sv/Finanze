@@ -4,7 +4,7 @@
  * del contenuto dei file, così ogni modifica scarica il nuovo insieme per intero e mai mescolato
  * con quello precedente. Un test fallisce se questo file non è aggiornato.
  */
-const CACHE = "apex-5279d91e192b";
+const CACHE = "apex-099b05140d92";
 const ASSETS = [
   "./",
   "./index.html",
@@ -87,10 +87,12 @@ self.addEventListener("fetch", (e) => {
 
 /* ---------- promemoria serale (vedi worker/LEGGIMI.md) ---------- */
 self.addEventListener("push", (e) => {
-  e.waitUntil(self.registration.showNotification("Fine giornata", {
+  /* 1 sull'icona finché non apri l'app (js/ui/badge.js lo toglie) */
+  const badge = "setAppBadge" in self.navigator ? self.navigator.setAppBadge(1).catch(() => {}) : Promise.resolve();
+  e.waitUntil(Promise.all([badge, self.registration.showNotification("Fine giornata", {
     body: "Tutto in ordine? Controlla le spese di oggi.",
     tag: "promemoria-serale"
-  }));
+  })]));
 });
 
 self.addEventListener("notificationclick", (e) => {
