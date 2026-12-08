@@ -11,17 +11,26 @@
  *
  * Ogni scrittura alza un contatore (REV_KEY) salvato in entrambi gli archivi: all'avvio vince
  * la copia più recente, così nessuna modifica va persa anche se un avvio è avvenuto senza IndexedDB.
+ *
+ * In localStorage resta anche il contatore più alto mai raggiunto (REV_MAX_KEY), una chiave minuscola
+ * che si scrive anche quando il documento non ci sta più. Se un avvio senza IndexedDB trova la copia
+ * di riserva più vecchia di quel contatore, l'archivio si apre in sola lettura (`stale`): salvare
+ * lì farebbe sparire le spese registrate al riavvio successivo, quando IndexedDB torna e vince.
+ *
+ * Le copie grezze prima delle migrazioni (PREMIGRATION_PREFIX) con IndexedDB vivono solo lì:
+ * in localStorage occuperebbero lo spazio della copia di riserva.
  */
 import { STORAGE_KEY, LEGACY_KEYS, PREMIGRATION_PREFIX } from "./schema.js";
 
 export const REV_KEY = "finanze_pwa_rev";
+export const REV_MAX_KEY = "finanze_pwa_rev_max";
 export const DB_NAME = "apex";
 const OBJECT_STORE = "kv";
 const OPEN_TIMEOUT_MS = 4000;
 
 /** Le chiavi che appartengono all'app (tutto il resto di localStorage viene ignorato). */
 export function isAppKey(k) {
-  return k === STORAGE_KEY || k === REV_KEY || LEGACY_KEYS.includes(k) || k.startsWith(PREMIGRATION_PREFIX);
+  return k === STORAGE_KEY || k === REV_KEY || k === REV_MAX_KEY || LEGACY_KEYS.includes(k) || k.startsWith(PREMIGRATION_PREFIX);
 }
 
 function revOf(map) {
@@ -55,8 +64,10 @@ export class MirroredStorage {
   /**
    * @param {{ initial: Map<string,string>, local?: Storage|null, idb?: { write: (ops: [string, string|null][]) => Promise<void> } | null, onWriteError?: (e: Error) => void }} opts
    */
-  constructor({ initial, local = null, idb = null, onWriteError = () => {} }) {
+  constructor({ initial, local = null, idb = null, onWriteError = () => {}, stale = false }) {
     this.m = new Map(initial);
+    /** Copia di riserva più vecchia dell'ultima salvata: si legge ma non si scrive. */
+    this.stale = stale;
     this.local = local;
     this.idb = idb;
     this.onWriteError = onWriteError;
@@ -70,6 +81,7 @@ export class MirroredStorage {
   getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
 
   setItem(k, v) {
+    if (this.stale) throw new Error("Archivio in sola lettura: la copia di riserva non è aggiornata");
     const value = String(v);
     this.m.set(k, value);
     if (k === STORAGE_KEY) this.bumpRev();
@@ -78,6 +90,7 @@ export class MirroredStorage {
   }
 
   removeItem(k) {
+    if (this.stale) throw new Error("Archivio in sola lettura: la copia di riserva non è aggiornata");
     this.m.delete(k);
     this.mirrorLocal(k, null);
     this.queue(k, null);
@@ -93,6 +106,13 @@ export class MirroredStorage {
   /** Copia di riserva: se non c'è spazio la si lascia com'è, la copia principale resta IndexedDB. */
   mirrorLocal(k, value) {
     if (!this.local) return;
+    if (this.idb && value !== null && k.startsWith(PREMIGRATION_PREFIX)) return;
+    if (k === STORAGE_KEY && this._revPending) {
+      try {
+        const max = Math.max(Number(this.local.getItem(REV_MAX_KEY)) || 0, Number(this._revPending));
+        this.local.setItem(REV_MAX_KEY, String(max));
+      } catch (e) { /* chiave minuscola: se non ci sta nemmeno questa, non c'è altro da fare */ }
+    }
     try {
       if (value === null) this.local.removeItem(k);
       else this.local.setItem(k, value);
@@ -192,7 +212,23 @@ export async function openStorage({ local = safeLocalStorage(), factory = global
     return await withTimeout(openIdb({ local, localMap, factory, backend, onWriteError }), timeoutMs);
   } catch (e) {
     console.warn("Archivio: uso localStorage", e);
-    return new MirroredStorage({ initial: localMap, local, idb: null, onWriteError });
+    const stale = isStale(localMap);
+    return new MirroredStorage({ initial: localMap, local, idb: null, onWriteError, stale });
+  }
+}
+
+/** Vero se la copia in localStorage è più vecchia dell'ultima scrittura conosciuta. */
+export function isStale(localMap) {
+  const max = Number(localMap.get(REV_MAX_KEY)) || 0;
+  return localMap.has(STORAGE_KEY) && revOf(localMap) < max;
+}
+
+/** Toglie da localStorage le copie grezze già al sicuro (identiche) in IndexedDB. */
+function pruneLocalCopies(local, localMap, idbMap) {
+  if (!local) return;
+  for (const [k, v] of localMap) {
+    if (!k.startsWith(PREMIGRATION_PREFIX) || idbMap.get(k) !== v) continue;
+    try { local.removeItem(k); } catch (e) { /* resta dov'è */ }
   }
 }
 
@@ -216,5 +252,6 @@ async function openIdb({ local, localMap, factory, backend, onWriteError }) {
       if (idbMap.get(k) !== v) throw new Error(`IndexedDB: verifica della copia fallita (${k})`);
     }
   }
+  pruneLocalCopies(local, localMap, idbMap);
   return new MirroredStorage({ initial: idbMap, local, idb, onWriteError });
 }

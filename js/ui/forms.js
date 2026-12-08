@@ -12,6 +12,7 @@ import { nextDueDate } from "../core/recurring.js";
 import { goalPlan } from "../core/goals.js";
 import { monthlyShare } from "../core/budget.js";
 import { parseItalianSpokenAmount } from "../core/voice.js";
+import { frequentExpenses, categoriesByUse, categoryForNote } from "../core/suggest.js";
 import { parseAmountInput } from "../data/validate.js";
 import { previewClosedChange, describeClosedChange, isInClosedCycle, rebuildSnapshots } from "../core/closed.js";
 
@@ -175,10 +176,12 @@ export function openTxModal(tx = null) {
     delBtn.classList.add("hidden");
     const exp = document.querySelector('input[name="tx-type"][value="expense"]');
     if (exp) exp.checked = true;
-    const first = $$('input[name="tx-category"]')[0];
+    const first = orderCategoryChips();
     if (first) first.checked = true;
     syncTxTitle();
   }
+  catTouched = Boolean(tx);
+  renderFrequent(!tx);
   $("#voice-status").textContent = "";
   updateTx();
   openSheet($("#modal-add"));
@@ -285,6 +288,55 @@ function toggleVoice() {
   recognition.onerror = () => { voiceStatus.textContent = "Non sono riuscito a riconoscere l’importo. Riprova."; };
   recognition.onend = () => { voiceBtn.classList.remove("listening"); recognition = null; };
   try { recognition.start(); } catch (e) { stopVoice(); }
+}
+
+/* ---------- spese frequenti e categoria suggerita ---------- */
+let catTouched = false;
+let frequent = [];
+
+/** Categorie in ordine d'uso recente: la più usata è la prima e parte già scelta. */
+function orderCategoryChips() {
+  const container = $("#category-chips-list");
+  const labels = new Map($$("#category-chips-list .chip").map((l) => [l.querySelector("input").value, l]));
+  const order = categoriesByUse([...labels.keys()], ctx.store.data.transactions, new Date());
+  order.forEach((id) => container.appendChild(labels.get(id)));
+  container.scrollLeft = 0;
+  return labels.get(order[0])?.querySelector("input") || null;
+}
+
+function checkCategory(id) {
+  const rad = $$('input[name="tx-category"]').find((r) => r.value === id);
+  if (!rad) return;
+  rad.checked = true;
+  rad.closest(".chip").scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+/** Importo breve per il pulsante: "1,30", "60". */
+const shortAmount = (cents) => centsToInput(cents).replace(/,00$/, "");
+
+function renderFrequent(show) {
+  const box = $("#tx-freq");
+  frequent = show ? frequentExpenses(ctx.store.data.transactions, new Date()) : [];
+  box.classList.toggle("hidden", !frequent.length);
+  const cats = ctx.store.data.categories;
+  $("#tx-freq-list").innerHTML = frequent.map((f, i) => {
+    const cat = cats.find((c) => c.id === f.categoryId);
+    const name = f.note || (cat ? cat.nome : "Spesa");
+    return `<button type="button" class="fq" data-i="${i}" aria-pressed="false" style="--c:${catColor(cat?.key || "varie")}" aria-label="${escapeHtml(name)}, ${escapeHtml(formatValuta(f.amountCents))}">`
+      + `<span class="ic" aria-hidden="true">${ICONS[cat?.key] || ICONS.varie}</span><span>${escapeHtml(name)}</span><b class="money">${escapeHtml(shortAmount(f.amountCents))}</b></button>`;
+  }).join("");
+  $("#tx-freq-list").scrollLeft = 0;
+}
+
+function pickFrequent(i) {
+  const f = frequent[i];
+  if (!f) return;
+  buf = shortAmount(f.amountCents);
+  $("#tx-note").value = f.note;
+  checkCategory(f.categoryId);
+  catTouched = true;
+  $$("#tx-freq-list .fq").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.i === String(i))));
+  updateTx();
 }
 
 /** Categorie nel foglio movimento e nel filtro di "Movimenti". */
@@ -484,7 +536,13 @@ export function initForms() {
   initKeypad();
   onSheetsClosed(() => previewHero(null));
   $$('input[name="tx-type"]').forEach((r) => r.addEventListener("change", () => { syncTxTitle(); updateTx(); }));
-  $$('input[name="tx-category"]').forEach((r) => r.addEventListener("change", updateTx));
+  $$('input[name="tx-category"]').forEach((r) => r.addEventListener("change", () => { catTouched = true; updateTx(); }));
+  $("#tx-freq-list").addEventListener("click", (e) => { const b = e.target.closest(".fq"); if (b) pickFrequent(Number(b.dataset.i)); });
+  $("#tx-note").addEventListener("input", () => {
+    if (catTouched || $("#tx-edit-id").value) return;
+    const id = categoryForNote(ctx.store.data.transactions, $("#tx-note").value);
+    if (id) { checkCategory(id); updateTx(); }
+  });
   $("#tx-date").addEventListener("change", updateTx);
   $("#btn-open-modal").addEventListener("click", () => openTxModal(null));
   $("#form-add-transaction").addEventListener("submit", submitTx);

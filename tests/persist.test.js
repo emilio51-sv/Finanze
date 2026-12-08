@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { chooseSource, openStorage, REV_KEY } from "../js/data/persist.js";
+import { chooseSource, openStorage, REV_KEY, REV_MAX_KEY } from "../js/data/persist.js";
 import { STORAGE_KEY, PREMIGRATION_PREFIX } from "../js/data/schema.js";
 import { Store } from "../js/data/store.js";
 import { richData, NOW, memoryStorage } from "./fixtures.js";
@@ -129,6 +129,54 @@ describe("archivio: migrazione da localStorage", () => {
     assert.equal(errors, 1);
     const again = new Store({ storage: await openStorage({ local, backend: idb }), now: () => NOW });
     assert.equal(again.data.settings.quickMode, true);
+  });
+
+  test("copia di riserva rimasta indietro e IndexedDB che non si apre: sola lettura, nessuna spesa persa", async () => {
+    const local = memoryStorage({ [STORAGE_KEY]: JSON.stringify(richData()) });
+    const idb = fakeIdb();
+    const storage = await openStorage({ local, backend: idb });
+    const s = new Store({ storage, now: () => NOW });
+    s.setSetting("quickMode", true);
+    await s.flush();
+    /* da qui la riserva è piena: IndexedDB va avanti, localStorage no */
+    const realSet = local.setItem.bind(local);
+    local.setItem = (k, v) => { if (k === STORAGE_KEY) throw new Error("QuotaExceededError"); realSet(k, v); };
+    s.setSetting("theme", "dark");
+    s.setSetting("theme", "light");
+    await s.flush();
+    assert.ok(Number(local.getItem(REV_MAX_KEY)) > Number(local.getItem(REV_KEY)), "il contatore massimo va avanti anche senza spazio");
+    /* avvio senza IndexedDB: la copia vecchia si legge ma non si scrive */
+    let errors = 0;
+    const hang = { readAll: () => new Promise(() => {}), write: async () => {} };
+    const fallback = await openStorage({ local, backend: hang, timeoutMs: 20 });
+    assert.equal(fallback.stale, true);
+    const s2 = new Store({ storage: fallback, now: () => NOW, onSaveError: () => errors++ });
+    assert.equal(s2.save(), false);
+    assert.equal(errors, 1);
+    /* al riavvio con IndexedDB tutto è come prima */
+    const again = new Store({ storage: await openStorage({ local, backend: idb }), now: () => NOW });
+    assert.equal(again.data.settings.theme, "light");
+  });
+
+  test("senza IndexedDB e copia aggiornata: si salva normalmente", async () => {
+    const local = memoryStorage({ [STORAGE_KEY]: JSON.stringify(richData()), [REV_KEY]: "4", [REV_MAX_KEY]: "4" });
+    const storage = await openStorage({ local, factory: undefined });
+    assert.equal(storage.stale, false);
+    assert.equal(new Store({ storage, now: () => NOW }).save(), true);
+  });
+
+  test("le copie prima delle migrazioni lasciano localStorage quando sono al sicuro in IndexedDB", async () => {
+    const key = PREMIGRATION_PREFIX + "9";
+    const local = memoryStorage({ [STORAGE_KEY]: JSON.stringify(richData()), [key]: "vecchio" });
+    const idb = fakeIdb();
+    await openStorage({ local, backend: idb });
+    assert.equal(idb.m.get(key), "vecchio");
+    assert.equal(local.getItem(key), null);
+    const storage = await openStorage({ local, backend: idb });
+    storage.setItem(PREMIGRATION_PREFIX + "10", "altro");
+    await storage.flush();
+    assert.equal(local.getItem(PREMIGRATION_PREFIX + "10"), null, "con IndexedDB la copia nuova non va in localStorage");
+    assert.equal(idb.m.get(PREMIGRATION_PREFIX + "10"), "altro");
   });
 
   test("azzeramento: toglie i dati da entrambe le copie", async () => {

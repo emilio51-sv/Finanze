@@ -30,10 +30,14 @@ import { initTour } from "./ui/tour.js";
 import { initBackup } from "./ui/backup.js";
 import { initTextSize } from "./ui/textsize.js";
 import { initForecast } from "./ui/forecast.js";
+import { initSalaryPrompt } from "./ui/salary.js";
 
-const storageFull = () => showToast("Spazio di archiviazione pieno: esporta un backup");
 const storage = await openStorage({ onWriteError: () => showToast("Salvataggio non riuscito: esporta un backup") });
+/* copia di riserva più vecchia dell'archivio principale, che non si è aperto: si guarda ma non si salva */
+const STALE_TEXT = "Non salvato: l'archivio principale non si è aperto. Chiudi del tutto l'app e riaprila";
+const storageFull = () => showToast(storage.stale ? STALE_TEXT : "Spazio di archiviazione pieno: esporta un backup");
 ctx.store = new Store({ storage, onSaveError: storageFull });
+if (storage.stale) setTimeout(() => showToast("Dati di riserva non aggiornati: chiudi del tutto l'app e riaprila prima di registrare"), 1200);
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* non supportato */ }
 
 function updateHeaderDate() {
@@ -108,6 +112,7 @@ initMenu();
 initForms();
 initTour();
 initBackup();
+initSalaryPrompt();
 $$(".dock-slot").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
 /* niente zoom: doppio tocco e pizzico (Safari ignora user-scalable, quindi blocco i gesti) */
@@ -165,6 +170,19 @@ applyQuickModeUI();
 renderAll();
 announcePosted(postedAtStart);
 maybeShowSummary();
+
+/* dalla notifica serale: si apre subito il foglio della spesa */
+function openFromReminder() {
+  if (ctx.state.activeTab !== "oggi") switchTab("oggi");
+  openTxModal(null);
+}
+if (location.hash === "#registra") {
+  history.replaceState(null, "", location.pathname + location.search);
+  openFromReminder();
+}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.type === "registra") openFromReminder(); });
+}
 $("#dock").style.setProperty("--i", 0);
 /* la foto profilo in alto apre il Menu */
 $("#btn-avatar").addEventListener("click", () => $("#utility-profile").click());

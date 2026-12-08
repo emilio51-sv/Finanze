@@ -1,5 +1,5 @@
 /**
- * Riquadro "Spesa prevista a fine ciclo" e foglio "Come è calcolata".
+ * Foglio "Come è calcolata" della stima a fine ciclo (la stima si legge nell'Andamento del ciclo).
  * I numeri arrivano da core/forecast.js; qui solo la presentazione.
  * Le stime sono mostrate in euro interi: i centesimi darebbero una precisione che non c'è.
  */
@@ -10,39 +10,12 @@ import { formatValuta } from "../core/money.js";
 import { parseLocalDateString } from "../core/dates.js";
 
 const eur = (c) => formatValuta(Math.round(c / 100) * 100).replace(/,\d+/, "");
-const pct = (v, max) => `${Math.max(0, Math.min(100, (v / max) * 100)).toFixed(1)}%`;
-const CHIP = { ok: "In linea", warn: "Al limite", over: "Oltre lo spendibile" };
 
 let last = null;
 
-/** @param fin computeFinancials · @param fc computeForecast */
+/** Il riquadro separato non c'è più: la stima è nell'Andamento del ciclo, il conto nel foglio. @param fin computeFinancials · @param fc computeForecast */
 export function renderForecast(fin, fc) {
   last = { fin, fc };
-  const tile = $("#tile-forecast");
-  tile.dataset.s = fc.status;
-  $("#fc-chip-t").textContent = CHIP[fc.status];
-  $("#fc-v").textContent = `≈ ${eur(fc.projectedExpenses)}`;
-
-  const budget = fc.budgetCents;
-  const margin = budget - fc.projectedExpenses;
-  const range = fc.highCents - fc.lowCents >= 100 ? `tra ${eur(fc.lowCents)} e ${eur(fc.highCents)} · ` : "";
-  $("#fc-n").innerHTML = budget > 0
-    ? `${range}${margin >= 0 ? `margine <b class="pos-txt">${eur(margin)}</b>` : `<b class="neg-txt">${eur(-margin)} oltre</b>`} sui ${eur(budget)} spendibili`
-    : `${range}nessuno spendibile in questo ciclo`;
-
-  /* barra: speso, forchetta, stima e spendibile sulla stessa scala */
-  const max = Math.max(budget, fc.highCents, 1) * 1.04;
-  const spent = fin.variableExpensesCents;
-  $("#fc-sp").style.width = pct(spent, max);
-  $("#fc-rg").style.left = pct(fc.lowCents, max);
-  $("#fc-rg").style.width = pct(fc.highCents - fc.lowCents, max);
-  $("#fc-pt").style.left = pct(fc.projectedExpenses, max);
-  $("#fc-lim").style.left = pct(budget, max);
-  $("#fc-lim").hidden = !(budget > 0);
-  $("#fc-bar").setAttribute("aria-label",
-    `Spesi ${formatValuta(spent)}. Previsti circa ${eur(fc.projectedExpenses)}, tra ${eur(fc.lowCents)} e ${eur(fc.highCents)}. Spendibile ${formatValuta(budget)}.`);
-  $("#fc-l-spent").textContent = `spesi ${eur(spent)}`;
-  $("#fc-l-budget").textContent = `spendibile ${eur(budget)}`;
 }
 
 function sheetHTML({ fin, fc }) {

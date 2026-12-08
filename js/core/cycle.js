@@ -49,12 +49,44 @@ export function getPayrollCycle(settings, refDate) {
   const start = parseLocalDateString(currentPayment.date);
   const knownNextPayment = payments.find((payment) => payment.date > currentPayment.date);
   let nextDate = knownNextPayment ? parseLocalDateString(knownNextPayment.date) : null;
+  let expectedNextStr = null;
+  let salaryOverdueDays = 0;
   if (!nextDate) {
-    nextDate = addMonthsClamped(start, 1);
-    while (toLocalDateString(nextDate) <= todayStr) nextDate = addMonthsClamped(nextDate, 1);
+    const expected = addMonthsClamped(start, 1);
+    expectedNextStr = toLocalDateString(expected);
+    const today = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+    const late = Math.round((today.getTime() - expected.getTime()) / 86400000);
+    if (late < 0) {
+      nextDate = expected;
+    } else if (late < SALARY_GRACE_DAYS) {
+      /* Stipendio atteso ma non ancora registrato: il ciclo si allunga di un giorno alla volta
+         (finisce oggi), invece di saltare avanti di un mese e far crollare la quota. */
+      nextDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+      salaryOverdueDays = late + 1;
+    } else {
+      /* Ritardo molto lungo: probabilmente gli stipendi non vengono più registrati. */
+      nextDate = expected;
+      while (toLocalDateString(nextDate) <= todayStr) nextDate = addMonthsClamped(nextDate, 1);
+    }
   }
   const end = new Date(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate() - 1);
-  return { start, end, startStr: toLocalDateString(start), endStr: toLocalDateString(end) };
+  return { start, end, startStr: toLocalDateString(start), endStr: toLocalDateString(end), expectedNextStr, salaryOverdueDays };
+}
+
+/** Giorni di attesa dello stipendio oltre la data prevista prima di tornare alla stima mensile. */
+export const SALARY_GRACE_DAYS = 20;
+
+/**
+ * Stipendio da confermare: dal giorno previsto (un mese dopo l'ultimo accredito) finché non
+ * viene registrato. Propone l'importo dell'ultimo accredito.
+ * @returns {{ expectedDate: string, amountCents: number, daysLate: number } | null}
+ */
+export function getSalaryDue(settings, refDate) {
+  const cycle = getPayrollCycle(settings, refDate);
+  if (!cycle.salaryOverdueDays) return null;
+  const last = getPayrollPayments(settings).filter((p) => p.date <= cycle.startStr).pop();
+  if (!last) return null;
+  return { expectedDate: cycle.expectedNextStr, amountCents: last.amountCents, daysLate: cycle.salaryOverdueDays - 1 };
 }
 
 /** Giorni totali, trascorsi (oggi incluso) e rimanenti (oggi incluso); mai meno di 1. */
