@@ -18,18 +18,23 @@ export const MAX_TEXT = 1500;
  * Servono a stimare la spesa: il dato ufficiale resta quello della Console.
  */
 export const PRICES = {
+  /* [input, output]; le letture dalla cache costano una frazione dell'input (vedi CACHE_READ) */
   "claude-haiku-5-5": [0.1, 0.5],
   "claude-sonnet-5-5": [2, 10],
   "claude-sonnet-5": [2, 10],
   "claude-opus-5-5": [4, 20]
 };
 
+/* Sonnet 5.5 e Opus 5.5 leggono la cache a 0,05 volte il prezzo dell'input, gli altri a 0,1. */
+const CACHE_READ = { "claude-sonnet-5-5": 0.05, "claude-opus-5-5": 0.05 };
+
 /** Costo di una risposta in milionesimi di dollaro, dai token che l'API dichiara in `usage`. */
 export function costMicros(model, usage) {
   if (!usage) return 0;
   const key = Object.keys(PRICES).find((k) => String(model || "").startsWith(k)) || MODEL_ADVICE;
   const [pin, pout] = PRICES[key];
-  const inTok = (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) * 1.25 + (usage.cache_read_input_tokens || 0) * 0.1;
+  const read = CACHE_READ[key] ?? 0.1;
+  const inTok = (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) * 1.25 + (usage.cache_read_input_tokens || 0) * read;
   return Math.round(inTok * pin + (usage.output_tokens || 0) * pout);
 }
 
@@ -53,9 +58,18 @@ export function toApiMessages(turns) {
 
 const CATEGORIES_NOTE = (ctx) => (Array.isArray(ctx.categorie) ? ctx.categorie.map((c) => `${c.id} (${c.nome})`).join(", ") : "varie");
 
-const dataBlock = (req) =>
-  `<dati>\n${JSON.stringify(req.context)}\n</dati>` +
-  (req.about ? `\n<su_di_me>\n${req.about}\n</su_di_me>` : "");
+/* I dati della persona; per il consiglio bastano i totali, senza l'elenco dei movimenti. */
+const dataBlock = (req, { movements = true } = {}) => {
+  const { movimenti, ...rest } = req.context || {};
+  const ctx = movements ? req.context : rest;
+  return `<dati>\n${JSON.stringify(ctx)}\n</dati>` + (req.about ? `\n<su_di_me>\n${req.about}\n</su_di_me>` : "");
+};
+/* Prompt in due blocchi con la cache: la parte fissa resta valida per tutti i messaggi,
+   i dati finché non cambiano (di solito per tutta una chat). Le letture costano un decimo. */
+const cachedSystem = (fixed, data) => [
+  { type: "text", text: fixed, cache_control: { type: "ephemeral" } },
+  { type: "text", text: data, cache_control: { type: "ephemeral" } }
+];
 
 /* Testi approvati da Emilio l'8 dicembre 2026 e aggiornati su sua richiesta: cambiarli solo con il suo ok. */
 
@@ -257,10 +271,12 @@ export async function answer(client, req, opts = {}) {
 }
 
 async function reply_(client, req, cost, onText) {
-  const system = `${FAST_SYSTEM}\n\nCategorie: ${CATEGORIES_NOTE(req.context)}.\n\n${dataBlock(req)}`;
+  const system = cachedSystem(`${FAST_SYSTEM}\n\nCategorie: ${CATEGORIES_NOTE(req.context)}.`, dataBlock(req));
   const params = {
     model: MODEL_FAST,
-    max_tokens: 4000,
+    max_tokens: 2000,
+    /* risposte brevi e strumenti semplici: niente ragionamento nascosto, che si paga come output */
+    thinking: { type: "disabled" },
     system,
     tools: fastTools(req.context),
     messages: req.messages
@@ -284,11 +300,12 @@ async function advise(client, req, amount, cost) {
   const ask = Number.isFinite(amount) && amount > 0 ? `\n\nImporto da dividere: ${Math.round(amount)} €.` : "";
   const res = await client.beta.messages.create({
     model: MODEL_ADVICE,
-    max_tokens: 8000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    output_config: { effort: "medium", format: { type: "json_schema", schema: ADVICE_SCHEMA } },
-    system: `${ADVICE_SYSTEM}\n\n${dataBlock(req)}${ask}`,
+    max_tokens: 4000,
+    /* effort basso: ragiona meno a lungo e scrive solo la scheda; i soldi spesi sono soprattutto qui */
+    output_config: { effort: "low", format: { type: "json_schema", schema: ADVICE_SCHEMA } },
+    system: cachedSystem(ADVICE_SYSTEM, `${dataBlock(req, { movements: false })}${ask}`),
     messages: req.messages
   });
   cost.micros += costMicros(res.model || MODEL_ADVICE, res.usage);
