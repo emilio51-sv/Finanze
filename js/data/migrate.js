@@ -10,7 +10,7 @@ import {
 } from "./schema.js";
 import { isDateString } from "../core/dates.js";
 import { isValidCents } from "../core/money.js";
-import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot } from "./validate.js";
+import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot, checkNetWorth } from "./validate.js";
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -43,7 +43,8 @@ function withDefaults(p, now) {
     transactions: Array.isArray(p.transactions) ? p.transactions : [],
     recurring: Array.isArray(p.recurring) ? p.recurring : clone(DEFAULT_RECURRING),
     goals: Array.isArray(p.goals) ? p.goals : clone(DEFAULT_GOALS),
-    cycleSnapshots: Array.isArray(p.cycleSnapshots) ? p.cycleSnapshots : []
+    cycleSnapshots: Array.isArray(p.cycleSnapshots) ? p.cycleSnapshots : [],
+    netWorth: Array.isArray(p.netWorth) ? p.netWorth : []
   };
 }
 
@@ -77,7 +78,9 @@ const STEPS = [
   /* v14: promemoria settimanale del backup, acceso */
   { to: 14, run: (p) => ({ ...p, settings: { ...p.settings, backupReminder: { enabled: true, snoozeUntil: null } } }) },
   /* v15: tinta dell'app, il rosso di sempre */
-  { to: 15, run: (p) => ({ ...p, settings: { ...p.settings, tint: "rosso" } }) }
+  { to: 15, run: (p) => ({ ...p, settings: { ...p.settings, tint: "rosso" } }) },
+  /* v16: patrimonio vuoto finché l'utente non lo inserisce */
+  { to: 16, run: (p) => ({ ...p, netWorth: Array.isArray(p.netWorth) ? p.netWorth : [] }) }
 ];
 
 /** Impostazioni del promemoria sempre ben formate. */
@@ -148,6 +151,7 @@ export function normalize(p) {
   const goals = partition(p.goals, checkGoal, "goal");
   const pay = partition(p.settings.payrollPayments, checkPayment, "payrollPayment");
   const snaps = partition(p.cycleSnapshots, checkSnapshot, "cycleSnapshot");
+  const nw = partition(p.netWorth, checkNetWorth, "netWorth");
   const settings = { ...p.settings, payrollPayments: pay.valid };
   const categories = (p.categories || []).map((c) => (isObj(c) ? { ...c, limitCents: isValidCents(c.limitCents) ? c.limitCents : null } : c));
   if (!THEMES.includes(settings.theme)) settings.theme = "auto";
@@ -161,7 +165,7 @@ export function normalize(p) {
   settings.pendingSaving = isObj(ps) && isValidCents(ps.cents, { allowZero: true }) && isDateString(ps.afterCycle) ? { cents: ps.cents, afterCycle: ps.afterCycle } : null;
   const br = isObj(settings.backupReminder) ? settings.backupReminder : {};
   settings.backupReminder = { enabled: br.enabled !== false, snoozeUntil: isDateString(br.snoozeUntil) ? br.snoozeUntil : null };
-  const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected];
+  const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected, ...nw.rejected];
   return {
     ...p,
     settings,
@@ -170,6 +174,7 @@ export function normalize(p) {
     recurring: rec.valid,
     goals: goals.valid,
     cycleSnapshots: snaps.valid,
+    netWorth: nw.valid,
     quarantine: [...(Array.isArray(p.quarantine) ? p.quarantine : []), ...rejected]
   };
 }

@@ -949,7 +949,7 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .cr:nth-child(2) .cr-bar i { animation-delay: .06s; } .cr:nth-child(3) .cr-bar i { animation-delay: .12s; } .cr:nth-child(4) .cr-bar i { animation-delay: .18s; } .cr:nth-child(5) .cr-bar i { animation-delay: .24s; }
 @keyframes crgrow { from { transform: scaleX(0); } }
 
-/* =========================================================
+/* ==================================================
    PREVISIONE DI SPESA · riquadro largo, forchetta e foglio "Come è calcolata" (ui/forecast.js)
    Stato a parole e colore insieme, mai il solo colore. La forchetta è a tratteggio: è una stima.
    ========================================================= */
@@ -985,3 +985,19 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .plot .band.bad { fill: var(--over); fill-opacity: .12; }
 .ch-s .rng { color: var(--ink3); }
 @media (prefers-reduced-motion: reduce) { .fc-sp, .fc-rg, .fc-pt { transition: none; } }
+=======
+/* ===== Indicatori oltre il ciclo: tasso di risparmio, fondo di emergenza, patrimonio, andamento ===== */
+.t-rate[data-s="warn"] .tile-n, .t-kpi[data-s="warn"] .tile-n { color: var(--warn); }
+.t-kpi[data-s="ok"] .tile-n { color: var(--ok); }
+.t-kpi { cursor: pointer; transition: transform .35s var(--spring); }
+.t-kpi:active { transform: scale(.97); }
+.t-kpi .tile-v { font-variant-numeric: tabular-nums; }
+.t-rate .tile-v, #fund-v { font-variant-numeric: tabular-nums; }
+.field-h { font-size: calc(12.5px * var(--ts)); color: var(--ink3); line-height: 1.4; }
+#form-networth .hint:first-child { text-align: left; margin-bottom: 10px; }
+#form-networth .field { margin-bottom: 12px; }
+.plot .avg-ln { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 5 3; opacity: .6; stroke-linejoin: round; }
+.plot .ax.rate { fill: var(--ink2); font-weight: 600; }
+.plot .ax.rate.neg { fill: var(--warn); }
+#trend-note { margin: 10px 0 0; }
+@media (prefers-reduced-motion: reduce) { .t-kpi { transition: none; } }

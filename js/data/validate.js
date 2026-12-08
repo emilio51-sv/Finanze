@@ -101,6 +101,19 @@ export function checkSnapshot(s) {
   return { value: s };
 }
 
+/** Voce del patrimonio inserita a mano: data e importi interi, a zero quelli mancanti. */
+export function checkNetWorth(e) {
+  if (!isObj(e) || !isDateString(e.date)) return { error: "data del patrimonio non valida" };
+  const out = { id: typeof e.id === "string" && e.id ? e.id : `nw_${e.date.slice(0, 7)}`, date: e.date };
+  for (const k of ["liquidityCents", "investmentsCents", "pensionCents", "otherCents", "debtCents"]) {
+    if (e[k] === undefined || e[k] === null) { out[k] = 0; continue; }
+    const c = toCents(e[k]);
+    if (!isValidCents(c, { allowZero: true })) return { error: `${k} non valido` };
+    out[k] = c;
+  }
+  return { value: out };
+}
+
 /**
  * Pulisce un elenco: i record validi restano (nello stesso ordine), quelli non validi
  * finiscono in `rejected` con il motivo, così non vengono mai persi in silenzio.

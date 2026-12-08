@@ -71,7 +71,7 @@ function pickTip(snap, categories, rising) {
     return { kind: "rising", categoryId: r.id, text: `${r.name} è cresciuta di ${eur(r.cents - r.prevCents)} rispetto al ciclo prima. Tenerla al livello precedente ti lascia quella cifra in più.` };
   }
   if (snap.balanceCents > 0) {
-    return { kind: "saved", text: `Hai chiuso con ${eur(snap.balanceCents)} di avanzo, già nei risparmi. Se vuoi farli lavorare, aumenta di poco la quota del PAC nel Piano.` };
+    return { kind: "saved", text: `Hai chiuso con ${eur(snap.balanceCents)} di avanzo, già nei risparmi. Dove destinarli lo decidi tu: puoi lasciarli come riserva o assegnarli a un obiettivo nel Piano.` };
   }
   return { kind: "even", text: "Hai chiuso in pari: ogni euro ha avuto un posto. Per il prossimo ciclo prova a lasciare un piccolo margine." };
 }

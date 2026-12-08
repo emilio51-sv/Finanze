@@ -20,8 +20,9 @@
  *  13    `settings.pendingSaving` { cents, afterCycle }: nuovo risparmio che parte dal prossimo ciclo
  *  14    `settings.backupReminder` { enabled, snoozeUntil }: promemoria settimanale del backup
  *  15    `settings.tint`: tinta dell'app (accento e sfondo), una di TINTS
+ *  16    patrimonio inserito a mano: `netWorth` [{ id, date, liquidityCents, investmentsCents, pensionCents, otherCents, debtCents }]
  */
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -75,6 +76,7 @@ export function createInitialData() {
     recurring: clone(DEFAULT_RECURRING),
     goals: clone(DEFAULT_GOALS),
     cycleSnapshots: [],
+    netWorth: [],
     quarantine: []
   };
 }

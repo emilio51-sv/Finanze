@@ -8,6 +8,7 @@ import { transactionsToCsv } from "../core/csv.js";
 import { computeFinancialsForOffset, computeTodayQuota, filterTransactions, groupByDay } from "../core/budget.js";
 import { createTxElement } from "./items.js";
 import { openSummary } from "./summary.js";
+import { renderTrend } from "./kpi.js";
 
 export function renderMovimentiView() {
   const { store, state } = ctx;
@@ -27,6 +28,7 @@ export function renderMovimentiView() {
   $("#mov-sum-in").textContent = formatValuta(fin.extraIncomeCents);
 
   renderArchive();
+  renderTrend();
   const all = document.querySelector('input[name="mov-scope"]:checked').value === "all";
   $("#mov-cycle-only").classList.toggle("hidden", all);
   $("#mov-stepper").classList.toggle("hidden", all);

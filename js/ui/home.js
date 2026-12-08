@@ -9,6 +9,7 @@ import { formatValuta, splitAmount } from "../core/money.js";
 import { renderHelpHint } from "./tour.js";
 import { cumulativeSavings } from "../core/summary.js";
 import { renderBackupCard } from "./backup.js";
+import { renderKpiTiles } from "./kpi.js";
 import {
   computeFinancials, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
@@ -198,6 +199,7 @@ export function renderHome() {
   setAmount($("#tile-spendibile-v"), fin.budgetVariabilePianificato);
   $("#tile-spendibile-n").textContent = `già spesi ${formatValuta(fin.variableExpensesCents)}`;
   renderTodayTile(q);
+  renderKpiTiles(fin);
 
   renderHelpHint();
   renderBackupCard();

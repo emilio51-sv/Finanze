@@ -23,6 +23,7 @@ import { openTxModal, openRecurringModal, openGoalModal, initForms } from "./ui/
 import { createPool } from "./ui/pool.js";
 import { initSummary, maybeShowSummary } from "./ui/summary.js";
 import { initLimits } from "./ui/limits.js";
+import { initKpi } from "./ui/kpi.js";
 import { initReminder } from "./ui/reminder.js";
 import { initBadge } from "./ui/badge.js";
 import { initTour } from "./ui/tour.js";
@@ -92,7 +93,8 @@ Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openR
 initTextSize(() => renderAll());
 ctx.pool = createPool($("#pool"));
 initToast();
-initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast")]);
+initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast"), $("#modal-networth")]);
+initKpi();
 initSummary();
 initLimits();
 initReminder();
