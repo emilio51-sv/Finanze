@@ -119,6 +119,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - Transizioni dell'assistente: stessa curva senza rimbalzo per fogli, elenco chat, cambio chat ed eliminazione; con "riduci movimento" niente animazioni. Con un foglio aperto la pagina sotto non scorre (overflow nascosto e tocchi bloccati fuori dalle zone che scorrono).
 - Più chat: salvate solo sul telefono (`data/assistant-chats.js`, chiave `apex_assistente_chat_v1`, al massimo 30), elenco con il tasto ☰ del foglio, nuova chat con ✎, eliminazione annullabile. Una chat riaperta ricorda le spese già registrate.
 - Tastiera di iOS: con la tastiera aperta il foglio si adatta all'area visibile (`visualViewport`). Il foglio è pieno, senza sfocatura, per aprirsi senza scatti sopra il mercurio animato.
+- Quanto costa (Menu): costo medio di una domanda o spesa (Haiku 5.5) e di un consiglio (Haiku 5.5 + Sonnet 5.5), misurato su questo telefono (`apex_assistente_costi_v1`) o stimato finché non ci sono risposte, e quante ne stanno nel credito rimasto.
 - Credito (Menu, solo con l'assistente attivo): l'app stima il costo di ogni risposta dai token (`usage`) e lo somma per giorno sul telefono (`apex_assistente_spesa_v1`); mostra la spesa del mese e il residuo stimato rispetto al credito caricato scritto a mano. Il saldo esatto resta su platform.claude.com, alla voce Billing.
 
 ### E. Foglio di Inserimento (Tasto +)

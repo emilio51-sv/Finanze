@@ -424,3 +424,25 @@ test("costo: letture dalla cache di Sonnet a 0,05 volte l'input", () => {
   assert.equal(costMicros("claude-sonnet-5-5", { input_tokens: 0, cache_read_input_tokens: 1_000_000, output_tokens: 0 }), 100_000);
   assert.equal(costMicros("claude-haiku-5-5", { input_tokens: 0, cache_read_input_tokens: 1_000_000, output_tokens: 0 }), 10_000);
 });
+
+describe("costi dell'assistente nell'app", () => {
+  test("media misurata o stima, e quante risposte ci stanno nel credito", async () => {
+    const { costProfile, formatMicroDollars, COST_ESTIMATE_MICROS } = await import("../js/core/assistant.js");
+    assert.deepEqual(costProfile({ n: 0, micros: 0 }, "consiglio"), { micros: COST_ESTIMATE_MICROS.consiglio, measured: 0, perCredit: null });
+    const p = costProfile({ n: 4, micros: 1600 }, "domanda", 500);
+    assert.equal(p.micros, 400);
+    assert.equal(p.perCredit, 12500);
+    assert.equal(formatMicroDollars(400), "0,0004 $");
+    assert.equal(formatMicroDollars(12000), "0,012 $");
+    assert.equal(formatMicroDollars(1250000), "1,25 $");
+  });
+
+  test("statistiche per tipo sul telefono, cancellate quando si spegne l'assistente", async () => {
+    const { readCostStats, addCostStat, COST_KEY } = await import("../js/data/assistant-access.js");
+    const st = memStorage();
+    addCostStat("domanda", 300, st); addCostStat("domanda", 500, st); addCostStat("consiglio", 9000, st); addCostStat("altro", 5, st); addCostStat("domanda", 0, st);
+    assert.deepEqual(readCostStats(st), { domanda: { n: 2, micros: 800 }, consiglio: { n: 1, micros: 9000 } });
+    writeAiAccess(null, st);
+    assert.ok(!st.mem.has(COST_KEY));
+  });
+});

@@ -301,6 +301,12 @@
             <div id="ai-menu-on" class="hidden">
               <div class="row"><span>Speso questo mese</span><b id="ai-spent-month">—</b></div>
               <div class="row"><span id="ai-residual-label">Credito rimasto</span><b id="ai-residual">—</b></div>
+              <div class="ai-costs" aria-labelledby="ai-costs-title">
+                <div class="row-title" id="ai-costs-title">Quanto costa</div>
+                <div class="ai-cost"><span><b>Domanda o spesa</b><small>Claude Haiku 5.5</small></span><span><b id="ai-cost-q">—</b><small id="ai-cost-q-n"></small></span></div>
+                <div class="ai-cost"><span><b>Consiglio sui risparmi</b><small>Claude Haiku 5.5 + Sonnet 5.5</small></span><span><b id="ai-cost-a">—</b><small id="ai-cost-a-n"></small></span></div>
+                <p class="card-note" id="ai-cost-fit"></p>
+              </div>
               <form class="ai-credit-form" id="ai-credit-form" novalidate>
                 <div class="field"><label class="label" for="ai-credit-input">Credito caricato oggi ($)</label><input type="text" inputmode="decimal" id="ai-credit-input" placeholder="Es. 10" autocomplete="off"></div>
                 <button type="submit" class="btn btn-primary">Salva</button>
