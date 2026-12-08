@@ -50,6 +50,22 @@
     :root[data-tint="laser"] .splash { background: #D6DAEC; } :root[data-tint="laser"][data-theme="dark"] .splash { background: #03040C; } :root[data-tint="laser"] .sp-acc { fill: #2F55FF; }
     .splash-logo { width: 112px; height: 112px; }
     .no-splash .splash { display: none; }
+
+    /* Solo verticale. Il manifest ("orientation": "portrait") blocca la rotazione nella PWA installata su Android;
+       iOS lo ignora e nessuna API web permette di bloccarla. Sui telefoni in orizzontale l'app si copre quindi
+       con un invito a tornare in verticale. Tablet e computer (altezza oltre 540 px o puntatore fine) restano liberi. */
+    .rotate-lock { display: none; }
+    @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+      .rotate-lock { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; touch-action: none;
+        background: var(--bg, #D8D9DC); color: var(--ink, #0A0A0C); font: 600 17px/1.35 -apple-system, system-ui, sans-serif; }
+      :root[data-theme="dark"] .rotate-lock { background: var(--bg, #060607); color: var(--ink, #F5F5F7); }
+      .rotate-lock small { font-weight: 400; font-size: 15px; opacity: .72; }
+      .rotate-lock svg { width: 56px; height: 56px; animation: rl-turn 2.4s cubic-bezier(.65,0,.35,1) infinite; }
+      body > :not(.rotate-lock) { visibility: hidden; }
+      html, body { overflow: hidden; }
+    }
+    @keyframes rl-turn { 0%, 25% { transform: rotate(-90deg); } 55%, 100% { transform: rotate(0deg); } }
+    @media (prefers-reduced-motion: reduce) { .rotate-lock svg { animation: none; } }
   </style>
   <link rel="stylesheet" href="css/app.css">
 </head>
@@ -70,6 +86,12 @@
   </div>
   <!-- rete di sicurezza: l'apertura sparisce comunque dopo 2,5 s, anche se gli script dell'app non partono -->
   <script>setTimeout(function () { var s = document.getElementById("splash"); if (s) s.remove(); }, 2500);</script>
+  <!-- Telefono in orizzontale: l'app funziona solo in verticale (vedi lo stile .rotate-lock) -->
+  <div class="rotate-lock" role="status">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>
+    <span>Gira il telefono in verticale</span>
+    <small>APEX si usa solo in verticale.</small>
+  </div>
   <canvas id="pool" aria-hidden="true"></canvas>
   <div id="sat-probe" aria-hidden="true"></div>
   <div class="status-veil" aria-hidden="true"></div>
