@@ -7,22 +7,31 @@ import { $ } from "./dom.js";
 const onCloseHooks = [];
 let sheets = [];
 let sheetOpener = null;
-let lockedY = 0;
 
-/* Blocca lo scorrimento della pagina mantenendo la posizione (su iOS overflow:hidden da solo non basta). */
+/* Pagina ferma sotto il foglio. Niente body fisso: su iOS in modalità app spostava la base dei fogli
+   e lasciava una striscia vuota sotto. Qui: overflow nascosto e, al tocco, si lascia scorrere solo
+   ciò che sta dentro un foglio e può davvero scorrere. */
+function canScroll(el, stop) {
+  for (let n = el; n && n !== stop.parentElement; n = n.parentElement) {
+    if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return true;
+  }
+  return false;
+}
+function blockTouch(e) {
+  const sheet = e.target.closest && e.target.closest(".sheet.open");
+  if (!sheet || !canScroll(e.target, sheet)) e.preventDefault();
+}
 function lockPage() {
   const html = document.documentElement;
   if (html.classList.contains("sheet-lock")) return;
-  lockedY = window.scrollY;
-  document.body.style.top = `-${lockedY}px`;
   html.classList.add("sheet-lock");
+  document.addEventListener("touchmove", blockTouch, { passive: false });
 }
 function unlockPage() {
   const html = document.documentElement;
   if (!html.classList.contains("sheet-lock")) return;
   html.classList.remove("sheet-lock");
-  document.body.style.top = "";
-  window.scrollTo(0, lockedY);
+  document.removeEventListener("touchmove", blockTouch);
 }
 
 /** Registra una funzione da eseguire a ogni chiusura (es. fermare il microfono). */
@@ -85,8 +94,6 @@ export function initSheets(list) {
   sheets = list;
   sheets.forEach(enableSheetDrag);
   $("#modal-backdrop").addEventListener("click", closeAllModals);
-  /* un dito sullo sfondo non fa scorrere né rimbalzare la pagina */
-  $("#modal-backdrop").addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
   sheets.forEach((s) => s.querySelector(".sheet-close")?.addEventListener("click", closeAllModals));
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && anySheetOpen()) closeAllModals();

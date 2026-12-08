@@ -3,8 +3,9 @@
  * Modulo puro: riceve dati e data, non salva nulla e non usa la rete.
  *
  * Si manda solo quello che serve per rispondere: numeri del ciclo in corso, spese fisse, obiettivi,
- * soldi sul conto, totali per categoria degli ultimi 3 cicli chiusi e i movimenti del ciclo in corso
- * e dei due precedenti. Niente foto, niente impostazioni, niente iscrizioni push.
+ * soldi sul conto, i cicli chiusi degli ultimi 6 mesi (col nome del mese e quanto si è risparmiato),
+ * i totali per categoria degli ultimi 3 e i movimenti del ciclo in corso e dei due precedenti.
+ * Niente foto, niente impostazioni, niente iscrizioni push.
  */
 import { computeFinancials, computeTodayQuota, transactionsBetween } from "./budget.js";
 import { toLocalDateString, isDateString } from "./dates.js";
@@ -14,6 +15,14 @@ import { MAX_AMOUNT_CENTS } from "./money.js";
 
 export const MAX_MOVEMENTS = 400;
 export const MAX_HISTORY = 12;
+export const MAX_CYCLES = 6;
+const MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+
+/** Nome del mese di un ciclo, come lo chiama l'app: il mese dello stipendio che lo apre (27 ott – 26 nov = "ottobre 2026"). */
+export function cycleMonthLabel(startStr) {
+  const [y, m] = startStr.split("-").map(Number);
+  return `${MONTHS[m - 1]} ${y}`;
+}
 const euro = (cents) => Math.round(cents) / 100;
 const closed = (snaps) => [...(snaps || [])].filter((s) => s && s.endDate).sort((a, b) => a.startDate.localeCompare(b.startDate));
 
@@ -47,15 +56,19 @@ export function buildAiContext(data, now) {
     .slice(0, MAX_MOVEMENTS)
     .map((t) => [t.date, euro(t.amountCents), t.type === "income" ? "Entrata" : (names[t.categoryId] || "Varie"), t.note || "", t.type === "income" ? "entrata" : isAutoPosted(t) ? "fissa" : "uscita"]);
 
+  const recent = snaps.slice(-MAX_CYCLES);
+  const shownFrom = recent.length - 3;
   return {
     oggi: toLocalDateString(now),
     categorie: (data.categories || []).map((c) => ({ id: c.id, nome: c.nome })),
     ciclo: {
+      mese: cycleMonthLabel(fin.cycle.startStr),
       inizio: fin.cycle.startStr, fine: fin.cycle.endStr,
       giorno: fin.daysPassed, giorni_totali: fin.totalDays, giorni_rimasti: fin.daysRemaining,
       stipendio: euro(fin.baseIncome), entrate_extra: euro(fin.extraIncomeCents),
       spese_fisse_mese: euro(fin.monthlyFixedCents), risparmio_mensile: euro(fin.monthlySavingCents),
       obiettivi_mese: euro(fin.monthlyGoalsCents), debito_riportato: euro(fin.debitoCents),
+      budget_variabile: euro(fin.budgetVariabilePianificato),
       speso_variabili: euro(fin.variableExpensesCents), spendibile_rimasto: euro(fin.availableCents),
       quota_oggi: euro(quota.quotaCents), speso_oggi: euro(quota.spentTodayCents),
       ritmo: euro(fin.differenzaRitmoCents),
@@ -66,19 +79,29 @@ export function buildAiContext(data, now) {
       ...(r.startDate ? { prossimo_addebito: r.startDate } : {})
     })),
     obiettivi: (data.goals || []).map((g) => ({
-      nome: g.name, quota_mese: euro(g.monthlyCents || 0), accantonato: euro(g.currentCents || 0),
-      ...(g.targetCents ? { obiettivo: euro(g.targetCents) } : {}), ...(g.deadline ? { scadenza: g.deadline } : {})
+      nome: g.name, quota_mese: euro(g.monthlyCents || 0), gia_messo_da_parte: euro(g.currentCents || 0),
+      quota_presa_dal_risparmio_mensile: Boolean(g.fromSaving),
+      ...(g.targetCents ? { traguardo: euro(g.targetCents) } : {}), ...(g.deadline ? { scadenza: g.deadline } : {})
     })),
     risparmi_accantonati: euro(fin.risparmiCents),
     conto: liq ? euro(liq.cents) : null,
     spesa_mensile_tipo: euro(living.cents),
+    spesa_mensile_tipo_fisse: euro(fin.monthlyFixedCents),
+    spesa_mensile_tipo_variabili: euro(living.cents - (fin.monthlyFixedCents || 0)),
     mesi_coperti: fund ? Math.round(fund.months * 10) / 10 : null,
     tasso_risparmio: rate.avg == null ? null : Math.round(rate.avg * 100) / 100,
-    cicli_chiusi: last3.map((s) => ({
-      inizio: s.startDate, fine: s.endDate, stipendio: euro(s.salaryCents || 0), entrate_extra: euro(s.otherIncomeCents || 0),
-      spese_variabili: euro(s.expensesCents || 0), avanzo: euro(s.balanceCents || 0),
-      per_categoria: byCategory(transactionsBetween(data.transactions || [], s.startDate, s.endDate), names)
-    })),
+    cicli_chiusi: recent.map((s, i) => {
+      const saving = s.monthlySavingCents || 0;
+      return {
+        mese: cycleMonthLabel(s.startDate),
+        inizio: s.startDate, fine: s.endDate, stipendio: euro(s.salaryCents || 0), entrate_extra: euro(s.otherIncomeCents || 0),
+        spese_fisse: euro(s.monthlyFixedCents || 0), risparmio_mensile: euro(saving),
+        obiettivi: euro(Math.max(0, (s.monthlyPacCents || 0) - saving)),
+        spese_variabili: euro(s.expensesCents || 0), avanzo: euro(s.balanceCents || 0),
+        risparmiato: euro(saving + (s.balanceCents || 0)),
+        ...(i >= shownFrom ? { per_categoria: byCategory(transactionsBetween(data.transactions || [], s.startDate, s.endDate), names) } : {})
+      };
+    }),
     movimenti
   };
 }
