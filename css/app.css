@@ -1145,6 +1145,74 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .ai-steps code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; background: var(--field); padding: 1px 5px; border-radius: 5px; }
 .ai-code .card-note { margin: 0; }
 
+/* Fondo di emergenza (Piano): mesi coperti, barra a un segmento per mese, conto in tre righe */
+.ef-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.ef-big { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+.ef-big span { font-size: calc(44px * var(--ts)); font-weight: var(--num, 600); letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ef-big small { font-size: calc(14px * var(--ts)); color: var(--ink2); font-weight: 500; }
+.ef-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 16px; }
+.ef-bar i { position: relative; height: 10px; border-radius: 5px; background: var(--field); overflow: hidden; }
+.ef-bar i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ink); transform: scaleX(var(--p)); transform-origin: left; transition: transform .7s var(--ease); }
+.ef-scale { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 6px; }
+.ef-scale span[data-min] { color: var(--ink2); font-weight: 600; white-space: nowrap; }
+.ef-scale span { text-align: right; font-size: calc(11.5px * var(--ts)); color: var(--ink3); font-variant-numeric: tabular-nums; }
+.ef-rows { margin: 14px 0 0; padding-top: 4px; border-top: .5px solid var(--line); }
+.ef-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: .5px solid var(--line); }
+.ef-rows dt { font-size: calc(15px * var(--ts)); color: var(--ink); }
+.ef-rows dt small { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 1px; }
+.ef-rows dd { margin: 0; font-size: calc(17px * var(--ts)); font-weight: var(--num, 600); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ef-rows .ef-miss dt, .ef-rows .ef-miss dd { font-weight: 600; }
+.ef-path { align-items: flex-start; margin-top: 12px; font-size: calc(14px * var(--ts)); line-height: 1.4; color: var(--ink); }
+.ef-path svg { margin-top: 2px; color: var(--sf); }
+.ef-path .sv-link { margin: 2px 0 -10px; }
+.ef-foot { font-size: calc(12.5px * var(--ts)); color: var(--ink3); line-height: 1.45; margin: 12px 0 0; }
+.ef-empty p, p.ef-empty { font-size: calc(14px * var(--ts)); color: var(--ink2); line-height: 1.45; margin: 4px 0 12px; }
+@media (prefers-reduced-motion: reduce) { .ef-bar i::after { transition: none; } }
+.ef-feed { margin-top: 16px; padding-top: 14px; border-top: .5px solid var(--line); }
+.ef-feed h3 { margin: 0 0 4px; font-size: calc(15px * var(--ts)); font-weight: 600; }
+.ef-feed p { margin: 0 0 8px; font-size: calc(13.5px * var(--ts)); color: var(--ink2); line-height: 1.45; }
+.ef-feed p.ef-next { color: var(--ink); }
+.ef-feed ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.ef-feed li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: .5px solid var(--line); }
+.ef-feed li span { font-size: calc(14.5px * var(--ts)); }
+.ef-feed li small { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 1px; }
+.ef-feed li b { font-size: calc(15.5px * var(--ts)); font-weight: var(--num, 600); font-variant-numeric: tabular-nums; }
+.ef-feed li b.pos { color: var(--ok); }
+
+/* Cassa risparmi (Piano) */
+.cs-big { margin: 6px 0 0; font-size: calc(36px * var(--ts)); font-weight: var(--num, 600); letter-spacing: -.035em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.cs-sub { margin: 4px 0 0; font-size: calc(13px * var(--ts)); color: var(--ink3); }
+.cs-due { margin-top: 14px; padding: 14px; border-radius: 20px; background: var(--field); }
+.cs-due-h { margin: 0; font-size: calc(17px * var(--ts)); }
+.cs-due-h b { font-size: calc(22px * var(--ts)); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cs-due-h small { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 2px; }
+.cs-plan { margin: 10px 0 0; }
+.cs-plan > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: .5px solid var(--line); font-size: calc(14.5px * var(--ts)); }
+.cs-plan dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cs-why { margin: 8px 0 0; font-size: calc(12.5px * var(--ts)); color: var(--ink3); line-height: 1.45; }
+.cs-actions { display: flex; gap: 8px; margin-top: 12px; }
+.cs-actions .btn { flex: 1; min-height: 44px; }
+.cs-next { margin: 12px 0 0; font-size: calc(14px * var(--ts)); color: var(--ink2); line-height: 1.45; }
+.cs-spend { margin-top: 12px; min-height: 44px; background: var(--field); color: var(--ink); }
+.cs-h { margin: 16px 0 2px; font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--ink2); }
+.cs-list { list-style: none; margin: 0; padding: 0; }
+.cs-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: .5px solid var(--line); }
+.cs-list li span { font-size: calc(14.5px * var(--ts)); min-width: 0; }
+.cs-list li small { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 1px; }
+.cs-list li b { font-size: calc(15.5px * var(--ts)); font-weight: var(--num, 600); font-variant-numeric: tabular-nums; flex: none; }
+.cs-list li b.pos { color: var(--ok); }
+.cs-undo { display: inline-block; min-height: 32px; padding: 0; margin-top: 2px; font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--ink2); text-decoration: underline; text-underline-offset: 2px; }
+.ds-total { margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ds-total span { font-size: calc(30px * var(--ts)); font-weight: var(--num, 600); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ds-total small { font-size: calc(13px * var(--ts)); color: var(--ink3); }
+.ds-ai { margin: 0 0 12px; padding: 10px 12px; border-radius: 16px; background: var(--field); }
+.ds-ai-h { margin: 0 0 4px; font-size: calc(12.5px * var(--ts)); font-weight: 600; color: var(--ink2); }
+.ds-ai > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: calc(14px * var(--ts)); }
+.ds-ai small { display: block; font-size: calc(12px * var(--ts)); color: var(--ink3); }
+.ds-ai b { font-variant-numeric: tabular-nums; }
+.sc-fund { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 12px; font-size: calc(14px * var(--ts)); line-height: 1.4; min-height: 44px; }
+.sc-fund input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--acc); }
+.ai-apply { margin-top: 10px; }
 /* ---------- Revisione v3 ----------
    A · Barre in grafite in chiaro (bianco su grigio chiaro era sotto il 3:1); in scuro restano chiare.
    Il segno "previsto a oggi" e quello del limite hanno un bordo nel colore opposto, così restano visibili sopra la barra.

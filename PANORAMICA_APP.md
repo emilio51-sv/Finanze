@@ -100,6 +100,13 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 ### C2. Foglio "Soldi sul conto" (`ui/kpi.js`, schema v17)
 - Un solo campo, da scrivere una volta: quanto c'è sui conti (corrente e deposito). `settings.liquidity` = { cents, date }. Da lì l'app stima da sola il saldo aggiungendo, per ogni ciclo chiuso dopo quella data, risparmio mensile tenuto + avanzo (o togliendo il disavanzo); PAC e obiettivi non contano perché escono verso gli investimenti. Si corregge dallo stesso foglio. Il vecchio `netWorth` (v16) resta nei dati e la v17 prende da lì la liquidità più recente.
 
+### C3. Cassa risparmi e fondo di emergenza (`core/cassa.js`, `ui/fondo.js`, schema v18–v19)
+- I soldi sul conto si dividono in **fondo di emergenza** (all'inizio la parte dei soldi scritti che sta nell'obiettivo) e **Cassa risparmi** (il resto). A ogni ciclo chiuso i risparmi del ciclo (risparmio mensile tenuto + avanzo) entrano nella Cassa come "da dividere"; un ciclo in rosso toglie prima dalla Cassa, poi dal fondo.
+- **Dividi** apre il foglio "Dividi i risparmi" con la proposta di base (prima il fondo, il resto liquido): importi al fondo e da investire (escono dal conto), il resto resta liquido. Con l'assistente attivo, "Chiedi all'assistente" fa la domanda e la scheda del consiglio ha **Applica alla Cassa risparmi**, che apre lo stesso foglio già compilato: niente cambia senza conferma. Le voci del consiglio hanno un `tipo` (fondo, investimento, liquido).
+- **Spesa dai risparmi** (es. vacanza): esce dalla Cassa e non tocca la quota di ogni giorno; se la Cassa non basta, la parte dal fondo va confermata con una casella.
+- Movimenti in `savingsMoves` [{ id, kind: "destina"|"spesa", date, at, ... }], annullabili. Correggere i soldi sul conto riparte da lì.
+- Fondo: mesi di spese nel fondo, barra a un segmento per mese, obiettivo 3–6 mesi (`settings.emergencyMonths`), quanto manca e quando ci arrivi al ritmo dei risparmi. L'assistente riceve fondo, mancante, Cassa e "da_destinare".
+
 ### D. Menu (ultima voce della barra in basso)
 - **Profilo:** foto (ritagliata a 256 px), ciclo attuale.
 - **Aspetto:** Automatico · Chiaro · Scuro.

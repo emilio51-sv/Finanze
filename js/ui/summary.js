@@ -6,6 +6,9 @@ import { formatValuta, splitAmount } from "../core/money.js";
 import { parseLocalDateString } from "../core/dates.js";
 import { cycleSummary, summaryToShow } from "../core/summary.js";
 import { STATE_ICONS } from "./icons.js";
+import { computeFinancials } from "../core/budget.js";
+import { monthlyLivingCostCents } from "../core/kpi.js";
+import { savingsLedger } from "../core/cassa.js";
 
 const BULB = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>`;
 
@@ -39,6 +42,7 @@ function render(snap) {
     </div>
     ${s.categories.length ? `<div class="sum-cats" role="list" aria-label="Spese per categoria${s.prev ? ", rispetto al ciclo precedente" : ""}">${s.categories.slice(0, 5).map((c) => `<div class="row" role="listitem"><span>${escapeHtml(c.name)}${delta(c)}</span><b class="money">${formatValuta(c.cents)}</b></div>`).join("")}</div>` : `<p class="empty">Nessuna spesa variabile in questo ciclo.</p>`}
     ${savingLine(s.saving)}
+    ${fundLine(snap)}
     <div class="tip"><span class="ic">${BULB}</span><p><b>Per il prossimo ciclo</b><br>${escapeHtml(s.tip.text)}</p></div>`;
 }
 
@@ -49,6 +53,19 @@ function savingLine(sv) {
     ? `Risparmio mensile rispettato: <b>${formatValuta(sv.targetCents)}</b> messi da parte.`
     : `Risparmio mensile non rispettato: dei <b>${formatValuta(sv.targetCents)}</b> ne restano <b>${formatValuta(sv.keptCents)}</b>, il resto è andato a coprire il disavanzo.`;
   return `<p class="sum-saving" data-s="${sv.respected ? "ok" : "over"}">${icon}<span>${text}</span></p>`;
+}
+
+/** I risparmi del ciclo entrati nella Cassa, da dividere nel Piano. */
+function fundLine(snap) {
+  const { data } = ctx.store;
+  const living = monthlyLivingCostCents(data.cycleSnapshots, computeFinancials(data, new Date())).cents;
+  const l = savingsLedger(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves, living, data.settings.emergencyMonths);
+  const e = l && l.history.find((x) => (x.kind === "entrata" || x.kind === "rosso") && x.startDate === snap.startDate);
+  if (!e) return "";
+  const text = e.kind === "entrata"
+    ? `Nella Cassa risparmi: <b>+${formatValuta(e.cassaCents)}</b>. Decidi nel Piano quanto mettere nel fondo e quanto investire.`
+    : `Il ciclo in rosso è stato coperto con i risparmi: <b>−${formatValuta(-(e.cassaCents + e.fundCents))}</b>${e.fundCents ? `, di cui ${formatValuta(-e.fundCents)} dal fondo di emergenza` : ""}.`;
+  return `<p class="sum-saving" data-s="${e.kind === "entrata" ? "ok" : "warn"}">${e.kind === "entrata" ? STATE_ICONS.ok : STATE_ICONS.warn}<span>${text}</span></p>`;
 }
 
 export function openSummary(snap) {

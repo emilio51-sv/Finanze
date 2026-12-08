@@ -9,6 +9,7 @@
  */
 import { computeFinancials, computeTodayQuota, transactionsBetween } from "./budget.js";
 import { toLocalDateString, isDateString } from "./dates.js";
+import { savingsLedger } from "./cassa.js";
 import { estimateLiquidity, monthlyLivingCostCents, emergencyFund, savingRateSummary } from "./kpi.js";
 import { isAutoPosted } from "./recurring.js";
 import { MAX_AMOUNT_CENTS } from "./money.js";
@@ -43,9 +44,11 @@ export function buildAiContext(data, now) {
   const names = Object.fromEntries((data.categories || []).map((c) => [c.id, c.nome]));
   const snaps = closed(data.cycleSnapshots);
   const last3 = snaps.slice(-3);
-  const liq = estimateLiquidity(data.settings?.liquidity, data.cycleSnapshots);
+  const liq = estimateLiquidity(data.settings?.liquidity, data.cycleSnapshots, data.savingsMoves);
   const living = monthlyLivingCostCents(data.cycleSnapshots, fin);
-  const fund = liq ? emergencyFund(liq.cents, living.cents) : null;
+  const fundTarget = data.settings?.emergencyMonths || 3;
+  const fund = liq ? emergencyFund(liq.cents, living.cents, fundTarget) : null;
+  const ledger = savingsLedger(data.settings?.liquidity, data.cycleSnapshots, data.savingsMoves, living.cents, fundTarget);
   const rate = savingRateSummary(data.cycleSnapshots, fin);
 
   /* movimenti del ciclo in corso e di quello prima, i più recenti per primi: per i cicli più vecchi bastano i totali */
@@ -89,6 +92,14 @@ export function buildAiContext(data, now) {
     spesa_mensile_tipo_fisse: euro(fin.monthlyFixedCents),
     spesa_mensile_tipo_variabili: euro(living.cents - (fin.monthlyFixedCents || 0)),
     mesi_coperti: fund ? Math.round(fund.months * 10) / 10 : null,
+    fondo_emergenza_obiettivo_mesi: fundTarget,
+    fondo_emergenza_nel_fondo: ledger ? euro(ledger.fundCents) : null,
+    fondo_emergenza_mancante: ledger ? euro(ledger.missingCents) : null,
+    cassa_risparmi: ledger ? euro(ledger.cassaCents) : null,
+    da_destinare: ledger && ledger.pendingCents > 0
+      ? { importo: euro(ledger.pendingCents), cicli: ledger.pending.map((p) => ({ mese: cycleMonthLabel(p.startDate), inizio: p.startDate, fine: p.endDate, importo: euro(p.savedCents) })) }
+      : null,
+    investiti_dalla_cassa: ledger ? euro(ledger.investedCents) : null,
     tasso_risparmio: rate.avg == null ? null : Math.round(rate.avg * 100) / 100,
     cicli_chiusi: recent.map((s, i) => {
       const saving = s.monthlySavingCents || 0;

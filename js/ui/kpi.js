@@ -12,6 +12,8 @@ import { toLocalDateString } from "../core/dates.js";
 import { parseAmountInput } from "../data/validate.js";
 import { setAmount } from "./motion.js";
 import { cumulativeSavings } from "../core/summary.js";
+import { goToFondo } from "./fondo.js";
+import { savingsLedger } from "../core/cassa.js";
 import { savingRateSummary, monthlyLivingCostCents, emergencyFund, estimateLiquidity, EMERGENCY_MIN_MONTHS } from "../core/kpi.js";
 
 const pct = (r) => `${Math.round(r * 100)}%`;
@@ -41,14 +43,16 @@ function rateLine(fin) {
 function monthsLine(fin) {
   const { data } = ctx.store;
   const el = $("#sv-months");
-  const liq = estimateLiquidity(data.settings.liquidity, data.cycleSnapshots);
+  const liq = estimateLiquidity(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves);
   el.dataset.s = "";
   if (!liq) {
     el.innerHTML = `<span>Per quanti mesi potresti vivere senza stipendio?<button type="button" class="sv-link" data-liq>Scrivi quanto hai sul conto</button></span>`;
     return;
   }
-  const fund = emergencyFund(liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents);
+  const fund = emergencyFund(liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
   const fix = `<button type="button" class="sv-link" data-liq>Correggi</button>`;
+  const lg = savingsLedger(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
+  const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `${whole(lg.pendingCents)} di risparmi da dividere` : "Cassa risparmi e fondo"}</button>`;
   if (!fund) {
     el.innerHTML = `<span>Sul conto hai circa <b class="money">${whole(liq.cents)}</b>${fix}</span>`;
     return;
@@ -56,7 +60,7 @@ function monthsLine(fin) {
   const low = fund.status === "low";
   el.dataset.s = low ? "warn" : "";
   el.innerHTML = `<span>Con i soldi sul conto vivi <b>${months(fund.months)}</b> senza stipendio`
-    + `<small>${low ? `${STATE_ICONS.warn}di solito si consiglia di averne almeno ${EMERGENCY_MIN_MONTHS}` : "di solito se ne consigliano da 3 a 6"} · sul conto circa <span class="money">${whole(liq.cents)}</span></small>${fix}</span>`;
+    + `<small>${low ? `${STATE_ICONS.warn}di solito si consiglia di averne almeno ${EMERGENCY_MIN_MONTHS}` : "di solito se ne consigliano da 3 a 6"} · sul conto circa <span class="money">${whole(liq.cents)}</span></small>${more}</span>`;
 }
 
 export function renderKpiTiles(fin) {
@@ -68,9 +72,9 @@ export function renderKpiTiles(fin) {
 }
 
 /* ---------- foglio: soldi sul conto ---------- */
-function openLiquidity() {
+export function openLiquidity() {
   const { data } = ctx.store;
-  const liq = estimateLiquidity(data.settings.liquidity, data.cycleSnapshots);
+  const liq = estimateLiquidity(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves);
   $("#liq-input").value = liq ? centsToInput(liq.cents) : "";
   $("#liq-input").parentElement.classList.remove("is-error");
   $("#liq-hint").textContent = liq && liq.cycles ? `Stima di oggi: ${whole(liq.cents)} (${whole(liq.baseCents)} scritti da te, più quello che hai risparmiato dopo).` : "";
@@ -91,14 +95,17 @@ function saveLiquidity(e) {
   const { cents, error } = parseAmountInput(raw, { allowZero: true });
   $("#liq-input").parentElement.classList.toggle("is-error", Boolean(error));
   if (error) { $("#liq-hint").textContent = error; return; }
-  store.setSetting("liquidity", { cents, date: toLocalDateString(new Date()) });
+  store.setSetting("liquidity", { cents, date: toLocalDateString(new Date()), at: Date.now() });
   closeAllModals();
   actions.renderAll();
   actions.showToast(`Salvato: ${whole(cents)} sul conto`);
 }
 
 export function initKpi() {
-  $("#savings-card").addEventListener("click", (e) => { if (e.target.closest("[data-liq]")) openLiquidity(); });
+  $("#savings-card").addEventListener("click", (e) => {
+    if (e.target.closest("[data-liq]")) openLiquidity();
+    else if (e.target.closest("[data-fondo]")) goToFondo();
+  });
   $("#form-liquidity").addEventListener("submit", saveLiquidity);
   $("#btn-delete-liq").addEventListener("click", () => { $("#liq-input").value = ""; $("#form-liquidity").requestSubmit(); });
 }

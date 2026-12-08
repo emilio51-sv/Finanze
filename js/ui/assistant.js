@@ -390,8 +390,25 @@ function renderAdvice(reply) {
   card.innerHTML = `<div class="ai-alloc">${head}
     <div class="stack" aria-hidden="true">${reply.voci.map((v, i) => `<i style="flex:${v.euro};background:${ALLOC_COLORS[i % ALLOC_COLORS.length]}"></i>`).join("")}</div>
     ${reply.voci.map((v, i) => `<div class="r"><b><span class="dot" style="background:${ALLOC_COLORS[i % ALLOC_COLORS.length]}"></span>${esc(v.nome)}</b><span class="money">${formatValuta(v.euro * 100).replace(",00", "")}</span><small>${esc(v.motivo)} <span class="sr-only">(${Math.round((v.euro / total) * 100)}%)</span></small></div>`).join("")}
-    </div><p class="ai-note">${ICON.info}<span>Indicazioni generali sui tuoi numeri, non consulenza personalizzata. Non indico prodotti né il momento per comprare.</span></p>`;
+    </div>${ctx.store.data.settings.liquidity ? `<button type="button" class="btn btn-primary btn-block ai-apply">Applica alla Cassa risparmi</button>` : ""}<p class="ai-note">${ICON.info}<span>Indicazioni generali sui tuoi numeri, non consulenza personalizzata. Non indico prodotti né il momento per comprare.</span></p>`;
+  const apply = card.querySelector(".ai-apply");
+  if (apply) apply.addEventListener("click", () => applyAdvice(reply));
   log().append(card);
+}
+
+/** Porta la divisione dell'assistente nel foglio "Dividi i risparmi", da confermare. */
+function applyAdvice(reply) {
+  const sum = (t) => reply.voci.filter((v) => v.tipo === t).reduce((a, v) => a + v.euro * 100, 0);
+  closeAllModals();
+  setTimeout(() => ctx.actions.openDestina?.({ amountCents: reply.voci.reduce((a, v) => a + v.euro * 100, 0), fundCents: sum("fondo"), investCents: sum("investimento"), voci: reply.voci }), 320);
+}
+
+/** Apre l'assistente in una chat nuova e fa subito la domanda (dalla Cassa risparmi). */
+export function askAssistant(text) {
+  if (!readAiAccess()) return;
+  current = null;
+  openAssistant();
+  send(text);
 }
 
 async function send(text) {
