@@ -4,7 +4,7 @@
  * del contenuto dei file, così ogni modifica scarica il nuovo insieme per intero e mai mescolato
  * con quello precedente. Un test fallisce se questo file non è aggiornato.
  */
-const CACHE = "apex-7fffe6d9728b";
+const CACHE = "apex-163efcc71bfd";
 importScripts("./js/core/notifica.js");
 const ASSETS = [
   "./",
@@ -25,6 +25,7 @@ const ASSETS = [
   "./js/core/money.js",
   "./js/core/notifica.js",
   "./js/core/recurring.js",
+  "./js/core/suggest.js",
   "./js/core/summary.js",
   "./js/core/voice.js",
   "./js/data/migrate.js",
@@ -50,6 +51,7 @@ const ASSETS = [
   "./js/ui/movimenti.js",
   "./js/ui/pool.js",
   "./js/ui/reminder.js",
+  "./js/ui/salary.js",
   "./js/ui/sheets.js",
   "./js/ui/summary.js",
   "./js/ui/textsize.js",
@@ -108,7 +110,10 @@ self.addEventListener("push", (e) => {
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    /* si apre direttamente il foglio della spesa (js/app.js legge #registra o il messaggio) */
     const open = list.find((c) => "focus" in c);
-    return open ? open.focus() : self.clients.openWindow("./");
+    if (!open) return self.clients.openWindow("./#registra");
+    open.postMessage({ type: "registra" });
+    return open.focus();
   }));
 });

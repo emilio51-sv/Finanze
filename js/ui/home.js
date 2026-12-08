@@ -8,12 +8,13 @@ import { ICONS, STATE_ICONS, catColor } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { renderHelpHint } from "./tour.js";
 import { renderBackupCard } from "./backup.js";
+import { renderSalaryPrompt } from "./salary.js";
 import { renderKpiTiles } from "./kpi.js";
 import {
   computeFinancials, computeTodayQuota, dayLeft, categoryBreakdown, getRecentTransactions, limitStatus
 } from "../core/budget.js";
 import { createTxElement } from "./items.js";
-import { setAmount, enterMosaic } from "./motion.js";
+import { enterMosaic } from "./motion.js";
 import { drawBalance } from "./charts.js";
 import { computeForecast, forecastHistory } from "../core/forecast.js";
 import { renderForecast } from "./forecast.js";
@@ -124,7 +125,7 @@ function renderHero(q, fin, now) {
   /* ritmo di oggi: tinge l'anello di Oggi quando si va più veloci della giornata o la quota è finita */
   const paceWarn = q.quotaCents > 0 && day.hoursLeft > 0 && (overToday || r < day.fraction);
   hero.dataset.pace = paceWarn ? "warn" : "ok";
-  $("#tile-today").dataset.pace = paceWarn ? "warn" : "ok";
+  renderPace(fin);
   $("#hero-live").textContent = `Saldo del ciclo ${formatValuta(fin.availableCents)}. ${overToday
     ? `Quota di oggi superata di ${formatValuta(-q.remainingCents)}${tomorrow !== null ? `, da domani ${formatValuta(tomorrow)} al giorno` : ""}`
     : `Puoi spendere oggi ${formatValuta(Math.max(0, q.remainingCents))} su ${formatValuta(q.quotaCents)}`}. Ciclo: ${CYCLE_LABELS[cs]}.`;
@@ -177,12 +178,6 @@ export function renderHome() {
   const fc = computeForecast(fin, forecastHistory(store.data, fin.cycle), now);
   drawBalance({ plot: $("#lc"), value: $("#lc-v"), sub: $("#lc-s") }, fin, fc);
 
-  const ritmoEl = $("#val-ritmo-spesa");
-  const ahead = fin.differenzaRitmoCents >= 0;
-  setAmount(ritmoEl, Math.abs(fin.differenzaRitmoCents), ahead ? "+" : "−");
-  ritmoEl.className = `tile-v v money ${ahead ? "pos-txt" : "neg-txt"}`;
-  $("#tile-pace").dataset.s = ahead ? "ok" : "warn";
-  $("#val-ritmo-dettaglio").textContent = ahead ? "in anticipo" : "sopra il previsto";
   renderForecast(fin, fc);
 
   $("#val-sum-entrate").textContent = formatValuta(fin.baseIncome + fin.extraIncomeCents);
@@ -196,13 +191,11 @@ export function renderHome() {
   $("#val-sum-spendibile").textContent = formatValuta(fin.budgetVariabilePianificato);
   $("#val-sum-fisse").textContent = formatValuta(fin.monthlyFixedCents);
   $("#val-sum-variabili").textContent = formatValuta(fin.variableExpensesCents);
-  setAmount($("#tile-spendibile-v"), fin.budgetVariabilePianificato);
-  $("#tile-spendibile-n").textContent = `già spesi ${formatValuta(fin.variableExpensesCents)}`;
-  renderTodayTile(q);
   renderKpiTiles(fin);
 
   renderHelpHint();
   renderBackupCard();
+  renderSalaryPrompt();
 
   renderUpcoming(now);
   renderCategories(fin);
@@ -210,21 +203,20 @@ export function renderHome() {
   enterMosaic($("#view-oggi .mosaic"));
 }
 
-/* ---------- riquadro "Oggi": quanto della quota di oggi è già speso ---------- */
-function renderTodayTile(q) {
-  const spent = q.spentTodayCents || 0;
-  const over = q.quotaCents > 0 && q.remainingCents < 0;
-  const pct = q.quotaCents > 0 ? Math.round((spent / q.quotaCents) * 100) : 0;
-  const tile = $("#tile-today");
-  tile.dataset.s = over ? "warn" : "";
-  setAmount($("#tile-today-spent"), spent);
-  $("#tile-today-note").innerHTML = over ? `${STATE_ICONS.warn}<span>oltre la quota</span>`
-    : q.quotaCents > 0 ? `spesi su ${formatValuta(q.quotaCents)}` : "spesi oggi";
-  $("#tile-today-ring").style.setProperty("--p", Math.min(100, pct));
-  $("#tile-today-pct").textContent = `${pct}%`;
-  tile.setAttribute("aria-label", q.quotaCents > 0
-    ? `Oggi: spesi ${formatValuta(spent)} su ${formatValuta(q.quotaCents)}, ${pct}%${over ? ", oltre la quota" : ""}`
-    : `Oggi: spesi ${formatValuta(spent)}`);
+/* ---------- ritmo: una frase sotto la barra, invece di un riquadro a parte ---------- */
+const euro = (c) => formatValuta(Math.round(c / 100) * 100).replace(/,\d+/, "");
+function renderPace(fin) {
+  const el = $("#hero-pace");
+  const d = fin.differenzaRitmoCents;
+  const show = fin.budgetVariabilePianificato > 0 && fin.availableCents >= 0;
+  el.classList.toggle("hidden", !show);
+  if (!show) return;
+  const s = Math.abs(d) < 100 ? "ok" : d > 0 ? "ok" : "warn";
+  el.dataset.s = s;
+  const text = Math.abs(d) < 100 ? "In linea con il previsto"
+    : d > 0 ? `In anticipo di <b class="money">${euro(d)}</b> sul previsto`
+    : `Sopra il previsto di <b class="money">${euro(-d)}</b>`;
+  el.innerHTML = `${STATE_ICONS[s]}<span>${text}</span>`;
 }
 
 /* ---------- addebiti automatici: oggi e domani ---------- */
@@ -320,7 +312,7 @@ export function initHome() {
     state.monthOffset = 0;
     actions.switchTab("movimenti");
   });
-  $("#tile-spendibile").addEventListener("click", (e) => {
+  $("#btn-comp").addEventListener("click", (e) => {
     const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
     e.currentTarget.setAttribute("aria-expanded", String(open));
     $("#comp-card").classList.toggle("hidden", !open);

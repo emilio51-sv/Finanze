@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { formatValuta, parseEuroToCents, centsToInput, isValidCents, splitAmount, MAX_AMOUNT_CENTS } from "../js/core/money.js";
 import { toLocalDateString, isDateString, addMonthsClamped, parseLocalDateString } from "../js/core/dates.js";
-import { getPayrollCycle, getDaysMetrics, getOffsetDate, getCycleRange, getPayrollPayments } from "../js/core/cycle.js";
+import { getPayrollCycle, getDaysMetrics, getOffsetDate, getCycleRange, getPayrollPayments, getSalaryDue } from "../js/core/cycle.js";
 import { parseItalianSpokenAmount } from "../js/core/voice.js";
 
 describe("importi", () => {
@@ -90,9 +90,25 @@ describe("cicli di stipendio", () => {
     assert.equal(c.endStr, "2026-12-26");
   });
 
-  test("stima oltre il mese se l'accredito successivo tarda", () => {
-    const c = getPayrollCycle(settings(["2026-10-27"]), new Date(2026, 10, 30));
+  test("stipendio in ritardo: il ciclo finisce oggi e si allunga di un giorno alla volta", () => {
+    const s = settings(["2026-10-27"]);
+    const prima = getPayrollCycle(s, new Date(2026, 10, 26));
+    assert.equal(prima.endStr, "2026-11-26");
+    assert.equal(prima.salaryOverdueDays, 0);
+    const giorno = getPayrollCycle(s, new Date(2026, 10, 27));
+    assert.equal(giorno.endStr, "2026-11-27");
+    assert.equal(giorno.salaryOverdueDays, 1);
+    assert.deepEqual(getDaysMetrics(giorno, new Date(2026, 10, 27)), { totalDays: 32, daysPassed: 32, daysRemaining: 1 });
+    const dopo = getPayrollCycle(s, new Date(2026, 10, 30));
+    assert.equal(dopo.endStr, "2026-11-30");
+    assert.deepEqual(getSalaryDue(s, new Date(2026, 10, 30)), { expectedDate: "2026-11-27", amountCents: 100000, daysLate: 3 });
+    assert.equal(getSalaryDue(s, new Date(2026, 10, 26)), null);
+  });
+
+  test("ritardo molto lungo: torna alla stima a un mese", () => {
+    const c = getPayrollCycle(settings(["2026-10-27"]), new Date(2026, 11, 20));
     assert.equal(c.endStr, "2026-12-26");
+    assert.equal(c.salaryOverdueDays, 0);
   });
 
   test("accredito del 31 gennaio: fine ciclo al 27 febbraio", () => {

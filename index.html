@@ -87,6 +87,23 @@
     <main>
       <!-- ================= OGGI ================= -->
       <section id="view-oggi" class="view" aria-label="Oggi">
+        <form class="glass card setup-card hidden" id="setup-card" aria-labelledby="setup-title" novalidate>
+          <h2 class="setup-t" id="setup-title">Iniziamo dallo stipendio</h2>
+          <p class="setup-p">Scrivi quanto ti è arrivato e quando. Da qui APEX calcola quanto puoi spendere ogni giorno fino al prossimo.</p>
+          <div class="setup-f">
+            <div class="field"><label class="label" for="setup-amount">Importo (€)</label><input type="text" id="setup-amount" inputmode="decimal" placeholder="1800" autocomplete="off"></div>
+            <div class="field"><label class="label" for="setup-date">Arrivato il</label><input type="date" id="setup-date"></div>
+          </div>
+          <p class="form-error" id="setup-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">Inizia</button>
+          <p class="setup-n">Spese fisse, risparmio e obiettivi li aggiungi dopo, quando vuoi, dal Piano.</p>
+        </form>
+        <article class="glass card pay-card hidden" id="pay-card" aria-labelledby="pay-title" aria-live="polite">
+          <div class="pay-h"><span class="ic" style="--c:#17693A" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg></span>
+            <div class="setting-copy"><b id="pay-title">È arrivato lo stipendio?</b><small id="pay-note"></small></div>
+            <button type="button" class="pay-x" id="pay-later" aria-label="Non ancora, chiedimelo domani"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+          <div class="pay-nav"><button type="button" class="btn btn-ink" id="pay-yes">Sì</button><button type="button" class="btn btn-field" id="pay-other">Altro importo</button></div>
+        </article>
         <div class="hero" id="hero" data-s="ok">
           <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Saldo del ciclo</p></div>
           <h1 class="big money" id="hero-num"></h1>
@@ -96,56 +113,16 @@
             <p class="today-s" id="today-s"></p>
           </div>
           <div class="hg" id="hourglass">
-            <div class="hg-h"><span>Budget del ciclo</span><b><span class="money" id="hg-spent">—</span> <small>di <span class="money" id="hg-budget">—</span></small></b></div>
+            <div class="hg-h"><button type="button" class="hg-k" id="btn-comp" aria-expanded="false" aria-controls="comp-card">Budget del ciclo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><b><span class="money" id="hg-spent">—</span> <small>di <span class="money" id="hg-budget">—</span></small></b></div>
             <span class="hg-t m glass" id="hg-money" role="img" aria-label=""><i class="fill" id="hg-fill"></i><i class="ghost" id="hg-ghost"></i><em class="hg-mark" id="hg-mark" aria-hidden="true"></em></span>
             <div class="hg-n" aria-hidden="true"><span id="hg-money-v">—</span><span id="hg-mark-v"></span></div>
           </div>
+          <p class="pace" id="hero-pace" data-s="ok"></p>
           <p class="sr-only" id="hero-live" aria-live="polite"></p>
         </div>
 
         <div class="stack mosaic">
           <article class="glass card upcoming w2 hidden" id="upcoming-card" aria-live="polite"></article>
-          <article class="glass card tile t-today" id="tile-today" aria-labelledby="tile-today-k">
-            <div class="tile-h"><h2 id="tile-today-k">Oggi</h2><span class="ring" id="tile-today-ring" style="--p:0" aria-hidden="true"><span id="tile-today-pct">0%</span></span></div>
-            <p class="tile-v money" id="tile-today-spent" data-live>0,00 €</p>
-            <p class="tile-n money" id="tile-today-note">spesi oggi</p>
-          </article>
-          <article class="glass card tile t-pace" id="tile-pace">
-            <div class="tile-h"><h2>Ritmo</h2></div>
-            <p class="tile-v v money" id="val-ritmo-spesa" data-live>—</p><p class="tile-n" id="val-ritmo-dettaglio">—</p>
-          </article>
-          <article class="glass card tile w2">
-            <div class="card-h"><span class="card-h-start"><h2>Andamento del ciclo</h2><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></span><span>tocca e scorri</span></div>
-            <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
-            <div class="plot money" id="lc"></div>
-            <div class="legend" aria-hidden="true"><span><i></i>Disponibile</span><span><i class="dash"></i>Proiezione</span><span><i class="ref"></i>Ritmo previsto</span></div>
-          </article>
-
-          <article class="glass card tile w2 t-fc" id="tile-forecast" data-s="ok" aria-labelledby="fc-k">
-            <div class="tile-h"><h2 id="fc-k">Spesa prevista a fine ciclo</h2><span class="fc-chip" id="fc-chip"><i aria-hidden="true"></i><span id="fc-chip-t">In linea</span></span></div>
-            <p class="tile-v money" id="fc-v" data-live>—</p>
-            <p class="tile-n money fc-n" id="fc-n">—</p>
-            <div class="fc-bar" id="fc-bar" role="img" aria-label="">
-              <span class="fc-sp" id="fc-sp"></span><span class="fc-rg" id="fc-rg"></span><span class="fc-pt" id="fc-pt"></span><span class="fc-lim" id="fc-lim"></span>
-            </div>
-            <div class="fc-legend money" aria-hidden="true"><span id="fc-l-spent">spesi —</span><span id="fc-l-budget">spendibile —</span></div>
-            <div class="fc-foot">
-              <button type="button" class="tile-link" id="btn-fc-how" aria-haspopup="dialog">Come è calcolata<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-            </div>
-          </article>
-
-          <article class="glass card tile w2 t-cats" id="section-spese-categoria">
-            <div class="tile-h"><h2>Spese per categoria</h2><small class="money" id="cat-total"></small></div>
-            <div id="rings-scroll-list"></div>
-          </article>
-
-          <button type="button" class="glass card tile w2 t-spend" id="tile-spendibile" aria-expanded="false" aria-controls="comp-card">
-            <span class="tile-h"><span class="tile-k">Spendibile</span><small>nel ciclo</small></span>
-            <span class="tile-v money" id="tile-spendibile-v" data-live>—</span>
-            <span class="tile-n money" id="tile-spendibile-n">—</span>
-            <span class="tile-link">Composizione<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
-          </button>
-
           <article class="glass card tile w2 hidden" id="comp-card" aria-label="Composizione del ciclo">
             <div class="card-h"><h2>Composizione ciclo</h2></div>
             <div class="row"><span>Entrate</span><b class="money pos-txt" id="val-sum-entrate">0,00 €</b></div>
@@ -156,6 +133,21 @@
             <div class="row total"><span>Spendibile nel ciclo</span><b class="money" id="val-sum-spendibile">0,00 €</b></div>
             <div class="row"><span>Già speso</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
           </article>
+          <article class="glass card tile w2">
+            <div class="card-h"><span class="card-h-start"><h2>Andamento del ciclo</h2><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></span><span>tocca e scorri</span></div>
+            <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
+            <div class="plot money" id="lc"></div>
+            <div class="legend" aria-hidden="true"><span><i></i>Disponibile</span><span><i class="dash"></i>Proiezione</span><span><i class="ref"></i>Ritmo previsto</span></div>
+            <div class="fc-foot">
+              <button type="button" class="tile-link" id="btn-fc-how" aria-haspopup="dialog">Come è calcolata la stima<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+          </article>
+
+          <article class="glass card tile w2 t-cats" id="section-spese-categoria">
+            <div class="tile-h"><h2>Spese per categoria</h2><small class="money" id="cat-total"></small></div>
+            <div id="rings-scroll-list"></div>
+          </article>
+
 
           <article class="glass card tile w2 t-sv" id="savings-card" aria-labelledby="sv-title">
             <div class="tile-h"><h2 id="sv-title">I tuoi risparmi</h2></div>
@@ -414,6 +406,10 @@
       <div class="seg" role="radiogroup" aria-label="Tipo di movimento">
         <label><input type="radio" name="tx-type" value="expense" checked><span>Uscita</span></label>
         <label><input type="radio" name="tx-type" value="income"><span>Entrata extra</span></label>
+      </div>
+      <div class="freq hidden" id="tx-freq">
+        <p class="freq-k" id="tx-freq-k">Le tue spese frequenti</p>
+        <div class="chips" id="tx-freq-list" role="group" aria-labelledby="tx-freq-k"></div>
       </div>
       <div class="amt zero money" id="tx-amount" role="textbox" aria-readonly="true" aria-label="Importo" aria-live="polite" aria-describedby="tx-amount-error">0,00 €</div>
       <p class="form-error" id="tx-amount-error" role="alert"></p>

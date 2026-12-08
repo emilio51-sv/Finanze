@@ -96,12 +96,22 @@ function saveSalarySettings() {
     cents = parsed.cents;
   }
   field.classList.remove("is-error");
-  const pv = raw ? salaryPreview({ date: salaryDate, amountCents: cents }) : null;
-  if (raw) store.upsertPayrollPayment({ date: salaryDate, amountCents: cents });
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (raw) { registerSalary({ date: salaryDate, amountCents: cents }); return; }
+  store.closeElapsedCycles();
+  store.save();
+  actions.renderAll();
+  actions.showToast("Stipendio salvato");
+}
+
+/** Registra un accredito, ricalcola i cicli chiusi se serve, ridisegna e avvisa. */
+export function registerSalary(payment) {
+  const { store, actions } = ctx;
+  const pv = salaryPreview(payment);
+  store.upsertPayrollPayment(payment);
   if (pv && pv.changes.length) { store.setSnapshots(pv.data.cycleSnapshots); store.applyPendingSaving(); }
   else store.closeElapsedCycles();
   store.save();
-  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   actions.renderAll();
   const text = pv ? describeClosedChange(pv) : "";
   actions.showToast(text ? `Stipendio salvato · ${text}` : "Stipendio salvato");

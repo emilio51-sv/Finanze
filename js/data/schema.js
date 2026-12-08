@@ -74,8 +74,9 @@ export function createInitialData() {
     settings,
     categories: clone(DEFAULT_CATEGORIES),
     transactions: [],
-    recurring: clone(DEFAULT_RECURRING),
-    goals: clone(DEFAULT_GOALS),
+    /* niente spese fisse né obiettivi di esempio: il primo avvio non parte sotto zero */
+    recurring: [],
+    goals: [],
     cycleSnapshots: [],
     netWorth: [],
     quarantine: []
