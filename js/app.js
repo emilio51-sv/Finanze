@@ -31,6 +31,7 @@ import { initBackup } from "./ui/backup.js";
 import { initTextSize } from "./ui/textsize.js";
 import { initForecast } from "./ui/forecast.js";
 import { initSalaryPrompt } from "./ui/salary.js";
+import { initAssistant } from "./ui/assistant.js";
 
 const storage = await openStorage({ onWriteError: () => showToast("Salvataggio non riuscito: esporta un backup") });
 /* copia di riserva più vecchia dell'archivio principale, che non si è aperto: si guarda ma non si salva */
@@ -97,11 +98,12 @@ Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openR
 initTextSize(() => renderAll());
 ctx.pool = createPool($("#pool"));
 initToast();
-initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast"), $("#modal-liquidity")]);
+initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast"), $("#modal-liquidity"), $("#modal-ai"), $("#modal-ai-code")]);
 initKpi();
 initSummary();
 initLimits();
 initReminder();
+initAssistant();
 initBadge();
 initTheme();
 initHome();

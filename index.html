@@ -80,6 +80,7 @@
       <button type="button" class="glass top-av" id="btn-avatar" aria-label="Profilo e menu"><span id="header-avatar" aria-hidden="true">FM</span></button>
       <div class="when"><p class="eyebrow" id="header-cycle">—</p><b id="header-date">—</b></div>
       <div class="top-actions">
+        <button type="button" class="ibtn glass ai-top hidden" id="btn-ai" aria-label="Assistente"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".7"/></svg></button>
         <button type="button" class="ibtn glass" id="btn-help" aria-label="Guida dell’app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></button>
       </div>
     </header>
@@ -430,6 +431,41 @@
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-tx">Elimina</button>
         <button type="submit" class="btn btn-primary" id="btn-save-tx" disabled>Inserisci l’importo</button>
       </div>
+    </form>
+  </section>
+
+  <!-- ================= ASSISTENTE (solo con il codice personale) ================= -->
+  <section id="modal-ai" class="sheet glass ai-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-ai-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <div class="ai-ttl"><span class="ai-orb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".7"/></svg></span><h2 class="sheet-title" id="modal-ai-title">Assistente<small>Solo su questo iPhone</small></h2></div>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="ai-log" id="ai-log" aria-live="polite"></div>
+    <form class="ai-foot" id="ai-form" novalidate>
+      <div class="ai-in">
+        <label class="sr-only" for="ai-input">Scrivi all'assistente</label>
+        <input type="text" id="ai-input" placeholder="Scrivi o detta…" autocomplete="off" enterkeyhint="send" maxlength="600">
+        <button type="button" class="ai-mic" id="ai-mic" aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <button type="submit" class="ai-send" id="ai-send" aria-label="Invia" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+    </form>
+    <p class="ai-priv">Legge solo i tuoi numeri. Non sposta soldi.</p>
+  </section>
+
+  <section id="modal-ai-code" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-ai-code-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-ai-code-title">Codice personale</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <form class="ai-code" id="ai-code-form" novalidate>
+      <p id="ai-code-intro">Scrivi il tuo codice una volta sola: questo iPhone lo ricorda e in alto, accanto al ?, compare il tasto dell’Assistente.</p>
+      <div class="field"><label class="label" for="ai-code-input">Codice</label><input type="password" id="ai-code-input" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200"></div>
+      <div class="field"><label class="label" for="ai-about">Cosa deve sapere di te (facoltativo)</label><textarea id="ai-about" rows="3" maxlength="600" placeholder="Es. fondo pensione, investimenti che hai già, obiettivi"></textarea></div>
+      <p class="ai-code-msg hidden" id="ai-code-msg" role="status"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="ai-code-save">Attiva</button>
+      <button type="button" class="btn btn-soft-danger btn-block hidden" id="ai-code-off">Disattiva su questo iPhone</button>
     </form>
   </section>
 

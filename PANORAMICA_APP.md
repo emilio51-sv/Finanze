@@ -108,6 +108,12 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Parametri Ciclo:** data e importo di ogni accredito.
 - **Dati & Salvataggio:** backup JSON, **ripristino da backup** (con validazione e conferma), **"Azzera tutti i dati"** che scarica prima un backup e chiede di scrivere AZZERA.
 
+### D2. Assistente personale (nascosto, solo con il codice)
+- Funzione privata: il tasto ✦ in alto compare solo sul telefono dove è stato scritto il codice personale (5 tocchi sulla riga "Ciclo attuale" nel Menu, foglio "Codice personale"). Il codice resta in `localStorage` alla chiave `apex_assistente_v1` (`data/assistant-access.js`), fuori dal documento dei dati e dai backup; nessuna modifica allo schema.
+- Foglio "Assistente" (`ui/assistant.js`): spese scritte o dettate diventano schede da confermare (toccare una scheda la apre nel foglio del + già compilata), domande sui propri dati, consigli su come dividere i risparmi con barra e voci in euro e avvertenza fissa "indicazioni generali, non consulenza personalizzata".
+- Il contesto inviato lo prepara `core/assistant.js` (puro, testato): numeri del ciclo, spese fisse, obiettivi, soldi sul conto, totali per categoria degli ultimi 3 cicli chiusi, movimenti del ciclo in corso e dei due precedenti.
+- Server: percorso `POST /ai` del Worker (`worker/assistant.js`), con codice e chiave API come secret. Claude Haiku 5.5 per spese e domande, Claude Sonnet 5.5 per i consigli sui risparmi. Istruzioni in `worker/LEGGIMI.md`.
+
 ### E. Foglio di Inserimento (Tasto +)
 - Uscita / Entrata extra (il titolo del foglio segue la scelta). Un'entrata extra si mostra in verde con il segno +, non ha categoria (le categorie spariscono dal foglio) e non pesa su spese per categoria, limiti e CSV; le entrate salvate prima con una categoria la perdono al caricamento (`checkTransaction`).
 - Importo grande digitato dal tastierino (o dalla tastiera fisica), con anteprima immediata: quanto resta della quota di oggi dopo questa spesa, con il tratteggio anche nella clessidra dell'hero.
@@ -140,7 +146,7 @@ js/data/              livello dati
 js/ui/                una schermata per modulo: home, movimenti, fisse, menu, forms (fogli), sheets, theme, toast;
                       charts (grafici del ciclo), pool (sfondo a mercurio)
 tests/                test con node:test, nessuna dipendenza
-worker/               server facoltativo del promemoria serale (Cloudflare Worker), non fa parte dell'app
+worker/               server facoltativo del promemoria serale e dell'assistente (Cloudflare Worker), non fa parte dell'app
 ```
 
 Regole: la logica di calcolo vive solo in `js/core` ed è coperta da test; l'interfaccia legge i numeri da lì e non ricalcola nulla. Nessun modulo di `js/ui` scrive in `localStorage` o IndexedDB direttamente: passa sempre dallo `Store`.
