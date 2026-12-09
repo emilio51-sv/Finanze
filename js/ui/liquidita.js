@@ -33,7 +33,11 @@ export function renderLiquidita() {
   $("#btn-lq-fix").classList.toggle("hidden", !t);
   if (!t) {
     body.innerHTML = `<div class="ef-empty"><p>Scrivi una volta quanto hai su conto corrente e conto deposito: da lì l'app tiene aggiornata la liquidità a ogni stipendio.</p>`
-      + `<button type="button" class="btn btn-soft btn-block" data-lq-liq>Scrivi quanto hai sul conto</button></div>`;
+      + `<button type="button" class="btn btn-soft btn-block" data-lq-liq>Scrivi quanto hai sul conto</button>`
+      /* anteprima di cosa si sblocca: si sa perché vale la pena scriverlo */
+      + `<ul class="ef-next" aria-label="Poi qui trovi"><li><b>Fondo di emergenza</b><span>quanti mesi senza stipendio puoi coprire</span></li>`
+      + `<li><b>Cassa risparmi</b><span>gli avanzi di ogni ciclo, da dividere tra fondo, conto e investimenti</span></li>`
+      + `<li><b>Dove stanno i soldi</b><span>conto, fondo, PAC: un'unica barra</span></li></ul></div>`;
     return;
   }
   const planned = t.cycleIncluded ? plannedChargesCents(data, fin, new Date()) : 0;

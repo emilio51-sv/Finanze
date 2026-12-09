@@ -1427,3 +1427,11 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
 :root[data-theme="dark"] .foot-note { text-shadow: none; background: rgb(14 14 16 / .62); }
 @media (prefers-reduced-transparency: reduce) { .foot-note { background: var(--solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .fc-eq .tot em { font-weight: var(--w-text); }
+/* I risparmi, prima della liquidità: anteprima di ciò che comparirà */
+.ef-next { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: .5px solid var(--line); display: grid; gap: 12px; }
+.ef-next li { position: relative; padding-left: 22px; display: grid; gap: 1px; font-size: calc(13px * var(--ts)); color: var(--ink3); line-height: 1.35; }
+.ef-next li::before { content: ""; position: absolute; left: 2px; top: .38em; width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--ink) 40%, transparent); }
+.ef-next b { font-size: calc(15px * var(--ts)); font-weight: var(--w-ui); color: var(--ink2); }
+/* pulsante tenue: fondo pieno sotto la velatura della tinta, il testo tiene il contrasto anche sopra i riflessi */
+.btn-soft { background: linear-gradient(color-mix(in srgb, var(--acc) 14%, transparent), color-mix(in srgb, var(--acc) 14%, transparent)), rgb(var(--tint) / .7); }
+:root[data-theme="dark"] .btn-soft { background: linear-gradient(color-mix(in srgb, var(--acc) 16%, transparent), color-mix(in srgb, var(--acc) 16%, transparent)), rgb(16 16 18 / .86); }
