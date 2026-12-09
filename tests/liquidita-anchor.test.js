@@ -11,42 +11,31 @@ const base = (transactions, liquidity) => ({
 });
 const NOW = new Date(2026, 11, 9, 19, 0);
 
-describe("soldi sul conto scritti a ciclo iniziato", () => {
+describe("risparmi scritti a ciclo iniziato", () => {
   const liq = { cents: 140000, date: "2026-12-01", at: 1000 };
-  const before = [tx("a", "2026-11-30", 5000, "carburante", "expense", "", 500)];
 
-  test("le spese e le entrate registrate dopo fanno cambiare la liquidità totale", () => {
-    const after = [...before, tx("b", "2026-12-05", 20000, "svago", "expense", "", 2000), tx("c", "2026-12-06", 3000, "lavoro", "income", "", 2100)];
-    for (const [list, expected] of [[before, 140000], [after, 140000 - 20000 + 3000]]) {
-      const d = base(list, liq);
-      const a = anchorLiquidity(d);
-      assert.equal(a.cycleStart, "2026-11-28");
-      const fin = computeFinancials(d, NOW);
-      const l = savingsLedger(a, [], [], 50000, 3);
-      assert.equal(totalLiquidity(l, fin, a, []).totalCents, expected);
-    }
-  });
-
-  test("la spesa dello stesso giorno registrata prima di scrivere la cifra non si conta due volte", () => {
-    const sameDay = [tx("d", "2026-12-01", 4000, "svago", "expense", "", 900)];
-    const d = base(sameDay, liq);
+  test("restano a fondo e Cassa; il mese conta per intero con spese ed entrate vere", () => {
+    const list = [tx("a", "2026-11-30", 5000, "carburante"), tx("b", "2026-12-05", 20000, "svago"), tx("c", "2026-12-06", 3000, "lavoro", "income")];
+    const d = base(list, liq);
     const a = anchorLiquidity(d);
+    const fin = computeFinancials(d, NOW);
     const l = savingsLedger(a, [], [], 50000, 3);
-    assert.equal(totalLiquidity(l, computeFinancials(d, NOW), a, []).totalCents, 140000);
+    assert.equal(l.fundCents + l.cassaCents, 140000);
+    assert.equal(totalLiquidity(l, fin, a, []).totalCents, 140000 + 100000 - 5000 - 20000 + 3000);
   });
 
-  test("i soldi del ciclo di allora restano al ciclo e alla chiusura entra nella Cassa quello che ne è rimasto", () => {
-    const a = { ...liq, cents: 140000 - 95000, cycleStart: "2026-11-28", cycleRefCents: 95000 };
-    const snap = { startDate: "2026-11-28", endDate: "2026-12-27", balanceCents: 80000, monthlySavingCents: 0 };
-    const l = savingsLedger(a, [snap], [], 50000, 3);
-    assert.equal(l.contoCents, 140000 - 15000);
+  test("quando quel ciclo si chiude, i suoi risparmi entrano nella Cassa", () => {
+    const snap = { startDate: "2026-11-28", endDate: "2026-12-27", balanceCents: 30000, monthlySavingCents: 15000 };
+    const l = savingsLedger(liq, [snap], [], 50000, 3);
+    assert.equal(l.contoCents, 140000 + 45000);
+    assert.equal(l.pendingCents, 45000);
   });
 });
 
 describe("mese in corso oltre tutte le entrate", () => {
   test("il buco si copre subito con la Cassa, poi con il fondo; la liquidità totale scende di conseguenza", () => {
     const ledger = { fundCents: 100000, cassaCents: 20000, investedCents: 0 };
-    const fin = { cycle: { startStr: "2026-11-28" }, baseIncome: 100000, extraIncomeCents: 0, variableExpensesCents: 150000, fixedPostedCents: 0, monthlyGoalsCents: 0 };
+    const fin = { cycle: { startStr: "2026-11-28", endStr: "2026-12-27" }, baseIncome: 100000, extraIncomeCents: 0, variableExpensesCents: 150000, fixedPostedCents: 0, monthlyGoalsCents: 0 };
     const t = totalLiquidity(ledger, fin, { cents: 120000, date: "2026-11-01" }, []);
     assert.deepEqual(t.cover, { fromCassaCents: 20000, fromFundCents: 30000 });
     assert.deepEqual(t.parts.map((p) => p.cents), [70000, 0, 0]);
@@ -55,7 +44,7 @@ describe("mese in corso oltre tutte le entrate", () => {
 
   test("finché il risparmio del mese regge, Cassa e fondo non cambiano", () => {
     const ledger = { fundCents: 100000, cassaCents: 20000, investedCents: 0 };
-    const fin = { cycle: { startStr: "2026-11-28" }, baseIncome: 100000, extraIncomeCents: 0, variableExpensesCents: 90000, fixedPostedCents: 0, monthlyGoalsCents: 0 };
+    const fin = { cycle: { startStr: "2026-11-28", endStr: "2026-12-27" }, baseIncome: 100000, extraIncomeCents: 0, variableExpensesCents: 90000, fixedPostedCents: 0, monthlyGoalsCents: 0 };
     const t = totalLiquidity(ledger, fin, { cents: 120000, date: "2026-11-01" }, []);
     assert.deepEqual(t.cover, { fromCassaCents: 0, fromFundCents: 0 });
     assert.equal(t.totalCents, 130000);

@@ -78,13 +78,14 @@ describe("fondo di emergenza", () => {
 });
 
 describe("soldi sul conto", () => {
-  test("scritti una volta, poi crescono con risparmio tenuto e avanzi dei cicli chiusi dopo", () => {
+  test("scritti una volta, poi crescono con risparmio tenuto e avanzi dei cicli che si chiudono dopo", () => {
     const withSaving = SNAPS.map((x) => ({ ...x, monthlySavingCents: 20000 }));
     assert.equal(estimateLiquidity(null, withSaving), null);
     const e = estimateLiquidity({ cents: 500000, date: "2026-09-20" }, withSaving);
-    assert.equal(e.cycles, 2);
-    assert.equal(e.addedCents, (-15000 + 20000) + (45000 + 20000));
-    assert.equal(e.cents, 570000);
+    /* conta anche il ciclo non ancora chiuso il giorno in cui sono stati scritti */
+    assert.equal(e.cycles, 3);
+    assert.equal(e.addedCents, (15000 + 20000) + (-15000 + 20000) + (45000 + 20000));
+    assert.equal(e.cents, 605000);
     assert.equal(estimateLiquidity({ cents: 1000, date: "2026-08-01" }, [{ ...SNAPS[1], monthlySavingCents: 0 }]).cents, 0);
   });
 

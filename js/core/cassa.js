@@ -17,12 +17,9 @@
 export const movesAfter = (liquidity, moves) => (moves || []).filter((m) => m && (m.date > liquidity.date
   || (m.date === liquidity.date && (m.at || 0) >= (liquidity.at || 0))));
 
-/** Il ciclo in corso quando sono stati scritti i soldi sul conto: i suoi soldi sono stati tolti dalla cifra e contano per intero. */
-export const isAnchor = (s, liquidity) => Number.isFinite(liquidity.cycleRefCents) && s.startDate === liquidity.cycleStart;
-
-/** Cicli chiusi che contano dopo i soldi scritti: quelli iniziati dopo e, se c'è, quello in corso quando sono stati scritti. */
+/** Cicli chiusi che contano dopo i risparmi scritti: quelli non ancora chiusi quel giorno. */
 export const closedFrom = (snapshots, liquidity) => [...(snapshots || [])]
-  .filter((s) => s && s.endDate && (s.startDate >= liquidity.date || (Number.isFinite(liquidity.cycleRefCents) && s.startDate === liquidity.cycleStart)))
+  .filter((s) => s && s.endDate && s.endDate >= liquidity.date)
   .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
 /** Quello che un ciclo chiuso ha lasciato sul conto: risparmio mensile tenuto + avanzo (negativo se in rosso). */
@@ -52,7 +49,7 @@ export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targ
 
   /* eventi in ordine di data: un ciclo chiuso conta il giorno dopo la sua fine (quando arriva lo stipendio) */
   const events = [
-    ...closedFrom(snapshots, liquidity).map((s) => ({ date: s.endDate, order: 0, snap: s, partial: isAnchor(s, liquidity) })),
+    ...closedFrom(snapshots, liquidity).map((s) => ({ date: s.endDate, order: 0, snap: s })),
     ...movesAfter(liquidity, moves).map((m) => ({ date: m.date, order: 1, move: m }))
   ].sort((a, b) => a.date.localeCompare(b.date) || a.order - b.order);
 
