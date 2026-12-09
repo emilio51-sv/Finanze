@@ -71,11 +71,9 @@ function historyRow(h) {
 export function renderCassa() {
   const body = $("#cassa-body");
   const n = numbers();
-  if (!n) {
-    body.innerHTML = `<div class="ef-empty"><p>Scrivi una volta quanto hai sul conto: da lì l'app divide fondo di emergenza e Cassa, e la aggiorna a ogni stipendio.</p>`
-      + `<button type="button" class="btn btn-soft btn-block" data-ef-liq>Scrivi quanto hai sul conto</button></div>`;
-    return;
-  }
+  /* senza soldi sul conto la richiesta sta solo nella card della liquidità, qui sopra */
+  $("#sub-cassa").classList.toggle("hidden", !n);
+  if (!n) { body.innerHTML = ""; return; }
   const { ledger, fin } = n;
   const ai = Boolean(readAiAccess());
   let due = "";
@@ -98,9 +96,6 @@ export function renderCassa() {
   }
   const rows = ledger.history.slice(-4).reverse().map(historyRow).join("");
   body.innerHTML = `
-    <p class="cs-big money">${whole(ledger.cassaCents)}</p>
-    <p class="cs-sub">liquidi nella Cassa · liquidità totale <span class="money">${whole(ledger.contoCents)}</span></p>
-    ${ledger.cover.fromCassaCents ? `<p class="goal-plan ef-path" data-s="warn">${STATE_ICONS.warn}<span>Questo mese le spese hanno superato tutte le entrate: <b class="money">${whole(ledger.cover.fromCassaCents)}</b> sono presi dalla Cassa.</span></p>` : ""}
     ${due}
     <button type="button" class="btn btn-block cs-spend" data-cs-spend>Spesa dai risparmi</button>
     ${rows ? `<h3 class="cs-h">Ultimi movimenti della Cassa</h3><ul class="cs-list">${rows}</ul>` : ""}
@@ -134,7 +129,8 @@ export function renderFondo() {
   const body = $("#ef-body");
   const n = numbers();
   $("#btn-open-fondo").classList.toggle("hidden", !n || !n.fund);
-  if (!n) { body.innerHTML = `<p class="ef-empty">Si calcola dai soldi sul conto: scrivili nella Cassa risparmi qui sopra.</p>`; return; }
+  $("#sub-fondo").classList.toggle("hidden", !n);
+  if (!n) { body.innerHTML = ""; return; }
   const { fund, ledger, living, fin } = n;
   if (!fund) {
     body.innerHTML = `<p class="ef-empty">Registra lo stipendio e le spese fisse per sapere quanti mesi copre.</p>`;
@@ -149,14 +145,12 @@ export function renderFondo() {
     </div>
     ${bar(fund)}
     <dl class="ef-rows">
-      <div><dt>Nel fondo</dt><dd class="money">${whole(ledger.fundCents)}</dd></div>
       <div><dt>Obiettivo<small>${fund.targetMonths} mesi di spese</small></dt><dd class="money">${whole(ledger.targetCents)}</dd></div>
       ${fund.reached ? "" : `<div class="ef-miss"><dt>Manca</dt><dd class="money">${whole(ledger.missingCents)}</dd></div>`}
     </dl>
     ${ledger.cover.fromFundCents ? `<p class="goal-plan ef-path" data-s="warn">${STATE_ICONS.warn}<span>Questo mese le spese hanno superato tutte le entrate: <b class="money">${whole(ledger.cover.fromFundCents)}</b> sono presi dal fondo. Tornano solo se dividi nel fondo i prossimi risparmi.</span></p>` : ""}
     ${pathLine(n)}
-    <p class="ef-foot">Un mese tipo costa <b class="money">${whole(living.cents)}</b>: ${whole(fin.monthlyFixedCents || 0)} di spese fisse e ${whole(Math.max(0, variable))} di variabili (${avg}). Il fondo si riempie con i risparmi che dividi dalla Cassa.</p>
-    <button type="button" class="sv-link" data-ef-liq>Correggi il fondo e i soldi sul conto</button>`;
+    <p class="ef-foot">Un mese tipo costa <b class="money">${whole(living.cents)}</b>: ${whole(fin.monthlyFixedCents || 0)} di spese fisse e ${whole(Math.max(0, variable))} di variabili (${avg}). Il fondo si riempie con i risparmi che dividi dalla Cassa.</p>`;
 }
 
 /* ================= FOGLIO: DIVIDI I RISPARMI ================= */

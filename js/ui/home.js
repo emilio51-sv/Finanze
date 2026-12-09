@@ -181,7 +181,6 @@ export function renderHome() {
   renderForecast(fin, fc);
 
   $("#val-sum-entrate").textContent = formatValuta(fin.baseIncome + fin.extraIncomeCents);
-  $("#val-risparmi-accantonati").textContent = formatValuta(fin.risparmiCents);
   const debt = $("#val-debito-precedente");
   debt.textContent = fin.debitoCents > 0 ? `−${formatValuta(fin.debitoCents)}` : formatValuta(0);
   debt.className = `money ${fin.debitoCents > 0 ? "neg-txt" : "muted"}`;

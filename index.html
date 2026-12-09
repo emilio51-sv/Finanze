@@ -233,16 +233,17 @@
       <!-- ================= PIANO (spese fisse e PAC) ================= -->
       <section id="view-fisse" class="view hidden" aria-label="Piano">
         <h1 class="title-l">Piano</h1>
-        <p class="page-sub">Le regole del budget: dallo stipendio escono spese fisse, risparmio e obiettivi, il resto è la quota di ogni giorno.</p>
-        <article class="glass card lq-card" id="sub-liquidita" aria-labelledby="lq-title">
-          <div class="card-h"><h2 id="lq-title">Liquidità totale</h2><button type="button" class="link-btn" id="btn-lq-fix">Correggi</button></div>
-          <div id="lq-body"></div>
-        </article>
+        <div class="seg plan-seg" role="radiogroup" aria-label="Cosa vuoi vedere" style="--n:2">
+          <label><input type="radio" name="plan-part" value="mese" checked><span>Il mese</span></label>
+          <label><input type="radio" name="plan-part" value="risparmi"><span>I risparmi</span></label>
+        </div>
 
-        <article class="glass card" id="plan-summary" style="margin-top:12px"></article>
+        <div class="plan-part" id="plan-mese">
+        <p class="page-sub">Dove va lo stipendio: spese fisse, risparmio e obiettivi escono subito, il resto è per ogni giorno.</p>
+        <article class="glass card" id="plan-summary" aria-label="Come si divide lo stipendio"></article>
 
-        <article class="glass card" id="sub-stipendio" style="margin-top:12px">
-          <div class="card-h"><h2>Stipendio e ciclo</h2></div>
+        <details class="glass card stip-card" id="sub-stipendio" style="margin-top:12px">
+          <summary class="stip-sum"><span class="setting-copy"><b>Stipendio e ciclo</b><small id="stip-sum-sub">Registra lo stipendio quando arriva</small></span><span class="link-btn stip-open" aria-hidden="true">Registra</span></summary>
           <div class="grid-2" style="margin-top:10px">
             <div class="field"><label class="label" for="cfg-salary-date">Data stipendio</label><input type="date" id="cfg-salary-date"></div>
             <div class="field"><label class="label" for="cfg-cycle-salary">Importo (€)</label><input type="text" id="cfg-cycle-salary" inputmode="decimal" placeholder="1800" autocomplete="off"></div>
@@ -251,42 +252,20 @@
           <p class="closed-note hidden" id="salary-closed-note" aria-live="polite"></p>
           <p class="muted" style="font-size:13px;margin-top:6px;line-height:1.5">Registra ogni accredito con la sua data e il suo importo. Il ciclo si chiude quando registri lo stipendio successivo: l’avanzo passa ai risparmi e il disavanzo viene riportato.</p>
           <button type="button" class="btn btn-primary btn-block" id="btn-save-settings" style="margin-top:14px">Salva stipendio</button>
-        </article>
-
-        <article class="glass card" id="sub-risparmio" style="margin-top:12px">
-          <div class="card-h"><h2>Risparmio mensile</h2><button type="button" class="link-btn" id="btn-open-saving">Modifica</button></div>
-          <p class="card-note">Una cifra fissa messa da parte a ogni stipendio, prima di calcolare quanto puoi spendere.</p>
-          <div class="saving-big money" id="saving-amount">0,00 €</div>
-          <p class="card-note" id="saving-detail"></p>
-          <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Risparmi accantonati · avanzi dei cicli conclusi</span><b class="money" id="val-risparmi-accantonati">0,00 €</b></div></div>
-        </article>
-
-        <article class="glass card cassa-card" id="sub-cassa" style="margin-top:12px" aria-labelledby="cassa-title">
-          <div class="card-h"><h2 id="cassa-title">Cassa risparmi</h2></div>
-          <p class="card-note">Qui arrivano i risparmi di ogni ciclo chiuso: risparmio mensile più avanzo. Ogni mese decidi quanto mettere nel fondo, quanto tenere liquido e quanto investire.</p>
-          <div id="cassa-body"></div>
-        </article>
-
-        <article class="glass card ef-card" id="sub-fondo" style="margin-top:12px" aria-labelledby="ef-title">
-          <div class="card-h"><h2 id="ef-title">Fondo di emergenza</h2><button type="button" class="link-btn" id="btn-open-fondo">Obiettivo</button></div>
-          <p class="card-note">I soldi per vivere qualche mese senza stipendio, se succede un imprevisto. Stanno sul conto, pronti da usare.</p>
-          <div id="ef-body"></div>
-        </article>
+        </details>
 
         <article class="glass card" id="sub-fisse" style="margin-top:12px">
           <div class="card-h"><h2>Spese fisse</h2><button type="button" class="link-btn" id="btn-open-recurring-modal">Aggiungi</button></div>
-          <p class="card-note">Rate, abbonamenti e spese annuali, accantonati a quote mensili.</p>
+          <p class="card-note">Rate, abbonamenti e spese annuali. Le annuali si accantonano un po' ogni mese.</p>
           <div id="recurring-list"></div>
           <div id="recurring-empty" class="empty hidden"><b>Nessuna spesa fissa</b>Aggiungi affitto, rate o abbonamenti.</div>
-          <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Totale mensile accantonato</span><b class="money" id="recurring-total">0,00 €</b></div></div>
         </article>
 
         <article class="glass card" id="sub-pac" style="margin-top:12px">
           <div class="card-h"><h2>PAC e obiettivi</h2><button type="button" class="link-btn" id="btn-open-goal-modal">Aggiungi</button></div>
-          <p class="card-note">Traguardi con una cifra e una data. La quota si aggiunge al risparmio mensile, oppure ne fa parte se lo scegli.</p>
+          <p class="card-note">Traguardi con una cifra e una data. La quota esce a ogni stipendio, a parte o dentro il risparmio mensile.</p>
           <div id="goals-list"></div>
           <div id="goals-empty" class="empty hidden"><b>Nessun piano</b>Aggiungi un piano per proteggere una quota ogni mese.</div>
-          <div class="sum-pair" style="grid-template-columns:1fr"><div><span>Quote a ciclo degli obiettivi</span><b class="money" id="goals-total">0,00 €</b></div></div>
         </article>
 
         <article class="glass card" id="sub-limiti" style="margin-top:12px">
@@ -294,6 +273,27 @@
           <p class="card-note">Facoltativi: un tetto di spesa per ciclo, con un avviso all’80% e al superamento.</p>
           <div id="limits-list"></div>
         </article>
+        </div>
+
+        <div class="plan-part" id="plan-risparmi" hidden>
+        <p class="page-sub">Quanto hai da parte adesso, com'è diviso e cosa puoi farci.</p>
+        <article class="glass card lq-card" id="sub-liquidita" aria-labelledby="lq-title">
+          <div class="card-h"><h2 id="lq-title">Liquidità totale</h2><button type="button" class="link-btn" id="btn-lq-fix">Correggi</button></div>
+          <div id="lq-body"></div>
+        </article>
+
+        <article class="glass card ef-card" id="sub-fondo" style="margin-top:12px" aria-labelledby="ef-title">
+          <div class="card-h"><h2 id="ef-title">Fondo di emergenza</h2><button type="button" class="link-btn" id="btn-open-fondo">Obiettivo</button></div>
+          <p class="card-note">I soldi per vivere qualche mese senza stipendio. Stanno sul conto, pronti da usare.</p>
+          <div id="ef-body"></div>
+        </article>
+
+        <article class="glass card cassa-card" id="sub-cassa" style="margin-top:12px" aria-labelledby="cassa-title">
+          <div class="card-h"><h2 id="cassa-title">Cassa risparmi</h2></div>
+          <p class="card-note">Qui arrivano i risparmi di ogni ciclo chiuso. Tu decidi quanto va nel fondo, quanto resta liquido e quanto investire.</p>
+          <div id="cassa-body"></div>
+        </article>
+        </div>
       </section>
 
       <!-- ================= MENU ================= -->

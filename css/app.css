@@ -1255,3 +1255,31 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .lq-after { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--field); font-size: calc(14.5px * var(--ts)); }
 .lq-after small { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 1px; }
 .lq-after b { font-size: calc(17px * var(--ts)); font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
+
+/* ================= PIANO: due parti, "Il mese" e "I risparmi" ================= */
+.plan-seg { margin: 10px 0 14px; }
+.plan-part[hidden] { display: none; }
+.plan-eyebrow { margin: 0 0 2px; }
+button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-top: .5px solid var(--line); padding: 0; }
+#plan-summary [role="listitem"]:first-child > .plan-go, #plan-summary [role="listitem"]:first-child.plan-row { border-top: 0; }
+.plan-go .chev { color: var(--ink3); font-size: calc(20px * var(--ts)); margin-left: -4px; }
+.plan-go:active { transform: scale(.98); transition: transform .18s var(--spring); }
+@media (hover: hover) { .plan-go:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); } }
+.plan-go .item-amt.muted { color: var(--ink); font-weight: var(--w-ui); }
+.plan-result { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 6px; padding-top: 14px; border-top: .5px solid var(--line); }
+.plan-result span { display: grid; font-size: calc(15px * var(--ts)); font-weight: var(--w-ui); }
+.plan-result small { font-size: calc(13px * var(--ts)); color: var(--ink3); font-weight: var(--w-text); }
+.plan-result b { font-size: calc(30px * var(--ts)); font-weight: var(--num); letter-spacing: -.035em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.stip-card { padding-top: 6px; padding-bottom: 6px; }
+.stip-card[open] { padding-bottom: 16px; }
+.stip-sum { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; cursor: pointer; }
+.stip-sum::-webkit-details-marker { display: none; }
+.stip-sum .setting-copy { display: grid; }
+.stip-sum b { font-size: calc(17px * var(--ts)); font-weight: var(--w-head); }
+.stip-sum small { font-size: calc(13px * var(--ts)); color: var(--ink3); }
+.stip-open { margin: 0; display: inline-flex; align-items: center; white-space: nowrap; }
+.stip-card[open] .stip-open { visibility: hidden; }
+.stip-sum:focus-visible { outline: 2.5px solid var(--acc-t); outline-offset: 3px; border-radius: 12px; }
+.lq-out { margin-top: 12px; }
+#plan-summary .plan-go { border-top: .5px solid var(--line); }
+#plan-summary [role="listitem"]:first-child > .plan-go { border-top: 0; }

@@ -46,9 +46,9 @@ export function renderLiquidita() {
   const rows = t.parts.map((p, i) => `<div data-k="${p.key}"><dt><i aria-hidden="true"></i><span>${LABELS[p.key][0]}<small>${sub(p.key)}</small></span></dt>`
     + `<dd><b class="money">${whole(p.cents)}</b><small>${pct(shares[i])}</small></dd></div>`).join("");
   const out = [
-    t.excluded.goalsCents ? `<div><dt>PAC e obiettivi<small>già accantonati</small></dt><dd class="money">${whole(t.excluded.goalsCents)}</dd></div>` : "",
-    t.excluded.investedCents ? `<div><dt>Investiti dalla Cassa<small>usciti dal conto</small></dt><dd class="money">${whole(t.excluded.investedCents)}</dd></div>` : ""
-  ].join("");
+    t.excluded.goalsCents ? `PAC e obiettivi <span class="money">${whole(t.excluded.goalsCents)}</span>` : "",
+    t.excluded.investedCents ? `investiti dalla Cassa <span class="money">${whole(t.excluded.investedCents)}</span>` : ""
+  ].filter(Boolean).join(", ");
   const liq = data.settings.liquidity;
   body.innerHTML = `
     <p class="lq-big money">${whole(t.totalCents)}</p>
@@ -56,8 +56,8 @@ export function renderLiquidita() {
     ${planned ? `<p class="lq-after"><span>Dopo le spese previste<small>${whole(planned)} di spese fisse ancora da addebitare entro il ${shortDate(fin.cycle.end)}</small></span><b class="money">${whole(t.totalCents - planned)}</b></p>` : ""}
     <div class="lq-bar" role="img" aria-label="${label}">${bar}</div>
     <dl class="lq-rows">${rows}</dl>
-    ${out ? `<h3 class="cs-h">Non contati nella liquidità</h3><dl class="ef-rows lq-out">${out}</dl>` : ""}
-    <p class="ef-foot">Parte da <span class="money">${whole(liq.cents)}</span> scritti il ${shortDate(parseLocalDateString(liq.date))} e si aggiorna a ogni stipendio${t.cycleIncluded ? ", e segue ogni spesa ed entrata del mese" : "; lo stipendio di questo ciclo è già dentro quella cifra"}. Se non torna con la banca, correggila.</p>`;
+    ${out ? `<p class="ef-foot lq-out">Non contati, perché non sono pronti da usare: ${out}.</p>` : ""}
+    <p class="ef-foot">Stima: parte dai <span class="money">${whole(liq.cents)}</span> che hai scritto il ${shortDate(parseLocalDateString(liq.date))} e segue stipendi, spese ed entrate. Se non torna con la banca, tocca Correggi.</p>`;
 }
 
 export function initLiquidita() {

@@ -3,7 +3,7 @@ import { $, $$, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
 import { ICONS, INCOME_COLOR } from "./icons.js";
 import { formatValuta } from "../core/money.js";
-import { computeFinancials, getMonthlyFixedCents, getSavingSplit, SAVING_LATE_DAYS } from "../core/budget.js";
+import { computeFinancials, getSavingSplit, SAVING_LATE_DAYS } from "../core/budget.js";
 import { openSheet, closeAllModals } from "./sheets.js";
 import { centsToInput } from "../core/money.js";
 import { parseAmountInput } from "../data/validate.js";
@@ -15,41 +15,42 @@ import { renderLiquidita } from "./liquidita.js";
 
 const CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>`;
 
-function planRow(icon, color, title, sub, amount, cls = "") {
-  return `<div class="item" style="--c:${color};cursor:default" role="listitem"><span class="ic">${icon}</span><span class="item-meta"><span class="item-title">${title}</span><span class="item-sub">${sub}</span></span><span class="item-amt money ${cls}">${amount}</span></div>`;
+function planRow(icon, color, title, sub, amount, cls = "", go = "", id = "") {
+  const inner = `<span class="ic">${icon}</span><span class="item-meta"><span class="item-title">${title}</span><span class="item-sub">${sub}</span></span><span class="item-amt money ${cls}">${amount}</span>`;
+  if (!go) return `<div class="item plan-row" style="--c:${color};cursor:default" role="listitem">${inner}</div>`;
+  return `<div role="listitem"${id ? ` id="${id}"` : ""}><button type="button" class="item plan-row plan-go" style="--c:${color}" data-plan="${go}">${inner}<span class="chev" aria-hidden="true">›</span></button></div>`;
+}
+
+/** Riga del risparmio mensile nel riepilogo: la cifra, i dettagli e il tocco per cambiarla. */
+function savingRow(fin) {
+  const data = ctx.store.data;
+  const set = data.settings.monthlySavingCents || 0;
+  const s = getSavingSplit(data);
+  const funded = (data.goals || []).filter((g) => g.fromSaving);
+  const pending = data.settings.pendingSaving;
+  const parts = [];
+  if (pending) parts.push(`dal prossimo ciclo ${pending.cents ? formatValuta(pending.cents) : "nessuno"}`);
+  if (s.exceedsCents) parts.push(`<span class="neg-txt">gli obiettivi collegati chiedono ${formatValuta(s.exceedsCents)} in più</span>`);
+  else if (funded.length) parts.push(`dentro: ${funded.map((g) => escapeHtml(g.name)).join(", ")}`);
+  if (!set && !funded.length) {
+    return planRow(ICONS.saving || ICONS.goal, "#10B981", "Risparmio mensile", parts.join(" · ") || "non impostato: tocca per scegliere una cifra", "Imposta", "muted", "saving", "sub-risparmio");
+  }
+  return planRow(ICONS.saving || ICONS.goal, "#10B981", "Risparmio mensile", parts.join(" · ") || "va nella Cassa risparmi a fine ciclo", `−${formatValuta(fin.monthlySavingCents)}`, "", "saving", "sub-risparmio");
 }
 
 function renderPlanSummary() {
   const fin = computeFinancials(ctx.store.data, new Date());
   const inflow = fin.baseIncome + fin.extraIncomeCents;
   const rows = [
-    planRow(ICONS.income, INCOME_COLOR, "Entrate del ciclo", fin.extraIncomeCents ? "stipendio ed entrate extra" : "stipendio", `+${formatValuta(inflow)}`, "pos"),
+    planRow(ICONS.income, INCOME_COLOR, "Entrate del ciclo", fin.extraIncomeCents ? "stipendio ed entrate extra" : "stipendio", `+${formatValuta(inflow)}`, "pos", "stipendio"),
     fin.debitoCents ? planRow(ICONS.varie, "#8E8E93", "Debito riportato", "dal ciclo precedente", `−${formatValuta(fin.debitoCents)}`) : "",
-    planRow(ICONS.auto, "#3B82F6", "Spese fisse", "quote mensili", `−${formatValuta(fin.monthlyFixedCents)}`),
-    fin.monthlySavingCents ? planRow(ICONS.saving || ICONS.goal, "#10B981", "Risparmio mensile", "messo da parte a ogni stipendio", `−${formatValuta(fin.monthlySavingCents)}`) : "",
-    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#06B6D4", "Obiettivi e PAC", "messi da parte a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`) : "",
-    planRow(CLOCK, "var(--acc)", "Per le spese di ogni giorno", `diviso sui ${fin.totalDays} giorni del ciclo`, formatValuta(fin.budgetVariabilePianificato))
+    planRow(ICONS.auto, "#3B82F6", "Spese fisse", "quote mensili", `−${formatValuta(fin.monthlyFixedCents)}`, "", "fisse"),
+    savingRow(fin),
+    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#06B6D4", "PAC e obiettivi", "messi da parte a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`, "", "pac") : ""
   ];
   const el = $("#plan-summary");
-  el.innerHTML = `<div role="list" aria-label="Come si divide lo stipendio">${rows.join("")}</div>`;
-}
-
-function renderSaving() {
-  const data = ctx.store.data;
-  const set = data.settings.monthlySavingCents || 0;
-  const s = getSavingSplit(data);
-  const funded = (data.goals || []).filter((g) => g.fromSaving);
-  $("#saving-amount").textContent = set ? formatValuta(set) : "Non impostato";
-  $("#saving-amount").classList.toggle("is-empty", !set);
-  $("#btn-open-saving").textContent = set ? "Modifica" : "Imposta";
-  const parts = [];
-  if (funded.length) parts.push(`Ne fanno parte: ${funded.map((g) => `${escapeHtml(g.name)} (${formatValuta(g.monthlyCents)})`).join(", ")}.`);
-  if (s.exceedsCents) parts.push(`<span class="neg-txt">Gli obiettivi collegati chiedono ${formatValuta(s.exceedsCents)} in più: si accantonano ${formatValuta(s.savingCents)}.</span>`);
-  else if (set && funded.length) parts.push(`Restano liberi ${formatValuta(s.freeSavingCents)}.`);
-  if (!set && !funded.length && !data.settings.pendingSaving) parts.push("Imposta una cifra e la quota di ogni giorno si abbassa di conseguenza.");
-  const pending = data.settings.pendingSaving;
-  if (pending) parts.push(`<b>Dal prossimo ciclo: ${pending.cents ? formatValuta(pending.cents) : "nessun risparmio"}.</b>`);
-  $("#saving-detail").innerHTML = parts.join(" ");
+  el.innerHTML = `<p class="eyebrow plan-eyebrow">Come si divide lo stipendio</p><div role="list">${rows.join("")}</div>`
+    + `<div class="plan-result"><span>Per le spese di ogni giorno<small>diviso sui ${fin.totalDays} giorni del ciclo</small></span><b class="money">${formatValuta(fin.budgetVariabilePianificato)}</b></div>`;
 }
 
 const savingWhen = () => document.querySelector('input[name="saving-when"]:checked').value;
@@ -110,7 +111,6 @@ export function renderFisseView() {
   const { store } = ctx;
   renderPlanSummary();
   renderSalary();
-  renderSaving();
   renderLiquidita();
   renderCassa();
   renderFondo();
@@ -119,26 +119,44 @@ export function renderFisseView() {
   const recs = store.data.recurring || [];
   $("#recurring-empty").classList.toggle("hidden", recs.length > 0);
   recs.forEach((r) => recList.appendChild(recurringElement(r)));
-  $("#recurring-total").textContent = formatValuta(getMonthlyFixedCents(store.data));
 
   const list = $("#goals-list");
   list.innerHTML = "";
   const goals = store.data.goals || [];
   $("#goals-empty").classList.toggle("hidden", goals.length > 0);
   goals.forEach((g) => list.appendChild(goalElement(g)));
-  $("#goals-total").textContent = formatValuta(goals.reduce((a, g) => a + (g.monthlyCents || 0), 0));
   $("#sub-limiti").classList.toggle("hidden", Boolean(store.data.settings.quickMode));
   renderLimits();
 }
 
-/** Porta in vista una sezione del Piano (spese fisse o PAC). */
+/** Mostra una delle due parti del Piano: "mese" (lo stipendio e le sue regole) o "risparmi" (i soldi da parte). */
+export function setPlanPart(part) {
+  const input = document.querySelector(`input[name="plan-part"][value="${part}"]`);
+  if (input) input.checked = true;
+  $("#plan-mese").hidden = part !== "mese";
+  $("#plan-risparmi").hidden = part !== "risparmi";
+}
+
+/** Porta in vista una sezione del Piano, aprendo la parte che la contiene. */
 export function showSub(id) {
   const el = $(`#${id}`);
-  if (el) setTimeout(() => el.scrollIntoView({ block: "start", behavior: "smooth" }), 60);
+  if (!el) return;
+  setPlanPart(el.closest("#plan-risparmi") ? "risparmi" : "mese");
+  if (el.tagName === "DETAILS") el.open = true;
+  setTimeout(() => el.scrollIntoView({ block: "start", behavior: "smooth" }), 60);
 }
 
 export function initFisse() {
-  $("#btn-open-saving").addEventListener("click", openSaving);
+  document.querySelectorAll('input[name="plan-part"]').forEach((r) => r.addEventListener("change", () => {
+    setPlanPart(r.value);
+    window.scrollTo({ top: 0 });
+  }));
+  $("#plan-summary").addEventListener("click", (e) => {
+    const go = e.target.closest("[data-plan]");
+    if (!go) return;
+    if (go.dataset.plan === "saving") openSaving();
+    else showSub({ stipendio: "sub-stipendio", fisse: "sub-fisse", pac: "sub-pac" }[go.dataset.plan]);
+  });
   $("#form-saving").addEventListener("submit", saveSaving);
   $("#saving-input").addEventListener("input", savingHint);
   document.querySelectorAll('input[name="saving-when"]').forEach((r) => r.addEventListener("change", savingHint));
