@@ -7,7 +7,7 @@
  * i totali per categoria degli ultimi 3 e i movimenti del ciclo in corso e di quello prima.
  * Niente foto, niente impostazioni, niente iscrizioni push.
  */
-import { anchorLiquidity } from "./liquidita.js";
+import { anchorLiquidity, totalLiquidity } from "./liquidita.js";
 import { computeFinancials, computeTodayQuota, transactionsBetween } from "./budget.js";
 import { toLocalDateString, isDateString } from "./dates.js";
 import { savingsLedger } from "./cassa.js";
@@ -48,8 +48,11 @@ export function buildAiContext(data, now) {
   const liq = estimateLiquidity(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves);
   const living = monthlyLivingCostCents(data.cycleSnapshots, fin);
   const fundTarget = data.settings?.emergencyMonths || 3;
-  const fund = liq ? emergencyFund(liq.cents, living.cents, fundTarget) : null;
-  const ledger = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves, living.cents, fundTarget);
+  const anchor = anchorLiquidity(data);
+  const ledger = savingsLedger(anchor, data.cycleSnapshots, data.savingsMoves, living.cents, fundTarget);
+  /* soldi sul conto adesso: fondo, Cassa e il netto del mese in corso */
+  const tot = totalLiquidity(ledger, fin, anchor, data.goals);
+  const fund = tot ? emergencyFund(tot.totalCents, living.cents, fundTarget) : null;
   const rate = savingRateSummary(data.cycleSnapshots, fin);
 
   /* movimenti del ciclo in corso e di quello prima, i più recenti per primi: per i cicli più vecchi bastano i totali */
@@ -88,15 +91,15 @@ export function buildAiContext(data, now) {
       ...(g.targetCents ? { traguardo: euro(g.targetCents) } : {}), ...(g.deadline ? { scadenza: g.deadline } : {})
     })),
     risparmi_accantonati: euro(fin.risparmiCents),
-    conto: liq ? euro(liq.cents) : null,
+    conto: tot ? euro(tot.totalCents) : null,
     spesa_mensile_tipo: euro(living.cents),
     spesa_mensile_tipo_fisse: euro(fin.monthlyFixedCents),
     spesa_mensile_tipo_variabili: euro(living.cents - (fin.monthlyFixedCents || 0)),
     mesi_coperti: fund ? Math.round(fund.months * 10) / 10 : null,
     fondo_emergenza_obiettivo_mesi: fundTarget,
-    fondo_emergenza_nel_fondo: ledger ? euro(ledger.fundCents) : null,
-    fondo_emergenza_mancante: ledger ? euro(ledger.missingCents) : null,
-    cassa_risparmi: ledger ? euro(ledger.cassaCents) : null,
+    fondo_emergenza_nel_fondo: tot ? euro(tot.parts[0].cents) : null,
+    fondo_emergenza_mancante: tot ? euro(Math.max(0, ledger.targetCents - tot.parts[0].cents)) : null,
+    cassa_risparmi: tot ? euro(tot.parts[1].cents) : null,
     da_destinare: ledger && ledger.pendingCents > 0
       ? { importo: euro(ledger.pendingCents), cicli: ledger.pending.map((p) => ({ mese: cycleMonthLabel(p.startDate), inizio: p.startDate, fine: p.endDate, importo: euro(p.savedCents) })) }
       : null,

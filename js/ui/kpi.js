@@ -52,11 +52,13 @@ function monthsLine(fin) {
     el.innerHTML = `<span>Per quanti mesi potresti vivere senza stipendio?<button type="button" class="sv-link" data-liq>Scrivi quanto hai sul conto</button></span>`;
     return;
   }
-  const fund = emergencyFund(liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
   const fix = `<button type="button" class="sv-link" data-liq>Correggi</button>`;
   const lg = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
+  const tot0 = totalLiquidity(lg, fin, anchorLiquidity(data), data.goals);
+  /* mesi coperti: tutti i soldi sul conto adesso, con le spese e le entrate di questo mese */
+  const fund = emergencyFund(tot0 ? tot0.totalCents : liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
   const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `${whole(lg.pendingCents)} di risparmi da dividere` : "Cassa risparmi e fondo"}</button>`;
-  const tot = totalLiquidity(lg, fin, anchorLiquidity(data), data.goals);
+  const tot = tot0;
   const lq = tot ? `<button type="button" class="sv-link" data-lq>Liquidità totale <span class="money">${whole(tot.totalCents)}</span></button>` : "";
   if (!fund) {
     el.innerHTML = `<span>Sul conto hai circa <b class="money">${whole(tot ? tot.totalCents : liq.cents)}</b>${lq}${fix}</span>`;

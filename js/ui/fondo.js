@@ -4,7 +4,7 @@
  * liquidi e investimento (da sola, con la proposta di base o con l'assistente) e può pagare
  * dai risparmi una spesa grossa. I numeri vengono da `core/cassa.js` e `core/kpi.js`: qui non si calcola.
  */
-import { anchorLiquidity } from "../core/liquidita.js";
+import { anchorLiquidity, totalLiquidity } from "../core/liquidita.js";
 import { $, shortDate, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
 import { STATE_ICONS } from "./icons.js";
@@ -38,7 +38,17 @@ function numbers() {
   if (!liq) return null;
   const living = monthlyLivingCostCents(data.cycleSnapshots, fin);
   const target = data.settings.emergencyMonths || EMERGENCY_MIN_MONTHS;
-  const ledger = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves, living.cents, target);
+  const anchor = anchorLiquidity(data);
+  const raw = savingsLedger(anchor, data.cycleSnapshots, data.savingsMoves, living.cents, target);
+  /* valori di adesso: se il mese in corso è andato oltre le entrate, Cassa e fondo coprono subito il buco */
+  const t = totalLiquidity(raw, fin, anchor, data.goals);
+  const fundNow = t.parts[0].cents;
+  const cassaNow = t.parts[1].cents;
+  const ledger = {
+    ...raw, fundCents: fundNow, cassaCents: cassaNow, contoCents: t.totalCents, cover: t.cover,
+    missingCents: Math.max(0, raw.targetCents - fundNow), full: raw.targetCents > 0 && fundNow >= raw.targetCents,
+    pendingCents: Math.min(raw.pendingCents, Math.max(0, cassaNow))
+  };
   const fund = living.cents > 0 ? emergencyFund(ledger.fundCents, living.cents, target) : null;
   const growth = monthlyGrowthCents(data.cycleSnapshots, fin.monthlySavingCents);
   return { fin, liq, living, ledger, fund, growth, target };
@@ -89,7 +99,8 @@ export function renderCassa() {
   const rows = ledger.history.slice(-4).reverse().map(historyRow).join("");
   body.innerHTML = `
     <p class="cs-big money">${whole(ledger.cassaCents)}</p>
-    <p class="cs-sub">liquidi nella Cassa · sul conto in tutto <span class="money">${whole(ledger.contoCents)}</span>, fondo compreso</p>
+    <p class="cs-sub">liquidi nella Cassa · liquidità totale <span class="money">${whole(ledger.contoCents)}</span></p>
+    ${ledger.cover.fromCassaCents ? `<p class="goal-plan ef-path" data-s="warn">${STATE_ICONS.warn}<span>Questo mese le spese hanno superato tutte le entrate: <b class="money">${whole(ledger.cover.fromCassaCents)}</b> sono presi dalla Cassa.</span></p>` : ""}
     ${due}
     <button type="button" class="btn btn-block cs-spend" data-cs-spend>Spesa dai risparmi</button>
     ${rows ? `<h3 class="cs-h">Ultimi movimenti della Cassa</h3><ul class="cs-list">${rows}</ul>` : ""}
@@ -142,6 +153,7 @@ export function renderFondo() {
       <div><dt>Obiettivo<small>${fund.targetMonths} mesi di spese</small></dt><dd class="money">${whole(ledger.targetCents)}</dd></div>
       ${fund.reached ? "" : `<div class="ef-miss"><dt>Manca</dt><dd class="money">${whole(ledger.missingCents)}</dd></div>`}
     </dl>
+    ${ledger.cover.fromFundCents ? `<p class="goal-plan ef-path" data-s="warn">${STATE_ICONS.warn}<span>Questo mese le spese hanno superato tutte le entrate: <b class="money">${whole(ledger.cover.fromFundCents)}</b> sono presi dal fondo. Tornano solo se dividi nel fondo i prossimi risparmi.</span></p>` : ""}
     ${pathLine(n)}
     <p class="ef-foot">Un mese tipo costa <b class="money">${whole(living.cents)}</b>: ${whole(fin.monthlyFixedCents || 0)} di spese fisse e ${whole(Math.max(0, variable))} di variabili (${avg}). Il fondo si riempie con i risparmi che dividi dalla Cassa.</p>
     <button type="button" class="sv-link" data-ef-liq>Correggi il fondo e i soldi sul conto</button>`;
@@ -230,7 +242,8 @@ function spesaHint() {
     return null;
   }
   const { ledger } = n;
-  if (a.cents > ledger.contoCents) { hint.textContent = `Sul conto ci sono circa ${whole(ledger.contoCents)}, fondo compreso: non bastano.`; $("#sc-save").disabled = true; return null; }
+  const saved = Math.max(0, ledger.fundCents) + Math.max(0, ledger.cassaCents);
+  if (a.cents > saved) { hint.textContent = `Fra Cassa e fondo ci sono circa ${whole(saved)}: non bastano.`; $("#sc-save").disabled = true; return null; }
   const fromFund = spendFromFund(ledger, a.cents);
   if (!fromFund) {
     hint.textContent = `Esce dalla Cassa: restano ${whole(ledger.cassaCents - a.cents)}. La quota di ogni giorno non cambia.`;
