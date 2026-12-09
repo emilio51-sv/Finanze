@@ -1435,3 +1435,11 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
 /* pulsante tenue: fondo pieno sotto la velatura della tinta, il testo tiene il contrasto anche sopra i riflessi */
 .btn-soft { background: linear-gradient(color-mix(in srgb, var(--acc) 14%, transparent), color-mix(in srgb, var(--acc) 14%, transparent)), rgb(var(--tint) / .7); }
 :root[data-theme="dark"] .btn-soft { background: linear-gradient(color-mix(in srgb, var(--acc) 16%, transparent), color-mix(in srgb, var(--acc) 16%, transparent)), rgb(16 16 18 / .86); }
+/* Testo grande (Dynamic Type): nessuna etichetta spezzata a metà */
+.hg-k { white-space: nowrap; }
+.big-text .hg-h { flex-wrap: wrap; row-gap: 0; }
+.big-text #plan-summary .plan-row { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ic meta chev" "ic amt chev"; column-gap: 12px; row-gap: 2px; align-items: center; }
+.big-text #plan-summary .plan-row > .ic { grid-area: ic; }
+.big-text #plan-summary .plan-row > .item-meta { grid-area: meta; }
+.big-text #plan-summary .plan-row > .item-amt { grid-area: amt; text-align: left; align-self: start; }
+.big-text #plan-summary .plan-row > .chev { grid-area: chev; }
