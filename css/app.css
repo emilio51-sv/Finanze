@@ -1362,3 +1362,6 @@ button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; b
 .tab-mark::before { background: linear-gradient(90deg, var(--metal-lo), var(--metal-hi), var(--metal-lo)) !important; height: 3px; }
 /* nella Home le icone di categoria diventano piastrine metalliche con il simbolo bianco */
 #view-oggi .ic, #view-oggi .cr-ic, :root[data-theme="dark"] #view-oggi .ic, :root[data-theme="dark"] #view-oggi .cr-ic { color: #fff !important; }
+/* Movimenti: la riga della spesa giornaliera non tocca la ricerca */
+#mov-cycle-chart { margin-top: 12px; }
+#mov-cycle-chart > .summary-link:last-child, #mov-cycle-chart > :last-child { margin-bottom: 0; }
