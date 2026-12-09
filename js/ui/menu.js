@@ -27,7 +27,8 @@ export function renderSalary() {
   $("#cfg-salary-cycle-label").textContent = lbl;
   $("#menu-cycle").textContent = lbl;
   const sub = $("#stip-sum-sub");
-  if (sub) sub.textContent = latestPayment ? `${formatValuta(latestPayment.amountCents)} il ${shortDate(parseLocalDateString(latestPayment.date))} · ciclo ${shortDate(cycle.start)} – ${shortDate(cycle.end)}` : "Registra lo stipendio quando arriva";
+  /* il periodo non si spezza a metà: "27 nov – 26 dic" resta su una riga */
+  if (sub) sub.innerHTML = latestPayment ? `${formatValuta(latestPayment.amountCents)} il ${shortDate(parseLocalDateString(latestPayment.date))} · <span class="nowrap">ciclo ${shortDate(cycle.start)} – ${shortDate(cycle.end)}</span>` : "Registra lo stipendio quando arriva";
   renderSalaryNote();
 }
 

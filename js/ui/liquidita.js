@@ -19,7 +19,8 @@ const pct = (r) => `${Math.round(r * 100)}%`;
 const LABELS = {
   fondo: ["Fondo di emergenza", "per gli imprevisti"],
   cassa: ["Cassa risparmi", "liquidi, per spese grosse"],
-  ciclo: ["Questo mese", "entrate meno uscite registrate"]
+  /* non "Questo mese": in Oggi il Saldo del ciclo è un'altra cifra, perché toglie anche risparmio, PAC e spese fisse in arrivo */
+  ciclo: ["Stipendio non ancora speso", "entrate meno uscite registrate"]
 };
 
 export function renderLiquidita() {
@@ -50,12 +51,14 @@ export function renderLiquidita() {
     t.excluded.investedCents ? `investiti dalla Cassa <span class="money">${whole(t.excluded.investedCents)}</span>` : ""
   ].filter(Boolean).join(", ");
   const liq = data.settings.liquidity;
+  const cyclePart = t.parts.find((p) => p.key === "ciclo");
   body.innerHTML = `
     <p class="lq-big money">${whole(t.totalCents)}</p>
     <p class="cs-sub">sul conto in questo momento (stima)</p>
     ${planned ? `<p class="lq-after"><span>Dopo le spese previste<small>${whole(planned)} di spese fisse ancora da addebitare entro il ${shortDate(fin.cycle.end)}</small></span><b class="money">${whole(t.totalCents - planned)}</b></p>` : ""}
     <div class="lq-bar" role="img" aria-label="${label}">${bar}</div>
     <dl class="lq-rows">${rows}</dl>
+    ${cyclePart && fin.availableCents < cyclePart.cents ? `<p class="ef-foot lq-out">Il Saldo del ciclo in Oggi (<span class="money">${whole(fin.availableCents)}</span>) è più basso di «Stipendio non ancora speso» perché toglie già anche risparmio, PAC e spese fisse in arrivo.</p>` : ""}
     ${out ? `<p class="ef-foot lq-out">Non contati, perché non sono pronti da usare: ${out}.</p>` : ""}
     <p class="ef-foot">Stima: parte dai <span class="money">${whole(liq.cents)}</span> che hai scritto il ${shortDate(parseLocalDateString(liq.date))} e segue stipendi, spese ed entrate. Se non torna con la banca, tocca Correggi.</p>`;
 }

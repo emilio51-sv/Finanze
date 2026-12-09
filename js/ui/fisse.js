@@ -50,7 +50,7 @@ function renderPlanSummary() {
   ];
   const el = $("#plan-summary");
   el.innerHTML = `<p class="eyebrow plan-eyebrow">Come si divide lo stipendio</p><div role="list">${rows.join("")}</div>`
-    + `<div class="plan-result"><span>Per le spese di ogni giorno<small>diviso sui ${fin.totalDays} giorni del ciclo</small></span><b class="money">${formatValuta(fin.budgetVariabilePianificato)}</b></div>`;
+    + `<div class="plan-result"><span>Spendibile nel ciclo<small>per ogni giorno, su ${fin.totalDays} giorni</small></span><b class="money">${formatValuta(fin.budgetVariabilePianificato)}</b></div>`;
 }
 
 const savingWhen = () => document.querySelector('input[name="saving-when"]:checked').value;
@@ -147,6 +147,14 @@ export function showSub(id) {
 }
 
 export function initFisse() {
+  /* le spiegazioni del Piano stanno dietro una "i": chi apre l'app ogni giorno vede solo i numeri */
+  $("#view-fisse").addEventListener("click", (e) => {
+    const btn = e.target.closest(".info-btn");
+    if (!btn) return;
+    const note = document.getElementById(btn.getAttribute("aria-controls"));
+    note.hidden = !note.hidden;
+    btn.setAttribute("aria-expanded", String(!note.hidden));
+  });
   document.querySelectorAll('input[name="plan-part"]').forEach((r) => r.addEventListener("change", () => {
     setPlanPart(r.value);
     window.scrollTo({ top: 0 });

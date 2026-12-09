@@ -25,10 +25,12 @@ export function renderMovimentiView() {
   $("#mov-sub").textContent = `${nTx} ${nTx === 1 ? "movimento" : "movimenti"} nel ciclo · uscite ${formatValuta(fin.variableExpensesCents)}${fin.fixedPostedCents ? ` · fisse automatiche ${formatValuta(fin.fixedPostedCents)}` : ""}`;
   $("#mov-sum-out").textContent = formatValuta(fin.variableExpensesCents);
   $("#mov-sum-in").textContent = formatValuta(fin.extraIncomeCents);
+  const days = Math.max(1, Math.min(fin.daysPassed || fin.totalDays, fin.totalDays));
+  $("#mc-peek").textContent = nTx ? `in media ${formatValuta(Math.round(fin.variableExpensesCents / days))} al giorno` : "nessuna spesa in questo ciclo";
 
   renderArchive();
   const all = document.querySelector('input[name="mov-scope"]:checked').value === "all";
-  $("#mov-cycle-only").classList.toggle("hidden", all);
+  $("#mov-cycle-chart").classList.toggle("hidden", all);
   $("#mov-stepper").classList.toggle("hidden", all);
   const filters = { query: $("#input-search-tx").value, categoryId: $("#select-category-filter").value, type: $("#select-type-filter").value };
   const filtered = filterTransactions(all ? store.data.transactions : fin.cycleTransactions, store.data.categories, filters);
@@ -37,7 +39,7 @@ export function renderMovimentiView() {
   const net = filtered.reduce((a, t) => a + (t.type === "income" ? t.amountCents : -t.amountCents), 0);
   $("#mov-results").textContent = active ? `${filtered.length} ${filtered.length === 1 ? "risultato" : "risultati"} · saldo ${net > 0 ? "+" : ""}${formatValuta(net)}` : "";
   $("#btn-export-csv").disabled = !filtered.length;
-  $("#btn-mov-filters").classList.toggle("on", filters.categoryId !== "all" || filters.type !== "all");
+  $("#btn-mov-filters").classList.toggle("on", all || filters.categoryId !== "all" || filters.type !== "all");
 
   const container = $("#all-transactions-grouped");
   container.innerHTML = "";
@@ -92,7 +94,13 @@ const ARCHIVE_SHOWN = 4;
 function renderArchive() {
   const { store, state } = ctx;
   const snaps = [...(store.data.cycleSnapshots || [])].sort((a, b) => b.startDate.localeCompare(a.startDate));
-  $("#cycles-archive").classList.toggle("hidden", !snaps.length);
+  /* i cicli passati stanno nel selettore del periodo: si aprono toccando le date al centro */
+  const btn = $("#btn-cycles");
+  btn.disabled = !snaps.length;
+  btn.classList.toggle("has-list", snaps.length > 0);
+  const open = snaps.length > 0 && Boolean(state.showArchive);
+  btn.setAttribute("aria-expanded", String(open));
+  $("#cycles-archive").classList.toggle("hidden", !open);
   if (!snaps.length) return;
   $("#cycles-count").textContent = `${snaps.length} ${snaps.length === 1 ? "ciclo" : "cicli"}`;
   const shown = state.showAllCycles ? snaps : snaps.slice(0, ARCHIVE_SHOWN);
@@ -103,7 +111,7 @@ function renderArchive() {
     const sign = s.balanceCents > 0 ? "+" : s.balanceCents < 0 ? "−" : "";
     const saldo = s.balanceCents < 0 ? `disavanzo di ${formatValuta(-s.balanceCents)}` : `avanzo di ${formatValuta(s.balanceCents)}`;
     return `<button type="button" class="item cycle-row" data-snap="${s.startDate}" aria-label="Ciclo di ${month}, dal ${shortDate(start)} al ${shortDate(end)}: ${saldo}, spese ${formatValuta(s.expensesCents)}. Apri il riepilogo">
-      <span class="item-meta"><span class="item-title">${month.charAt(0).toUpperCase()}${month.slice(1)}</span><span class="item-sub">${shortDate(start)} – ${shortDate(end)} · spese ${formatValuta(s.expensesCents)}</span></span>
+      <span class="item-meta"><span class="item-title">${shortDate(start)} – ${shortDate(end)}</span><span class="item-sub">spese ${formatValuta(s.expensesCents)}</span></span>
       <span class="item-amt money ${cls}">${sign}${formatValuta(Math.abs(s.balanceCents))}</span><span class="chev" aria-hidden="true">›</span></button>`;
   }).join("");
   $("#cycles-more").classList.toggle("hidden", snaps.length <= ARCHIVE_SHOWN);
@@ -116,6 +124,9 @@ export function initMovimenti() {
     if (!row) return;
     openSummary((ctx.store.data.cycleSnapshots || []).find((s) => s.startDate === row.dataset.snap));
   });
+  $("#btn-cycles").addEventListener("click", () => { ctx.state.showArchive = !ctx.state.showArchive; renderArchive(); });
+  /* il grafico si disegna quando il riquadro è aperto: chiuso non ha larghezza */
+  $("#mov-chart").addEventListener("toggle", () => { if ($("#mov-chart").open) renderMovimentiView(); });
   $("#cycles-more").addEventListener("click", () => { ctx.state.showAllCycles = !ctx.state.showAllCycles; renderArchive(); });
   const { state } = ctx;
   $("#btn-open-summary").addEventListener("click", () => openSummary(state.summarySnap));

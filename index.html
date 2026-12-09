@@ -105,7 +105,7 @@
           <div class="pay-nav"><button type="button" class="btn btn-ink" id="pay-yes">Sì</button><button type="button" class="btn btn-field" id="pay-other">Altro importo</button></div>
         </article>
         <div class="hero" id="hero" data-s="ok">
-          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Saldo del ciclo</p></div>
+          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Saldo del ciclo</p><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></div>
           <h1 class="big money" id="hero-num"></h1>
           <p class="sub" id="hero-sub"></p>
           <div class="today" id="hero-today">
@@ -134,7 +134,7 @@
             <div class="row"><span>Già speso</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
           </article>
           <article class="glass card tile w2">
-            <div class="card-h"><span class="card-h-start"><h2>Andamento del ciclo</h2><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></span><span>tocca e scorri</span></div>
+            <div class="card-h"><span class="card-h-start"><h2>Andamento del ciclo</h2></span><span>tocca e scorri</span></div>
             <p class="ch-v money" id="lc-v"></p><p class="ch-s money" id="lc-s"></p>
             <div class="plot money" id="lc"></div>
             <div class="legend" aria-hidden="true"><span><i></i>Disponibile</span><span><i class="dash"></i>Proiezione</span><span><i class="ref"></i>Ritmo previsto</span></div>
@@ -176,15 +176,17 @@
       <section id="view-movimenti" class="view hidden" aria-label="Movimenti">
         <h1 class="title-l">Movimenti</h1>
         <p class="page-sub money" id="mov-sub"></p>
-        <div class="seg" role="radiogroup" aria-label="Dove cercare" style="--n:2;margin-bottom:12px">
-          <label><input type="radio" name="mov-scope" value="cycle" checked><span>Questo ciclo</span></label>
-          <label><input type="radio" name="mov-scope" value="all"><span>Tutti i cicli</span></label>
-        </div>
         <div class="glass stepper" id="mov-stepper">
           <button type="button" id="btn-month-prev" aria-label="Ciclo precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-          <div class="stepper-label"><b id="label-selected-month">—</b><small id="label-selected-range">—</small></div>
+          <button type="button" class="stepper-label" id="btn-cycles" aria-expanded="false" aria-controls="cycles-archive"><b id="label-selected-month">—</b><small id="label-selected-range">—</small></button>
           <button type="button" id="btn-month-next" aria-label="Ciclo successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
+        <article class="glass card hidden" id="cycles-archive">
+          <div class="card-h"><h2>Cicli passati</h2><small id="cycles-count"></small></div>
+          <p class="card-note">Tocca un ciclo per rivederne il riepilogo, o usa le frecce per scorrerne i movimenti.</p>
+          <div id="cycles-list"></div>
+          <button type="button" class="link-btn hidden" id="cycles-more">Mostra tutti</button>
+        </article>
 
 
         <div class="filters" id="movimenti-filter-row">
@@ -196,38 +198,34 @@
           <button type="button" class="glass export-btn" id="btn-export-csv" aria-label="Esporta in CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></button>
         </div>
         <div class="filters filters-2 hidden" id="mov-filters">
+          <div class="seg" role="radiogroup" aria-label="Dove cercare" style="--n:2;grid-column:1 / -1">
+            <label><input type="radio" name="mov-scope" value="cycle" checked><span>Questo ciclo</span></label>
+            <label><input type="radio" name="mov-scope" value="all"><span>Tutti i cicli</span></label>
+          </div>
           <span class="select-box"><select id="select-type-filter" class="glass select-glass" aria-label="Filtra per tipo">
             <option value="all">Tipo</option><option value="expense">Uscite</option><option value="income">Entrate</option><option value="auto">Automatiche</option>
           </select></span>
           <span class="select-box"><select id="select-category-filter" class="glass select-glass" aria-label="Filtra per categoria"><option value="all">Categoria</option></select></span>
         </div>
         <p class="results money" id="mov-results" aria-live="polite"></p>
-
-        <div id="all-transactions-grouped"></div>
-        <div id="tx-empty-state" class="glass card empty hidden" style="margin-top:12px"><b>Nessuna voce corrispondente</b>Prova a cambiare ricerca, categoria o ciclo.</div>
-        <div id="mov-cycle-only">
-
+        <div id="mov-cycle-chart">
         <button type="button" class="glass action summary-link hidden" id="btn-open-summary">
           <span class="ic" style="--c:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span>
           <span class="setting-copy"><b>Riepilogo del ciclo</b><small id="summary-link-sub">Com’è andata e un consiglio per il prossimo</small></span><span class="chev" aria-hidden="true">›</span>
         </button>
-
-        <article class="glass card">
-          <div class="card-h"><h2>Spesa giornaliera</h2><span>tocca una barra</span></div>
+        <details class="glass card mov-chart" id="mov-chart">
+          <summary class="mc-sum"><span class="setting-copy"><b>Spesa giornaliera</b><small class="money" id="mc-peek"></small></span><span class="chev" aria-hidden="true">›</span></summary>
           <p class="ch-v money" id="mc-v"></p><p class="ch-s money" id="mc-s"></p>
           <div class="plot money" id="mc"></div>
           <div class="sum-pair">
             <div><span>Uscite</span><b class="money" id="mov-sum-out">0,00 €</b></div>
             <div><span>Entrate extra</span><b class="money pos-txt" id="mov-sum-in">0,00 €</b></div>
           </div>
-        </article>
+        </details>
         </div>
-        <article class="glass card hidden" id="cycles-archive">
-          <div class="card-h"><h2>Cicli passati</h2><small id="cycles-count"></small></div>
-          <p class="card-note">Tocca un ciclo per rivederne il riepilogo.</p>
-          <div id="cycles-list"></div>
-          <button type="button" class="link-btn hidden" id="cycles-more">Mostra tutti</button>
-        </article>
+
+        <div id="all-transactions-grouped"></div>
+        <div id="tx-empty-state" class="glass card empty hidden" style="margin-top:12px"><b>Nessuna voce corrispondente</b>Prova a cambiare ricerca, categoria o ciclo.</div>
       </section>
 
       <!-- ================= PIANO (spese fisse e PAC) ================= -->
@@ -239,7 +237,6 @@
         </div>
 
         <div class="plan-part" id="plan-mese">
-        <p class="page-sub">Dove va lo stipendio: spese fisse, risparmio e obiettivi escono subito, il resto è per ogni giorno.</p>
         <article class="glass card" id="plan-summary" aria-label="Come si divide lo stipendio"></article>
 
         <details class="glass card stip-card" id="sub-stipendio" style="margin-top:12px">
@@ -255,42 +252,41 @@
         </details>
 
         <article class="glass card" id="sub-fisse" style="margin-top:12px">
-          <div class="card-h"><h2>Spese fisse</h2><button type="button" class="link-btn" id="btn-open-recurring-modal">Aggiungi</button></div>
-          <p class="card-note">Rate, abbonamenti e spese annuali. Le annuali si accantonano un po' ogni mese.</p>
+          <div class="card-h"><span class="card-h-start"><h2>Spese fisse</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-1" aria-label="Spiegazione: Spese fisse">i</button></span><button type="button" class="link-btn" id="btn-open-recurring-modal">Aggiungi</button></div>
+          <p class="card-note" id="pnote-1" hidden>Rate, abbonamenti e spese annuali. Le annuali si accantonano un po' ogni mese.</p>
           <div id="recurring-list"></div>
           <div id="recurring-empty" class="empty hidden"><b>Nessuna spesa fissa</b>Aggiungi affitto, rate o abbonamenti.</div>
         </article>
 
         <article class="glass card" id="sub-pac" style="margin-top:12px">
-          <div class="card-h"><h2>PAC e obiettivi</h2><button type="button" class="link-btn" id="btn-open-goal-modal">Aggiungi</button></div>
-          <p class="card-note">Traguardi con una cifra e una data. La quota esce a ogni stipendio, a parte o dentro il risparmio mensile.</p>
+          <div class="card-h"><span class="card-h-start"><h2>PAC e obiettivi</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-2" aria-label="Spiegazione: PAC e obiettivi">i</button></span><button type="button" class="link-btn" id="btn-open-goal-modal">Aggiungi</button></div>
+          <p class="card-note" id="pnote-2" hidden>Traguardi con una cifra e una data. La quota esce a ogni stipendio, a parte o dentro il risparmio mensile.</p>
           <div id="goals-list"></div>
           <div id="goals-empty" class="empty hidden"><b>Nessun piano</b>Aggiungi un piano per proteggere una quota ogni mese.</div>
         </article>
 
         <article class="glass card" id="sub-limiti" style="margin-top:12px">
-          <div class="card-h"><h2>Limiti per categoria</h2></div>
-          <p class="card-note">Facoltativi: un tetto di spesa per ciclo, con un avviso all’80% e al superamento.</p>
+          <div class="card-h"><span class="card-h-start"><h2>Limiti per categoria</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-3" aria-label="Spiegazione: Limiti per categoria">i</button></span></div>
+          <p class="card-note" id="pnote-3" hidden>Facoltativi: un tetto di spesa per ciclo, con un avviso all’80% e al superamento.</p>
           <div id="limits-list"></div>
         </article>
         </div>
 
         <div class="plan-part" id="plan-risparmi" hidden>
-        <p class="page-sub">Quanto hai da parte adesso, com'è diviso e cosa puoi farci.</p>
         <article class="glass card lq-card" id="sub-liquidita" aria-labelledby="lq-title">
           <div class="card-h"><h2 id="lq-title">Liquidità totale</h2><button type="button" class="link-btn" id="btn-lq-fix">Correggi</button></div>
           <div id="lq-body"></div>
         </article>
 
         <article class="glass card ef-card" id="sub-fondo" style="margin-top:12px" aria-labelledby="ef-title">
-          <div class="card-h"><h2 id="ef-title">Fondo di emergenza</h2><button type="button" class="link-btn" id="btn-open-fondo">Obiettivo</button></div>
-          <p class="card-note">I soldi per vivere qualche mese senza stipendio. Stanno sul conto, pronti da usare.</p>
+          <div class="card-h"><span class="card-h-start"><h2 id="ef-title">Fondo di emergenza</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-4" aria-label="Spiegazione: Fondo di emergenza">i</button></span><button type="button" class="link-btn" id="btn-open-fondo">Obiettivo</button></div>
+          <p class="card-note" id="pnote-4" hidden>I soldi per vivere qualche mese senza stipendio. Stanno sul conto, pronti da usare.</p>
           <div id="ef-body"></div>
         </article>
 
         <article class="glass card cassa-card" id="sub-cassa" style="margin-top:12px" aria-labelledby="cassa-title">
-          <div class="card-h"><h2 id="cassa-title">Cassa risparmi</h2></div>
-          <p class="card-note">Qui arrivano i risparmi di ogni ciclo chiuso. Tu decidi quanto va nel fondo, quanto resta liquido e quanto investire.</p>
+          <div class="card-h"><span class="card-h-start"><h2 id="cassa-title">Cassa risparmi</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-5" aria-label="Spiegazione: Cassa risparmi">i</button></span></div>
+          <p class="card-note" id="pnote-5" hidden>Qui arrivano i risparmi di ogni ciclo chiuso. Tu decidi quanto va nel fondo, quanto resta liquido e quanto investire.</p>
           <div id="cassa-body"></div>
         </article>
         </div>
@@ -357,18 +353,22 @@
               <div class="setting-copy"><label for="cfg-reminder">Ricordami di registrare</label><small id="reminder-status"></small></div>
               <span class="switch"><input type="checkbox" id="cfg-reminder" role="switch"><span></span></span>
             </div>
+            <div id="reminder-opts" hidden>
             <div class="field" style="margin-top:4px"><label class="label" for="cfg-reminder-hour">Ora</label><select id="cfg-reminder-hour"></select></div>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-reminder-always">Ogni sera</label><small>Anche nei giorni in cui hai già registrato</small></div>
               <span class="switch"><input type="checkbox" id="cfg-reminder-always" role="switch"><span></span></span>
             </div>
+            </div>
           </article>
 
-          <article class="glass card" id="menu-ai" aria-label="Assistente AI">
-            <div class="card-h"><h2 id="ai-menu-title">Assistente AI</h2></div>
+          <article class="glass card" id="menu-ai" aria-label="Assistente AI" style="padding-block:6px">
             <div id="ai-menu-off">
-              <p class="card-note" style="margin:0 0 10px">Registra le spese a parole, chiedi dei tuoi soldi e ricevi idee su come dividere i risparmi. Funziona con la tua chiave Claude.</p>
-              <button type="button" class="btn btn-primary btn-block" id="ai-activate">Attiva assistente AI</button>
+              <!-- facoltativo: una riga come le altre, non il pulsante più grande dell'app -->
+              <button type="button" class="action" id="ai-activate">
+                <span class="ic" style="--c:var(--ink3)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/></svg></span>
+                <span class="setting-copy"><b>Assistente AI</b><small>Spese a parole e domande sui tuoi soldi, con la tua chiave Claude</small></span><span class="chev" aria-hidden="true">›</span>
+              </button>
             </div>
             <button type="button" class="action hidden" id="ai-menu-on">
               <span class="ic" style="--c:var(--acc)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/></svg></span>

@@ -180,16 +180,18 @@ export function renderHome() {
 
   renderForecast(fin, fc);
 
-  $("#val-sum-entrate").textContent = formatValuta(fin.baseIncome + fin.extraIncomeCents);
+  /* stessi segni del Piano: + quello che entra, − quello che esce prima delle spese di ogni giorno */
+  const minus = (c) => (c > 0 ? `−${formatValuta(c)}` : formatValuta(0));
+  $("#val-sum-entrate").textContent = `+${formatValuta(fin.baseIncome + fin.extraIncomeCents)}`;
   const debt = $("#val-debito-precedente");
   debt.textContent = fin.debitoCents > 0 ? `−${formatValuta(fin.debitoCents)}` : formatValuta(0);
   debt.className = `money ${fin.debitoCents > 0 ? "neg-txt" : "muted"}`;
-  $("#val-sum-saving").textContent = formatValuta(fin.monthlySavingCents);
+  $("#val-sum-saving").textContent = minus(fin.monthlySavingCents);
   $("#row-sum-saving").classList.toggle("hidden", !fin.monthlySavingCents);
-  $("#val-sum-pac").textContent = formatValuta(fin.monthlyGoalsCents);
+  $("#val-sum-pac").textContent = minus(fin.monthlyGoalsCents);
   $("#val-sum-spendibile").textContent = formatValuta(fin.budgetVariabilePianificato);
-  $("#val-sum-fisse").textContent = formatValuta(fin.monthlyFixedCents);
-  $("#val-sum-variabili").textContent = formatValuta(fin.variableExpensesCents);
+  $("#val-sum-fisse").textContent = minus(fin.monthlyFixedCents);
+  $("#val-sum-variabili").textContent = minus(fin.variableExpensesCents);
   renderKpiTiles(fin);
 
   renderHelpHint();
@@ -256,7 +258,6 @@ export function renderCategories(fin) {
     return { ...r, lim, st: lim && r.cents > 0 ? limitStatus(r.cents, lim) : null };
   }).sort((a, b) => (weight[a.st] ?? 2) - (weight[b.st] ?? 2) || b.cents - a.cents);
   const spent = all.filter((r) => r.cents > 0);
-  const max = Math.max(1, ...spent.map((r) => r.cents));
   const pct = (v) => Math.round((v / total) * 100);
   const grouped = spent.length > 5;
   const shown = state.showAllCats ? all : grouped ? spent.slice(0, 4) : spent;
@@ -264,7 +265,8 @@ export function renderCategories(fin) {
   const restCents = rest.reduce((t, r) => t + r.cents, 0);
 
   const row = ({ category: c, cents: v, lim, st }) => {
-    const base = lim ? Math.max(lim, v) : max;
+    /* una regola sola: senza limite la barra è la quota sul totale speso (46% = barra al 46%), con limite è la strada verso il limite */
+    const base = lim ? Math.max(lim, v) : total;
     const fill = (Math.min(v, lim || v) / base) * 100;
     const over = lim && v > lim ? ((v - lim) / base) * 100 : 0;
     const note = !lim ? (v ? `${pct(v)}% delle spese` : "nessuna spesa")
@@ -279,7 +281,7 @@ export function renderCategories(fin) {
         <small class="cr-n">${note}</small></span></div>`;
   };
   const others = rest.length
-    ? `<div class="cr is-rest" aria-label="Altre ${rest.length} categorie: ${formatValuta(restCents)}"><span class="cr-ic" style="--c:${catColor("varie")}" aria-hidden="true">${ICONS.varie}</span><span class="cr-main" aria-hidden="true"><span class="cr-l"><b>Altre ${rest.length} categorie</b><span class="money">${formatValuta(restCents)}</span></span><span class="cr-bar"><i style="width:${(restCents / max) * 100}%"></i></span><small class="cr-n">${rest.map((r) => escapeHtml(r.category.nome)).join(", ")}</small></span></div>`
+    ? `<div class="cr is-rest" aria-label="Altre ${rest.length} categorie: ${formatValuta(restCents)}"><span class="cr-ic" style="--c:${catColor("varie")}" aria-hidden="true">${ICONS.varie}</span><span class="cr-main" aria-hidden="true"><span class="cr-l"><b>Altre ${rest.length} categorie</b><span class="money">${formatValuta(restCents)}</span></span><span class="cr-bar"><i style="width:${(restCents / total) * 100}%"></i></span><small class="cr-n">${rest.map((r) => escapeHtml(r.category.nome)).join(", ")}</small></span></div>`
     : "";
   const more = all.length > shown.length || state.showAllCats
     ? `<button type="button" class="cat-more" id="cat-more" aria-expanded="${state.showAllCats}">${state.showAllCats ? "Mostra meno" : "Tutte le categorie e i limiti"}</button>`

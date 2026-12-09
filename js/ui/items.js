@@ -49,9 +49,18 @@ function goalPlanLine(g) {
   if (p.neededCents !== null) {
     return p.status === "on-track"
       ? line("ok", `In linea: servono ${formatValuta(p.neededCents)} a ciclo per ${p.cyclesLeft} ${p.cyclesLeft === 1 ? "ciclo" : "cicli"}`)
-      : line("warn", `Servono ${formatValuta(p.neededCents)} a ciclo, ${formatValuta(p.neededCents - (g.monthlyCents || 0))} in più`);
+      : line("warn", g.monthlyCents > 0
+        ? `Servono ${formatValuta(p.neededCents)} a ciclo: ${formatValuta(p.neededCents - g.monthlyCents)} più della quota di oggi`
+        : `Per arrivarci in tempo servono ${formatValuta(p.neededCents)} a ciclo`);
   }
   return p.finishDate ? line("ok", `Con questa quota ci arrivi a ${monthYear(p.finishDate)}`) : "";
+}
+
+/** Quota dell'obiettivo in parole: "0,00 € a ciclo · dal risparmio mensile" sembrava dire che non riceve nulla. */
+function goalQuota(g) {
+  const q = formatValuta(g.monthlyCents || 0);
+  if (g.fromSaving) return g.monthlyCents > 0 ? `${q} a ciclo dal risparmio mensile` : "Nel risparmio mensile, senza quota fissa";
+  return g.monthlyCents > 0 ? `${q} a ciclo` : "Nessuna quota a ciclo";
 }
 
 export function goalElement(g) {
@@ -62,7 +71,7 @@ export function goalElement(g) {
   el.innerHTML = `
         <div class="goal-head">
           <span class="ic">${ICONS.goal}</span>
-          <span class="item-meta"><span class="item-title">${escapeHtml(g.name)}</span><span class="item-sub money">Quota: ${formatValuta(g.monthlyCents)} a ciclo${g.fromSaving ? " · dal risparmio mensile" : ""}</span></span>
+          <span class="item-meta"><span class="item-title">${escapeHtml(g.name)}</span><span class="item-sub money">${goalQuota(g)}</span></span>
           <span class="item-amt money">${formatValuta(cur)}${hasTarget ? `<small>${pct}%</small>` : ""}</span>
         </div>
         ${hasTarget ? `<div class="bar"><i style="width:${pct}%"></i></div><div class="goal-foot money"><span>${formatValuta(cur)}</span><span>obiettivo ${formatValuta(g.targetCents)}${g.deadline ? ` entro ${monthYear(g.deadline)}` : ""}</span></div>${goalPlanLine(g)}` : ""}`;
