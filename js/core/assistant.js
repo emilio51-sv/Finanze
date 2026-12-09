@@ -7,6 +7,7 @@
  * i totali per categoria degli ultimi 3 e i movimenti del ciclo in corso e di quello prima.
  * Niente foto, niente impostazioni, niente iscrizioni push.
  */
+import { anchorLiquidity } from "./liquidita.js";
 import { computeFinancials, computeTodayQuota, transactionsBetween } from "./budget.js";
 import { toLocalDateString, isDateString } from "./dates.js";
 import { savingsLedger } from "./cassa.js";
@@ -44,11 +45,11 @@ export function buildAiContext(data, now) {
   const names = Object.fromEntries((data.categories || []).map((c) => [c.id, c.nome]));
   const snaps = closed(data.cycleSnapshots);
   const last3 = snaps.slice(-3);
-  const liq = estimateLiquidity(data.settings?.liquidity, data.cycleSnapshots, data.savingsMoves);
+  const liq = estimateLiquidity(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves);
   const living = monthlyLivingCostCents(data.cycleSnapshots, fin);
   const fundTarget = data.settings?.emergencyMonths || 3;
   const fund = liq ? emergencyFund(liq.cents, living.cents, fundTarget) : null;
-  const ledger = savingsLedger(data.settings?.liquidity, data.cycleSnapshots, data.savingsMoves, living.cents, fundTarget);
+  const ledger = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves, living.cents, fundTarget);
   const rate = savingRateSummary(data.cycleSnapshots, fin);
 
   /* movimenti del ciclo in corso e di quello prima, i più recenti per primi: per i cicli più vecchi bastano i totali */

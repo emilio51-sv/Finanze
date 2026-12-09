@@ -66,6 +66,16 @@ describe("Cassa risparmi", () => {
     assert.equal(savingsLedger({ cents: 300000, date: "2026-12-05", at: 50 }, SNAPS, moves, LIVING, 3).spentCents, 10000);
   });
 
+  test("fondo scritto a mano: il resto dei soldi sul conto va nella Cassa", () => {
+    const l = savingsLedger({ cents: 140000, fundCents: 50000, date: "2026-12-09" }, SNAPS, [], LIVING, 3);
+    assert.equal(l.fundCents, 50000);
+    assert.equal(l.cassaCents, 90000);
+    assert.equal(l.pendingCents, 0);
+    assert.equal(savingsLedger({ cents: 30000, fundCents: 50000, date: "2026-12-09" }, SNAPS, [], LIVING, 3).fundCents, 30000);
+    const d = migrate({ version: 19, settings: { payrollPayments: [], liquidity: { cents: 140000, fundCents: 50000, date: "2026-12-09" } } }, NOW).data;
+    assert.equal(d.settings.liquidity.fundCents, 50000);
+  });
+
   test("movimenti non validi finiscono in quarantena con la migrazione", () => {
     assert.equal(cleanMove({ id: "x", kind: "spesa", date: "2026-12-01", amountCents: -5 }, isDateString, isValidCents), null);
     const d = migrate({ version: 18, settings: { payrollPayments: [] }, savingsMoves: [{ id: "a", kind: "spesa", date: "2026-12-01", amountCents: 500, fromFundCents: 900 }, { kind: "boh" }] }, NOW).data;

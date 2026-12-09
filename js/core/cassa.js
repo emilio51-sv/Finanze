@@ -13,12 +13,14 @@
  * Fondo + Cassa = soldi sul conto stimati.
  */
 
-const closedAfter = (snapshots, from) =>
-  [...(snapshots || [])].filter((s) => s && s.endDate && s.startDate >= from).sort((a, b) => a.startDate.localeCompare(b.startDate));
-
 /** Movimenti della Cassa fatti dopo che la persona ha scritto i soldi sul conto. */
 export const movesAfter = (liquidity, moves) => (moves || []).filter((m) => m && (m.date > liquidity.date
   || (m.date === liquidity.date && (m.at || 0) >= (liquidity.at || 0))));
+
+/** Cicli chiusi che contano dopo i soldi scritti: quelli iniziati dopo e, se c'è, quello in corso quando sono stati scritti. */
+export const closedFrom = (snapshots, liquidity) => [...(snapshots || [])]
+  .filter((s) => s && s.endDate && (s.startDate >= liquidity.date || (Number.isFinite(liquidity.cycleRefCents) && s.startDate === liquidity.cycleStart)))
+  .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
 /** Quello che un ciclo chiuso ha lasciato sul conto: risparmio mensile tenuto + avanzo (negativo se in rosso). */
 export const cycleSavedCents = (s) => (s.balanceCents || 0) + (s.monthlySavingCents || 0);
@@ -36,7 +38,9 @@ export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targ
   if (!liquidity || !Number.isFinite(liquidity.cents)) return null;
   const targetCents = livingCostCents > 0 ? targetMonths * livingCostCents : 0;
   const base = Math.max(0, liquidity.cents);
-  let fund = targetCents > 0 ? Math.min(base, targetCents) : 0;
+  /* il fondo scritto a mano, se c'è; altrimenti la parte dei soldi scritti che sta nell'obiettivo */
+  let fund = Number.isFinite(liquidity.fundCents) ? Math.min(Math.max(0, liquidity.fundCents), base)
+    : targetCents > 0 ? Math.min(base, targetCents) : 0;
   let cassa = base - fund;
   let invested = 0;
   let spent = 0;
@@ -45,7 +49,7 @@ export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targ
 
   /* eventi in ordine di data: un ciclo chiuso conta il giorno dopo la sua fine (quando arriva lo stipendio) */
   const events = [
-    ...closedAfter(snapshots, liquidity.date).map((s) => ({ date: s.endDate, order: 0, snap: s })),
+    ...closedFrom(snapshots, liquidity).map((s) => ({ date: s.endDate, order: 0, snap: s, partial: s.startDate < liquidity.date })),
     ...movesAfter(liquidity, moves).map((m) => ({ date: m.date, order: 1, move: m }))
   ].sort((a, b) => a.date.localeCompare(b.date) || a.order - b.order);
 
@@ -59,7 +63,8 @@ export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targ
 
   for (const e of events) {
     if (e.snap) {
-      const saved = cycleSavedCents(e.snap);
+      /* ciclo già in corso quando sono stati scritti i soldi: conta solo quello che è cambiato dopo */
+      const saved = cycleSavedCents(e.snap) - (e.partial ? liquidity.cycleRefCents : 0);
       if (saved >= 0) {
         cassa += saved;
         history.push({ date: e.date, kind: "entrata", startDate: e.snap.startDate, cassaCents: saved, fundCents: 0 });
@@ -92,8 +97,8 @@ export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targ
   /* risparmi dei cicli chiusi ancora da decidere, fino a quanto c'è in Cassa */
   let room = cassa;
   const pending = [];
-  for (const s of closedAfter(snapshots, liquidity.date).reverse()) {
-    const saved = cycleSavedCents(s);
+  for (const s of closedFrom(snapshots, liquidity).reverse()) {
+    const saved = cycleSavedCents(s) - (s.startDate < liquidity.date ? liquidity.cycleRefCents : 0);
     if (saved <= 0 || decided.has(s.startDate) || room <= 0) continue;
     const cents = Math.min(saved, room);
     room -= cents;

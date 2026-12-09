@@ -7,7 +7,7 @@
  * Il saldo può essere negativo: un ciclo in rosso riduce quanto è stato davvero messo da parte.
  * Mesi coperti = soldi sul conto ÷ (spese fisse mensili + media delle spese variabili).
  */
-import { movesAfter } from "./cassa.js";
+import { movesAfter, closedFrom } from "./cassa.js";
 /** Cicli chiusi usati per le medie. */
 export const AVG_CYCLES = 3;
 /** Riferimento comune per il fondo di emergenza, in mesi di spese. */
@@ -95,11 +95,11 @@ export function monthsToTarget(missingCents, growthCents) {
  */
 export function estimateLiquidity(liquidity, snapshots, moves = []) {
   if (!liquidity || !Number.isFinite(liquidity.cents)) return null;
-  const after = sortedClosed(snapshots).filter((s) => s.startDate >= liquidity.date);
+  const after = closedFrom(snapshots, liquidity);
   /* soldi usciti dalla Cassa risparmi: investiti o spesi dai risparmi */
   const out = movesAfter(liquidity, moves)
     .reduce((a, m) => a + (m.kind === "destina" ? (m.investCents || 0) : m.kind === "spesa" ? (m.amountCents || 0) : 0), 0);
-  const added = after.reduce((a, s) => a + (s.balanceCents || 0) + (s.monthlySavingCents || 0), 0) - out;
+  const added = after.reduce((a, s) => a + (s.balanceCents || 0) + (s.monthlySavingCents || 0) - (s.startDate < liquidity.date ? liquidity.cycleRefCents : 0), 0) - out;
   return { cents: Math.max(0, liquidity.cents + added), baseCents: liquidity.cents, baseDate: liquidity.date, addedCents: added, cycles: after.length };
 }
 
