@@ -1,0 +1,28 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { totalLiquidity, liquidityShares } from "../js/core/liquidita.js";
+
+const ledger = { fundCents: 300000, cassaCents: 100000, investedCents: 50000 };
+const fin = { cycle: { startStr: "2026-11-27" }, baseIncome: 170000, availableCents: 80000, debitoCents: 5000, monthlySavingCents: 20000 };
+
+test("somma fondo, Cassa e ciclo in corso; il debito riportato non si toglie due volte", () => {
+  const t = totalLiquidity(ledger, fin, { cents: 1, date: "2026-09-26" }, [{ currentCents: 240000 }]);
+  assert.equal(t.cycleIncluded, true);
+  assert.deepEqual(t.parts.map((p) => p.cents), [300000, 100000, 105000]);
+  assert.equal(t.totalCents, 505000);
+  assert.deepEqual(t.excluded, { goalsCents: 240000, investedCents: 50000 });
+});
+
+test("soldi scritti durante il ciclo: il ciclo è già dentro e non si conta", () => {
+  const t = totalLiquidity(ledger, fin, { cents: 1, date: "2026-12-01" }, []);
+  assert.equal(t.cycleIncluded, false);
+  assert.equal(t.totalCents, 400000);
+});
+
+test("senza soldi sul conto non c'è liquidità", () => {
+  assert.equal(totalLiquidity(null, fin, null, []), null);
+});
+
+test("quote della barra solo sulle parti positive", () => {
+  assert.deepEqual(liquidityShares([{ cents: 300 }, { cents: 100 }, { cents: -50 }]), [.75, .25, 0]);
+});

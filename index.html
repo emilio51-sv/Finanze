@@ -234,7 +234,12 @@
       <section id="view-fisse" class="view hidden" aria-label="Piano">
         <h1 class="title-l">Piano</h1>
         <p class="page-sub">Le regole del budget: dallo stipendio escono spese fisse, risparmio e obiettivi, il resto è la quota di ogni giorno.</p>
-        <article class="glass card" id="plan-summary"></article>
+        <article class="glass card lq-card" id="sub-liquidita" aria-labelledby="lq-title">
+          <div class="card-h"><h2 id="lq-title">Liquidità totale</h2><button type="button" class="link-btn" id="btn-lq-fix">Correggi</button></div>
+          <div id="lq-body"></div>
+        </article>
+
+        <article class="glass card" id="plan-summary" style="margin-top:12px"></article>
 
         <article class="glass card" id="sub-stipendio" style="margin-top:12px">
           <div class="card-h"><h2>Stipendio e ciclo</h2></div>

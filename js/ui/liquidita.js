@@ -1,0 +1,61 @@
+/**
+ * Piano: "Liquidità totale". Una cifra sola, quanti soldi sono pronti da usare oggi, e da dove vengono:
+ * fondo di emergenza, Cassa risparmi e stipendio del ciclo in corso. PAC, obiettivi e soldi investiti
+ * stanno sotto, a parte, e non si sommano. I numeri vengono da `core/liquidita.js`.
+ */
+import { $, shortDate } from "./dom.js";
+import { ctx } from "./context.js";
+import { formatValuta } from "../core/money.js";
+import { parseLocalDateString } from "../core/dates.js";
+import { computeFinancials } from "../core/budget.js";
+import { monthlyLivingCostCents, EMERGENCY_MIN_MONTHS } from "../core/kpi.js";
+import { savingsLedger } from "../core/cassa.js";
+import { totalLiquidity, liquidityShares } from "../core/liquidita.js";
+import { openLiquidity } from "./kpi.js";
+
+const whole = (c) => (c < 0 ? "−" : "") + formatValuta(Math.round(Math.abs(c) / 100) * 100).replace(/,\d+/, "");
+const pct = (r) => `${Math.round(r * 100)}%`;
+
+const LABELS = {
+  fondo: ["Fondo di emergenza", "per gli imprevisti"],
+  cassa: ["Cassa risparmi", "liquidi, per spese grosse"],
+  ciclo: ["Stipendio di questo ciclo", "ancora sul conto, risparmio compreso"]
+};
+
+export function renderLiquidita() {
+  const body = $("#lq-body");
+  const { data } = ctx.store;
+  const fin = computeFinancials(data, new Date());
+  const ledger = savingsLedger(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves,
+    monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths || EMERGENCY_MIN_MONTHS);
+  const t = totalLiquidity(ledger, fin, data.settings.liquidity, data.goals);
+  $("#btn-lq-fix").classList.toggle("hidden", !t);
+  if (!t) {
+    body.innerHTML = `<div class="ef-empty"><p>Scrivi una volta quanto hai su conto corrente e conto deposito: da lì l'app tiene aggiornata la liquidità a ogni stipendio.</p>`
+      + `<button type="button" class="btn btn-soft btn-block" data-lq-liq>Scrivi quanto hai sul conto</button></div>`;
+    return;
+  }
+  const shares = liquidityShares(t.parts);
+  const bar = t.parts.map((p, i) => (shares[i] > 0 ? `<i data-k="${p.key}" style="flex-grow:${shares[i].toFixed(4)}"></i>` : "")).join("");
+  const label = t.parts.map((p, i) => `${LABELS[p.key][0]} ${pct(shares[i])}`).join(", ");
+  const rows = t.parts.map((p, i) => `<div data-k="${p.key}"><dt><i aria-hidden="true"></i><span>${LABELS[p.key][0]}<small>${LABELS[p.key][1]}</small></span></dt>`
+    + `<dd><b class="money">${whole(p.cents)}</b><small>${pct(shares[i])}</small></dd></div>`).join("");
+  const out = [
+    t.excluded.goalsCents ? `<div><dt>PAC e obiettivi<small>già accantonati</small></dt><dd class="money">${whole(t.excluded.goalsCents)}</dd></div>` : "",
+    t.excluded.investedCents ? `<div><dt>Investiti dalla Cassa<small>usciti dal conto</small></dt><dd class="money">${whole(t.excluded.investedCents)}</dd></div>` : ""
+  ].join("");
+  const liq = data.settings.liquidity;
+  body.innerHTML = `
+    <p class="lq-big money">${whole(t.totalCents)}</p>
+    <p class="cs-sub">pronti da usare oggi, stima senza investimenti</p>
+    <div class="lq-bar" role="img" aria-label="${label}">${bar}</div>
+    <dl class="lq-rows">${rows}</dl>
+    ${out ? `<h3 class="cs-h">Non contati nella liquidità</h3><dl class="ef-rows lq-out">${out}</dl>` : ""}
+    <p class="ef-foot">Parte da <span class="money">${whole(liq.cents)}</span> scritti il ${shortDate(parseLocalDateString(liq.date))} e si aggiorna a ogni stipendio${t.cycleIncluded ? "" : "; lo stipendio di questo ciclo è già dentro quella cifra"}. Se non torna con la banca, correggila.</p>`;
+}
+
+export function initLiquidita() {
+  $("#sub-liquidita").addEventListener("click", (e) => {
+    if (e.target.closest("[data-lq-liq]") || e.target.closest("#btn-lq-fix")) openLiquidity();
+  });
+}
