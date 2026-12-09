@@ -1379,3 +1379,11 @@ button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; b
 /* piè di pagina del Menu: alone smerigliato, si legge anche sopra i riflessi rossi */
 .foot-note { text-shadow: 0 0 10px rgb(var(--tint) / 1), 0 0 4px rgb(var(--tint) / 1); color: var(--ink2); }
 :root[data-theme="dark"] .foot-note { text-shadow: 0 0 10px rgb(6 6 7 / 1), 0 0 4px rgb(6 6 7 / 1); }
+/* Budget del ciclo: barra più sottile e precisa. La fascia tenue arriva fin dove dovresti essere oggi,
+   la barra piena è quanto hai speso: «in anticipo» si vede a colpo d'occhio, anche al 5%. */
+.hg-t { height: 16px; border-radius: 8px; }
+.hg-t > i { left: 3px; top: 3px; bottom: 3px; border-radius: 5px; width: calc((100% - 6px) * var(--v, 1)); }
+.hg-t.m > i.fill { min-width: 10px; }
+.hg-t.m::before { content: ""; position: absolute; left: 3px; top: 3px; bottom: 3px; border-radius: 5px; width: calc((100% - 6px) * var(--m, 0)); background: color-mix(in srgb, var(--ink) 13%, transparent); transition: width .9s var(--spring); }
+.hg-t .hg-mark { top: 0; bottom: 0; left: calc(3px + (100% - 6px) * var(--m, 0)); width: 2px; opacity: .9; }
+.hg-t .ghost { left: calc(3px + (100% - 6px) * var(--g1, 1)); width: calc((100% - 6px) * var(--gw, 0)); }
