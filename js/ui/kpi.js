@@ -14,6 +14,8 @@ import { setAmount } from "./motion.js";
 import { cumulativeSavings } from "../core/summary.js";
 import { goToFondo } from "./fondo.js";
 import { savingsLedger } from "../core/cassa.js";
+import { totalLiquidity } from "../core/liquidita.js";
+import { showSub } from "./fisse.js";
 import { savingRateSummary, monthlyLivingCostCents, emergencyFund, estimateLiquidity, EMERGENCY_MIN_MONTHS } from "../core/kpi.js";
 
 const pct = (r) => `${Math.round(r * 100)}%`;
@@ -53,14 +55,16 @@ function monthsLine(fin) {
   const fix = `<button type="button" class="sv-link" data-liq>Correggi</button>`;
   const lg = savingsLedger(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
   const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `${whole(lg.pendingCents)} di risparmi da dividere` : "Cassa risparmi e fondo"}</button>`;
+  const tot = totalLiquidity(lg, fin, data.settings.liquidity, data.goals);
+  const lq = tot ? `<button type="button" class="sv-link" data-lq>Liquidità totale <span class="money">${whole(tot.totalCents)}</span></button>` : "";
   if (!fund) {
-    el.innerHTML = `<span>Sul conto hai circa <b class="money">${whole(liq.cents)}</b>${fix}</span>`;
+    el.innerHTML = `<span>Sul conto hai circa <b class="money">${whole(tot ? tot.totalCents : liq.cents)}</b>${lq}${fix}</span>`;
     return;
   }
   const low = fund.status === "low";
   el.dataset.s = low ? "warn" : "";
   el.innerHTML = `<span>Con i soldi sul conto vivi <b>${months(fund.months)}</b> senza stipendio`
-    + `<small>${low ? `${STATE_ICONS.warn}di solito si consiglia di averne almeno ${EMERGENCY_MIN_MONTHS}` : "di solito se ne consigliano da 3 a 6"} · sul conto circa <span class="money">${whole(liq.cents)}</span></small>${more}</span>`;
+    + `<small>${low ? `${STATE_ICONS.warn}di solito si consiglia di averne almeno ${EMERGENCY_MIN_MONTHS}` : "di solito se ne consigliano da 3 a 6"}</small>${lq}${more}</span>`;
 }
 
 export function renderKpiTiles(fin) {
@@ -105,6 +109,7 @@ export function initKpi() {
   $("#savings-card").addEventListener("click", (e) => {
     if (e.target.closest("[data-liq]")) openLiquidity();
     else if (e.target.closest("[data-fondo]")) goToFondo();
+    else if (e.target.closest("[data-lq]")) { ctx.actions.switchTab("fisse"); showSub("sub-liquidita"); }
   });
   $("#form-liquidity").addEventListener("submit", saveLiquidity);
   $("#btn-delete-liq").addEventListener("click", () => { $("#liq-input").value = ""; $("#form-liquidity").requestSubmit(); });

@@ -107,6 +107,11 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - Movimenti in `savingsMoves` [{ id, kind: "destina"|"spesa", date, at, ... }], annullabili. Correggere i soldi sul conto riparte da lì.
 - Fondo: mesi di spese nel fondo, barra a un segmento per mese, obiettivo 3–6 mesi (`settings.emergencyMonths`), quanto manca e quando ci arrivi al ritmo dei risparmi. L'assistente riceve fondo, mancante, Cassa e "da_destinare".
 
+### C4. Liquidità totale (`core/liquidita.js`, `ui/liquidita.js`)
+- Prima card del Piano: i soldi sul conto in questo momento, stimati. Somma fondo di emergenza, Cassa risparmi e, se i soldi sul conto sono stati scritti prima del ciclo in corso, lo stipendio del ciclo ancora sul conto (saldo del ciclo + risparmio mensile; il debito riportato non si toglie due volte). Barra divisa per parte, righe con importo e percentuale.
+- PAC e obiettivi accantonati e soldi investiti dalla Cassa compaiono sotto, «Non contati nella liquidità». «Correggi» apre il foglio Soldi sul conto.
+- In Oggi, nella card I tuoi risparmi, «Liquidità totale X ›» porta alla card.
+
 ### D. Menu (ultima voce della barra in basso)
 - **Profilo:** foto (ritagliata a 256 px), ciclo attuale.
 - **Aspetto:** Automatico · Chiaro · Scuro.
