@@ -10,7 +10,7 @@ import { parseLocalDateString } from "../core/dates.js";
 import { computeFinancials } from "../core/budget.js";
 import { monthlyLivingCostCents, EMERGENCY_MIN_MONTHS } from "../core/kpi.js";
 import { savingsLedger } from "../core/cassa.js";
-import { totalLiquidity, liquidityShares } from "../core/liquidita.js";
+import { totalLiquidity, liquidityShares, anchorLiquidity } from "../core/liquidita.js";
 import { openLiquidity } from "./kpi.js";
 
 const whole = (c) => (c < 0 ? "−" : "") + formatValuta(Math.round(Math.abs(c) / 100) * 100).replace(/,\d+/, "");
@@ -26,9 +26,9 @@ export function renderLiquidita() {
   const body = $("#lq-body");
   const { data } = ctx.store;
   const fin = computeFinancials(data, new Date());
-  const ledger = savingsLedger(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves,
+  const ledger = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves,
     monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths || EMERGENCY_MIN_MONTHS);
-  const t = totalLiquidity(ledger, fin, data.settings.liquidity, data.goals);
+  const t = totalLiquidity(ledger, fin, anchorLiquidity(data), data.goals);
   $("#btn-lq-fix").classList.toggle("hidden", !t);
   if (!t) {
     body.innerHTML = `<div class="ef-empty"><p>Scrivi una volta quanto hai su conto corrente e conto deposito: da lì l'app tiene aggiornata la liquidità a ogni stipendio.</p>`

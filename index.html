@@ -649,6 +649,8 @@
     <form id="form-liquidity" novalidate>
       <div class="field"><label class="label" for="liq-input">Quanto hai sui conti oggi (€)</label><input type="text" id="liq-input" inputmode="decimal" placeholder="5.000" autocomplete="off" aria-describedby="liq-help"></div>
       <p class="field-h" id="liq-help">Conto corrente e conto deposito, senza investimenti e senza fondo pensione. Basta scriverlo una volta: poi l'app lo tiene aggiornato da sola con quello che risparmi a ogni ciclo. Se un giorno non torna, lo correggi qui.</p>
+      <div class="field"><label class="label" for="liq-fund">Di cui nel fondo di emergenza (€)</label><input type="text" id="liq-fund" inputmode="decimal" autocomplete="off" aria-describedby="liq-fund-help"></div>
+      <p class="field-h" id="liq-fund-help">La parte che tieni da parte per le emergenze. Il resto va nella Cassa risparmi. Se lo lasci vuoto, l'app mette nel fondo fino all'obiettivo.</p>
       <p class="hint money" id="liq-hint" aria-live="polite"></p>
       <div class="btn-row">
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-liq">Togli</button>

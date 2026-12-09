@@ -178,7 +178,7 @@ export function normalize(p) {
   settings.pendingSaving = isObj(ps) && isValidCents(ps.cents, { allowZero: true }) && isDateString(ps.afterCycle) ? { cents: ps.cents, afterCycle: ps.afterCycle } : null;
   const br = isObj(settings.backupReminder) ? settings.backupReminder : {};
   const lq = settings.liquidity;
-  settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date, ...(Number.isFinite(lq.at) ? { at: lq.at } : {}) } : null;
+  settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date, ...(Number.isFinite(lq.at) ? { at: lq.at } : {}), ...(isValidCents(lq.fundCents, { allowZero: true }) && lq.fundCents <= lq.cents ? { fundCents: lq.fundCents } : {}) } : null;
   if (!EMERGENCY_TARGETS.includes(settings.emergencyMonths)) settings.emergencyMonths = 3;
   settings.backupReminder = { enabled: br.enabled !== false, snoozeUntil: isDateString(br.snoozeUntil) ? br.snoozeUntil : null };
   const movesIn = Array.isArray(p.savingsMoves) ? p.savingsMoves : [];

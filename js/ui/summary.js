@@ -1,4 +1,5 @@
 /** Foglio "Com'è andato il ciclo": si apre da solo dopo la chiusura e da Movimenti per i cicli passati. */
+import { anchorLiquidity } from "../core/liquidita.js";
 import { $, escapeHtml, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
 import { openSheet, closeAllModals } from "./sheets.js";
@@ -59,7 +60,7 @@ function savingLine(sv) {
 function fundLine(snap) {
   const { data } = ctx.store;
   const living = monthlyLivingCostCents(data.cycleSnapshots, computeFinancials(data, new Date())).cents;
-  const l = savingsLedger(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves, living, data.settings.emergencyMonths);
+  const l = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves, living, data.settings.emergencyMonths);
   const e = l && l.history.find((x) => (x.kind === "entrata" || x.kind === "rosso") && x.startDate === snap.startDate);
   if (!e) return "";
   const text = e.kind === "entrata"

@@ -48,7 +48,7 @@ describe("contesto per l'assistente", () => {
 
   test("soldi sul conto e mesi coperti quando ci sono", () => {
     const d = data();
-    d.settings.liquidity = { cents: 420000, date: "2026-11-01" };
+    d.settings.liquidity = { cents: 420000, date: "2026-11-27" };
     const c = buildAiContext(d, NOW);
     assert.equal(c.conto, 4200);
     assert.ok(c.mesi_coperti > 0);

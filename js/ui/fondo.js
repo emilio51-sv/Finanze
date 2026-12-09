@@ -4,6 +4,7 @@
  * liquidi e investimento (da sola, con la proposta di base o con l'assistente) e può pagare
  * dai risparmi una spesa grossa. I numeri vengono da `core/cassa.js` e `core/kpi.js`: qui non si calcola.
  */
+import { anchorLiquidity } from "../core/liquidita.js";
 import { $, shortDate, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
 import { STATE_ICONS } from "./icons.js";
@@ -33,11 +34,11 @@ const cents = (raw) => (raw.trim() ? parseAmountInput(raw.trim(), { allowZero: t
 function numbers() {
   const { data } = ctx.store;
   const fin = computeFinancials(data, new Date());
-  const liq = estimateLiquidity(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves);
+  const liq = estimateLiquidity(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves);
   if (!liq) return null;
   const living = monthlyLivingCostCents(data.cycleSnapshots, fin);
   const target = data.settings.emergencyMonths || EMERGENCY_MIN_MONTHS;
-  const ledger = savingsLedger(data.settings.liquidity, data.cycleSnapshots, data.savingsMoves, living.cents, target);
+  const ledger = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves, living.cents, target);
   const fund = living.cents > 0 ? emergencyFund(ledger.fundCents, living.cents, target) : null;
   const growth = monthlyGrowthCents(data.cycleSnapshots, fin.monthlySavingCents);
   return { fin, liq, living, ledger, fund, growth, target };
@@ -143,7 +144,7 @@ export function renderFondo() {
     </dl>
     ${pathLine(n)}
     <p class="ef-foot">Un mese tipo costa <b class="money">${whole(living.cents)}</b>: ${whole(fin.monthlyFixedCents || 0)} di spese fisse e ${whole(Math.max(0, variable))} di variabili (${avg}). Il fondo si riempie con i risparmi che dividi dalla Cassa.</p>
-    <button type="button" class="sv-link" data-ef-liq>Correggi i soldi sul conto</button>`;
+    <button type="button" class="sv-link" data-ef-liq>Correggi il fondo e i soldi sul conto</button>`;
 }
 
 /* ================= FOGLIO: DIVIDI I RISPARMI ================= */
