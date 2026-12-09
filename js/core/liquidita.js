@@ -11,8 +11,7 @@
  * dalla Cassa. Non sono pronti da usare e il loro valore cambia.
  */
 
-import { computeFinancials } from "./budget.js";
-import { parseLocalDateString, isDateString, toLocalDateString, addDays } from "./dates.js";
+import { isDateString, toLocalDateString, addDays } from "./dates.js";
 import { dueDatesBetween } from "./recurring.js";
 
 /**
@@ -43,27 +42,14 @@ export function plannedChargesCents(data, fin, now) {
 }
 
 /**
- * I soldi sul conto scritti a mano, con il loro punto di partenza nel ciclo.
- * Se sono stati scritti a ciclo iniziato, la cifra comprende già quello che del ciclo era sul conto
- * in quel momento (`cycleRefCents`): da lì in poi contano solo le spese e le entrate registrate dopo,
- * sia mentre il ciclo è in corso sia quando si chiude.
- * @returns {null|{ cents, date, at?, fundCents?, cycleStart?, cycleRefCents? }}
+ * I soldi sul conto scritti a mano sono i risparmi messi da parte in quel giorno (fondo + Cassa),
+ * senza lo stipendio del ciclo in corso: quello conta a parte, con i movimenti veri del mese.
+ * I cicli non ancora chiusi in quel giorno, quando si chiudono, portano i loro risparmi nella Cassa.
+ * Resta come punto unico da cui leggere la cifra.
  */
 export function anchorLiquidity(data) {
   const liq = data && data.settings && data.settings.liquidity;
-  if (!liq || !isDateString(liq.date)) return liq || null;
-  const before = (t) => t.date < liq.date
-    || (t.date === liq.date && (!Number.isFinite(liq.at) || !Number.isFinite(t.createdAt) || t.createdAt <= liq.at));
-  const past = {
-    ...data,
-    transactions: (data.transactions || []).filter((t) => t && before(t)),
-    settings: { ...data.settings, payrollPayments: (data.settings.payrollPayments || []).filter((p) => p && p.date <= liq.date) }
-  };
-  const fin = computeFinancials(past, parseLocalDateString(liq.date));
-  if (!(fin.baseIncome > 0) || fin.cycle.startStr > liq.date) return liq;
-  const ref = cycleCashCents(fin);
-  /* la cifra scritta comprende i soldi del ciclo di allora: quelli restano al ciclo, il resto va a fondo e Cassa */
-  return { ...liq, cents: Math.max(0, liq.cents - Math.max(0, ref)), writtenCents: liq.cents, cycleStart: fin.cycle.startStr, cycleRefCents: ref };
+  return liq && isDateString(liq.date) ? liq : null;
 }
 
 /**
@@ -75,10 +61,8 @@ export function anchorLiquidity(data) {
  */
 export function totalLiquidity(ledger, fin, liquidity, goals = []) {
   if (!ledger || !liquidity) return null;
-  const whole = Boolean(fin && fin.cycle && liquidity.date < fin.cycle.startStr && fin.baseIncome > 0);
-  /* scritti durante questo ciclo: i soldi del ciclo sono stati tolti dalla cifra (anchorLiquidity) e contano qui */
-  const partial = Boolean(fin && fin.cycle && liquidity.cycleStart === fin.cycle.startStr && Number.isFinite(liquidity.cycleRefCents));
-  const cycleIncluded = whole || partial;
+  /* il mese in corso conta sempre per intero: la cifra scritta sono solo i risparmi da parte */
+  const cycleIncluded = Boolean(fin && fin.cycle && fin.baseIncome > 0 && liquidity.date <= fin.cycle.endStr);
   const cycleCents = cycleIncluded ? cycleCashCents(fin) : 0;
   /* il ciclo in corso è andato oltre tutte le entrate: il buco si copre subito, prima con la Cassa poi con il fondo,
      come farà la chiusura del ciclo */
