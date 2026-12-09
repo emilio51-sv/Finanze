@@ -6,7 +6,7 @@
  * Budget di oggi = max(0, disponibile / giorni rimanenti, oggi incluso)
  */
 import { toLocalDateString, addDays, dayIndex } from "./dates.js";
-import { isAutoPosted } from "./recurring.js";
+import { isAutoPosted, fixedDueUnpostedCents } from "./recurring.js";
 import { getPayrollPayments, getPayrollCycle, getDaysMetrics, getOffsetDate, cycleEndBefore } from "./cycle.js";
 
 const sum = (list) => list.reduce((acc, t) => acc + t.amountCents, 0);
@@ -151,6 +151,8 @@ export function computeFinancials(data, refDate) {
   const { risparmiCents, debitoCents } = calculateHistoricalReserves(data, cycle, monthlyFixedCents, monthlyPacCents);
   const availableCents = totalInflow - debitoCents - monthlyPacCents - monthlyFixedCents - variableExpensesCents;
   const fixedPostedCents = sum(cycleTx.filter(isAutoPosted));
+  /* spese fisse uscite dal conto in questo ciclo fino a oggi: registrate o arrivate alla loro data */
+  const fixedChargedCents = fixedPostedCents + fixedDueUnpostedCents(data, cycle.startStr, toLocalDateString(refDate));
   const dailyBudgetCents = availableCents > 0 ? Math.floor(availableCents / daysRemaining) : 0;
   const budgetVariabilePianificato = Math.max(0, totalInflow - debitoCents - monthlyPacCents - monthlyFixedCents);
   const spesaAttesaAdOggi = budgetVariabilePianificato > 0 ? Math.round((budgetVariabilePianificato / totalDays) * daysPassed) : 0;
@@ -160,7 +162,7 @@ export function computeFinancials(data, refDate) {
     cycle, totalDays, daysPassed, daysRemaining, baseIncome, extraIncomeCents,
     monthlySavingCents: split.savingCents, monthlyGoalsCents: split.goalsCents,
     monthlyPacCents, monthlyFixedCents, variableExpensesCents, risparmiCents, debitoCents, availableCents,
-    dailyBudgetCents, budgetVariabilePianificato, differenzaRitmoCents, fixedPostedCents, cycleTransactions: cycleTx
+    dailyBudgetCents, budgetVariabilePianificato, differenzaRitmoCents, fixedPostedCents, fixedChargedCents, cycleTransactions: cycleTx
   };
 }
 

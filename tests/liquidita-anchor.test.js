@@ -81,3 +81,20 @@ describe("liquidità con i movimenti veri", () => {
     assert.equal(plannedChargesCents(data, fin, new Date(2026, 11, 9)), 1299);
   });
 });
+
+describe("spese fisse alla loro data", () => {
+  test("una fissa non automatica esce dalla liquidità il giorno dell'addebito; senza data conta la quota mensile da inizio ciclo", async () => {
+    const { fixedDueUnpostedCents } = await import("../js/core/recurring.js");
+    const data = {
+      transactions: [{ id: "auto_a_2026-12-01" }],
+      recurring: [
+        { id: "a", amountCents: 1000, frequency: "monthly", day: 1, active: true, autoPost: true },
+        { id: "b", amountCents: 25000, frequency: "monthly", day: 5, active: true, autoPost: false },
+        { id: "c", amountCents: 9900, frequency: "monthly", day: 20, active: true, autoPost: false },
+        { id: "d", amountCents: 60000, frequency: "annual", day: 3, active: true, autoPost: false, startDate: null }
+      ]
+    };
+    assert.equal(fixedDueUnpostedCents(data, "2026-11-28", "2026-12-09"), 25000 + 5000);
+    assert.equal(fixedDueUnpostedCents(data, "2026-11-28", "2026-12-04"), 5000);
+  });
+});
