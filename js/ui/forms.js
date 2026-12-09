@@ -329,7 +329,7 @@ function renderFrequent(show) {
     const cat = cats.find((c) => c.id === f.categoryId);
     const name = f.note || (cat ? cat.nome : "Spesa");
     return `<button type="button" class="fq" data-i="${i}" aria-pressed="false" style="--c:${catColor(cat?.key || "varie")}" aria-label="${escapeHtml(name)}, ${escapeHtml(formatValuta(f.amountCents))}">`
-      + `<span class="ic" aria-hidden="true">${ICONS[cat?.key] || ICONS.varie}</span><span>${escapeHtml(name)}</span><b class="money">${escapeHtml(shortAmount(f.amountCents))}</b></button>`;
+      + `<span class="ic" aria-hidden="true">${ICONS[cat?.key] || ICONS.varie}</span><span>${escapeHtml(name)}</span><b class="money">${escapeHtml(shortAmount(f.amountCents))} €</b></button>`;
   }).join("");
   $("#tx-freq-list").scrollLeft = 0;
 }

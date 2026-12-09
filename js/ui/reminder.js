@@ -44,6 +44,8 @@ export function renderReminder() {
   $("#cfg-reminder-hour").value = String(r.hour);
   $("#cfg-reminder-hour").disabled = !r.enabled;
   $("#cfg-reminder-always").checked = r.always;
+  /* ora e "ogni sera" servono solo a promemoria acceso */
+  $("#reminder-opts").hidden = !sw.checked;
   $("#reminder-status").textContent = why || (r.enabled ? (r.always ? `Arriva ogni sera alle ${r.hour}:00.` : `Arriva alle ${r.hour}:00 solo se quel giorno non hai registrato nulla.`) : "Una notifica la sera, solo nei giorni in cui non hai registrato nulla.");
 }
 
