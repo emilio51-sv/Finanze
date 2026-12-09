@@ -1387,3 +1387,23 @@ button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; b
 .hg-t.m::before { content: ""; position: absolute; left: 3px; top: 3px; bottom: 3px; border-radius: 5px; width: calc((100% - 6px) * var(--m, 0)); background: color-mix(in srgb, var(--ink) 13%, transparent); transition: width .9s var(--spring); }
 .hg-t .hg-mark { top: 0; bottom: 0; left: calc(3px + (100% - 6px) * var(--m, 0)); width: 2px; opacity: .9; }
 .hg-t .ghost { left: calc(3px + (100% - 6px) * var(--g1, 1)); width: calc((100% - 6px) * var(--gw, 0)); }
+/* stato vuoto dei Movimenti: un'azione, non un vicolo cieco */
+.empty .empty-cta { margin: 14px auto 2px; display: inline-flex; padding: 0 18px; min-height: 44px; }
+/* Foglio Registra su schermi bassi (Safari con le barre, iPhone SE/mini): tutto entra, pulsante compreso */
+@media (max-height: 720px) {
+  #modal-add .keys { gap: 6px; }
+  #modal-add .keys button { height: 42px; border-radius: 21px; }
+  #modal-add .amt { font-size: 42px; }
+  #modal-add .sheet-head { margin-bottom: 4px; }
+  #modal-add .tx-extra { margin-top: 8px; }
+}
+@media (max-height: 640px) {
+  #modal-add .keys button { height: 40px; border-radius: 20px; font-size: calc(21px * var(--ts)); }
+  #modal-add .amt { font-size: 38px; }
+}
+.empty .empty-cta { display: flex; width: fit-content; }
+/* budget sforato: la barra piena diventa del colore di stato, le righe diagonali segnano solo la parte oltre */
+.hero[data-s="over"] .hg-t.m > i.fill { background: var(--over-f); box-shadow: none; }
+.hero[data-s="over"] .hg-t.m { background: color-mix(in srgb, var(--over) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--over) 55%, transparent); }
+.empty .empty-cta { align-items: center; justify-content: center; font-size: calc(16px * var(--ts)); font-weight: var(--w-ui); }
+.today-v.over-txt { color: var(--over); }
