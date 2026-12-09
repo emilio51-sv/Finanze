@@ -84,7 +84,8 @@ const FREQUENCY_LABEL = { annual: "Annuale", quarterly: "Trimestrale" };
 function recurringSub(r) {
   const freq = FREQUENCY_LABEL[r.frequency] || "Mensile";
   const next = nextDueDate(r, new Date());
-  const when = next ? `prossimo ${shortDate(parseLocalDateString(next))}` : `il ${r.day} · indica la data`;
+  /* corto, per stare su una riga: "Mensile · 2 gen · automatica" */
+  const when = next ? shortDate(parseLocalDateString(next)) : `il ${r.day} · indica la data`;
   return `${freq} · ${when}${r.autoPost ? " · automatica" : ""}`;
 }
 
