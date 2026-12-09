@@ -1407,3 +1407,10 @@ button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; b
 .hero[data-s="over"] .hg-t.m { background: color-mix(in srgb, var(--over) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--over) 55%, transparent); }
 .empty .empty-cta { align-items: center; justify-content: center; font-size: calc(16px * var(--ts)); font-weight: var(--w-ui); }
 .today-v.over-txt { color: var(--over); }
+/* Oggi: la capsula in alto diventa un mini-cruscotto con saldo e quota di oggi, tocco = torna su */
+.title-pill.live { display: inline-flex; align-items: baseline; gap: 10px; padding: 9px 16px 9px 14px; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
+.title-pill.live b { font-size: calc(16px * var(--ts)); font-weight: var(--num-inline, 400); letter-spacing: -.02em; }
+.title-pill.live span { font-size: calc(13px * var(--ts)); font-weight: 400; color: var(--ink2); }
+.title-pill.live span::before { content: ""; display: inline-block; width: 1px; height: .9em; margin-right: 10px; vertical-align: -.1em; background: var(--line); }
+.title-pill.live[data-s="over"] b { color: var(--over); }
