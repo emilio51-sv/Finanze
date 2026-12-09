@@ -1452,3 +1452,5 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
 .hg-t.m>i.fill{min-width:0}
 .hg-t.m::before{left:0;top:0;bottom:0;border-radius:0;width:calc(100% * var(--m,0));background:color-mix(in srgb,var(--ink) 22%,transparent)}
 .hg-t .hg-mark{display:none}
+/* segnaposto leggibili (WCAG: almeno 4,5:1 sul campo) ma sempre più tenui del valore scritto */
+input::placeholder, textarea::placeholder { color: var(--ink3); opacity: 1; }
