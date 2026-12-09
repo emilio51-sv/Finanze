@@ -1,4 +1,4 @@
-/** Icone SVG e colori delle categorie. */
+/** Icone SVG e colori delle categorie (toni gioiello: bianco sopra ad almeno 4,5:1, almeno 3:1 sul fondo scuro). */
 export const ICONS = {
   carburante: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v17"/><path d="M13 10h4a2 2 0 0 1 2 2v8a2 2 0 0 0 4 0V9l-3-3"/><path d="M3 22h10M7 7h2"/></svg>`,
   auto: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9C2.1 11 2 11.5 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>`,
@@ -12,8 +12,8 @@ export const ICONS = {
   goal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>`
 };
 export const CAT_COLORS = {
-  carburante: "#F59E0B", auto: "#3B82F6", svago: "#EC4899", shopping: "#8B5CF6",
-  abbonamenti: "#06B6D4", salute: "#10B981", lavoro: "#6366F1", varie: "#94A3B8"
+  carburante: "#A46722", auto: "#236EEF", svago: "#D62D7E", shopping: "#924DF0",
+  abbonamenti: "#257F93", salute: "#258463", lavoro: "#6E5FF0", varie: "#6B6E76"
 };
 export const catColor = (key) => CAT_COLORS[key] || CAT_COLORS.varie;
 const lum = (n) => {
@@ -40,7 +40,7 @@ export function blockColors(hex) {
   return { bg: `#${n.toString(16).padStart(6, "0").toUpperCase()}`, ink };
 }
 /** Colore delle entrate extra. */
-export const INCOME_COLOR = "#10B981";
+export const INCOME_COLOR = "#258460";
 
 export const EYE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
 export const EYE_OFF_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.7 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>`;
