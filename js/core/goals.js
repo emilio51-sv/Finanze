@@ -4,6 +4,7 @@
  * Modulo puro: la data di oggi è un argomento.
  */
 import { parseLocalDateString, toLocalDateString, addMonthsClamped } from "./dates.js";
+import { getPayrollCycle } from "./cycle.js";
 
 /** Cicli (mesi) che restano da oggi alla scadenza, contando quello in corso; minimo 1. */
 export function cyclesUntil(today, deadlineStr) {
@@ -31,4 +32,39 @@ export function goalPlan(goal, today) {
   const cyclesLeft = cyclesUntil(today, goal.deadline);
   const neededCents = Math.ceil(missingCents / cyclesLeft);
   return { status: monthly >= neededCents ? "on-track" : "behind", missingCents, neededCents, cyclesLeft, finishDate };
+}
+
+/**
+ * Inizi di ciclo dopo `afterStr` fino al ciclo che contiene `refDate` compreso, dal più recente.
+ * Segue gli stipendi registrati e, dove mancano, la stima a giorno fisso.
+ */
+export function cycleStartsSince(settings, afterStr, refDate) {
+  const out = [];
+  let d = refDate;
+  for (let i = 0; i < 1200; i++) {
+    const c = getPayrollCycle(settings, d);
+    if (c.startStr <= afterStr) break;
+    out.push(c.startStr);
+    d = new Date(c.start.getFullYear(), c.start.getMonth(), c.start.getDate() - 1);
+  }
+  return out;
+}
+
+/**
+ * Quota di ogni piano versata a inizio ciclo: il saldo (`currentCents`) cresce di `monthlyCents`
+ * per ogni ciclo iniziato dopo `creditedCycle` (inizio dell'ultimo ciclo già contato).
+ * Un piano senza `creditedCycle` (salvato prima di questa regola) riceve la quota del ciclo in corso.
+ * @returns {{ goals: object[], changed: boolean }}
+ */
+export function creditGoals(goals, settings, refDate) {
+  const currentStart = getPayrollCycle(settings, refDate).startStr;
+  let changed = false;
+  const out = (goals || []).map((g) => {
+    if (!g || typeof g !== "object") return g;
+    if (g.creditedCycle && g.creditedCycle >= currentStart) return g;
+    const n = g.creditedCycle ? cycleStartsSince(settings, g.creditedCycle, refDate).length : 1;
+    changed = true;
+    return { ...g, currentCents: (g.currentCents || 0) + n * (g.monthlyCents || 0), creditedCycle: currentStart };
+  });
+  return { goals: out, changed };
 }
