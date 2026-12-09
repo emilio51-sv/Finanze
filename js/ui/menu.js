@@ -2,8 +2,8 @@
 import { $, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
 import { applyTheme } from "./theme.js";
-import { centsToInput } from "../core/money.js";
-import { toLocalDateString } from "../core/dates.js";
+import { centsToInput, formatValuta } from "../core/money.js";
+import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
 import { saveBackup, saveBackupFlow, renderBackupSettings } from "./backup.js";
 import { getPayrollPayments, getPayrollCycle } from "../core/cycle.js";
 import { parseAmountInput } from "../data/validate.js";
@@ -26,6 +26,8 @@ export function renderSalary() {
   const lbl = `Ciclo attuale: ${shortDate(cycle.start)} – ${shortDate(cycle.end)}`;
   $("#cfg-salary-cycle-label").textContent = lbl;
   $("#menu-cycle").textContent = lbl;
+  const sub = $("#stip-sum-sub");
+  if (sub) sub.textContent = latestPayment ? `${formatValuta(latestPayment.amountCents)} il ${shortDate(parseLocalDateString(latestPayment.date))} · ciclo ${shortDate(cycle.start)} – ${shortDate(cycle.end)}` : "Registra lo stipendio quando arriva";
   renderSalaryNote();
 }
 
