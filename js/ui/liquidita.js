@@ -47,7 +47,7 @@ export function renderLiquidita() {
   const liq = data.settings.liquidity;
   body.innerHTML = `
     <p class="lq-big money">${whole(t.totalCents)}</p>
-    <p class="cs-sub">pronti da usare oggi, stima senza investimenti</p>
+    <p class="cs-sub">sul conto in questo momento (stima)</p>
     <div class="lq-bar" role="img" aria-label="${label}">${bar}</div>
     <dl class="lq-rows">${rows}</dl>
     ${out ? `<h3 class="cs-h">Non contati nella liquidità</h3><dl class="ef-rows lq-out">${out}</dl>` : ""}
