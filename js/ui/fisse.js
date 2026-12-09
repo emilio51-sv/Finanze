@@ -33,7 +33,7 @@ function savingRow(fin) {
   if (s.exceedsCents) parts.push(`<span class="neg-txt">gli obiettivi collegati chiedono ${formatValuta(s.exceedsCents)} in più</span>`);
   else if (funded.length) parts.push(`dentro: ${funded.map((g) => escapeHtml(g.name)).join(", ")}`);
   if (!set && !funded.length) {
-    return planRow(ICONS.saving || ICONS.goal, "#258460", "Risparmio mensile", parts.join(" · ") || "non impostato: tocca per scegliere una cifra", "Imposta", "muted", "saving", "sub-risparmio");
+    return planRow(ICONS.saving || ICONS.goal, "#258460", "Risparmio mensile", parts.join(" · ") || "non ancora impostato", "Imposta", "muted", "saving", "sub-risparmio");
   }
   return planRow(ICONS.saving || ICONS.goal, "#258460", "Risparmio mensile", parts.join(" · ") || "va nella Cassa risparmi a fine ciclo", `−${formatValuta(fin.monthlySavingCents)}`, "", "saving", "sub-risparmio");
 }
@@ -42,15 +42,15 @@ function renderPlanSummary() {
   const fin = computeFinancials(ctx.store.data, new Date());
   const inflow = fin.baseIncome + fin.extraIncomeCents;
   const rows = [
-    planRow(ICONS.income, INCOME_COLOR, "Entrate del ciclo", fin.extraIncomeCents ? "stipendio ed entrate extra" : "stipendio", `+${formatValuta(inflow)}`, "pos", "stipendio"),
+    planRow(ICONS.income, INCOME_COLOR, "Entrate del ciclo", fin.extraIncomeCents ? "stipendio ed extra" : "stipendio", `+${formatValuta(inflow)}`, "pos", "stipendio"),
     fin.debitoCents ? planRow(ICONS.varie, "#8E8E93", "Debito riportato", "dal ciclo precedente", `−${formatValuta(fin.debitoCents)}`) : "",
     planRow(ICONS.auto, "#236EEF", "Spese fisse", "quote mensili", `−${formatValuta(fin.monthlyFixedCents)}`, "", "fisse"),
     savingRow(fin),
-    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#257F93", "PAC e obiettivi", "messi da parte a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`, "", "pac") : ""
+    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#257F93", "PAC e obiettivi", "a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`, "", "pac") : ""
   ];
   const el = $("#plan-summary");
   el.innerHTML = `<p class="eyebrow plan-eyebrow">Come si divide lo stipendio</p><div role="list">${rows.join("")}</div>`
-    + `<div class="plan-result"><span>Spendibile nel ciclo<small>per ogni giorno, su ${fin.totalDays} giorni</small></span><b class="money">${formatValuta(fin.budgetVariabilePianificato)}</b></div>`;
+    + `<div class="plan-result"><span>Spendibile nel ciclo<small>da spendere in ${fin.totalDays} giorni</small></span><b class="money">${formatValuta(fin.budgetVariabilePianificato)}</b></div>`;
 }
 
 const savingWhen = () => document.querySelector('input[name="saving-when"]:checked').value;

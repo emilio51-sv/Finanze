@@ -1362,3 +1362,20 @@ button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; b
 .tab-mark::before { background: linear-gradient(90deg, var(--metal-lo), var(--metal-hi), var(--metal-lo)) !important; height: 3px; }
 /* nella Home le icone di categoria diventano piastrine metalliche con il simbolo bianco */
 #view-oggi .ic, #view-oggi .cr-ic, :root[data-theme="dark"] #view-oggi .ic, :root[data-theme="dark"] #view-oggi .cr-ic { color: #fff !important; }
+/* =========================================================
+   RIFINITURE · revisione notturna
+   ========================================================= */
+/* Piano › come si divide lo stipendio: righe con aria, freccia allineata alla cifra */
+#plan-summary .plan-eyebrow { margin-bottom: 6px; }
+#plan-summary .plan-row { padding-block: 12px; gap: 12px; min-height: 60px; }
+#plan-summary .plan-go .chev { align-self: center; margin-left: 0; width: 10px; text-align: center; }
+#plan-summary .plan-row .item-amt { align-self: center; }
+#plan-summary .plan-row .item-sub { margin-top: 1px; }
+#plan-summary .plan-result { margin-top: 4px; padding-top: 16px; align-items: center; }
+/* controllo segmentato: nel tema scuro la voce scelta è una pastiglia piena, leggibile sopra il mercurio */
+:root[data-theme="dark"] .seg { background: rgb(20 20 23 / .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+:root[data-theme="dark"] .seg input:checked + span { background: linear-gradient(180deg, #4A4A50, #38383D); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 2px 10px -2px rgba(0,0,0,.6); color: #fff; }
+.seg { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+/* piè di pagina del Menu: alone smerigliato, si legge anche sopra i riflessi rossi */
+.foot-note { text-shadow: 0 0 10px rgb(var(--tint) / 1), 0 0 4px rgb(var(--tint) / 1); color: var(--ink2); }
+:root[data-theme="dark"] .foot-note { text-shadow: 0 0 10px rgb(6 6 7 / 1), 0 0 4px rgb(6 6 7 / 1); }
