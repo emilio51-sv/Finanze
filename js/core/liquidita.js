@@ -12,10 +12,35 @@
  */
 
 import { computeFinancials } from "./budget.js";
-import { parseLocalDateString, isDateString } from "./dates.js";
+import { parseLocalDateString, isDateString, toLocalDateString, addDays } from "./dates.js";
+import { dueDatesBetween } from "./recurring.js";
 
-/** Soldi del ciclo in corso ancora sul conto: saldo del ciclo (senza il debito, già tolto dalla Cassa) + risparmio mensile. */
-export const cycleCashCents = (fin) => (fin.availableCents || 0) + (fin.debitoCents || 0) + (fin.monthlySavingCents || 0);
+/**
+ * Soldi del ciclo in corso ancora sul conto, con i movimenti veri: stipendio ed entrate extra meno le spese
+ * registrate, le spese fisse già addebitate e le quote di obiettivi e PAC (escono a inizio ciclo).
+ * Il risparmio mensile resta dentro: è sul conto finché non lo dividi. Il debito riportato non si toglie:
+ * il ciclo in rosso l'ha già tolto dalla Cassa.
+ */
+export const cycleCashCents = (fin) => (fin.baseIncome || 0) + (fin.extraIncomeCents || 0)
+  - (fin.variableExpensesCents || 0) - (fin.fixedPostedCents || 0) - (fin.monthlyGoalsCents || 0);
+
+/**
+ * Spese fisse ancora da pagare in questo ciclo (da oggi alla fine): quelle con un calendario noto
+ * e non ancora registrate. Servono per la riga "dopo le spese previste".
+ */
+export function plannedChargesCents(data, fin, now) {
+  const today = toLocalDateString(now);
+  const from = toLocalDateString(addDays(now, -1));
+  const ids = new Set((data.transactions || []).map((t) => t.id));
+  let cents = 0;
+  for (const r of data.recurring || []) {
+    if (!r || r.active === false) continue;
+    for (const d of dueDatesBetween(r, from, fin.cycle.endStr)) {
+      if (d >= today && !ids.has(`auto_${r.id}_${d}`)) cents += r.amountCents || 0;
+    }
+  }
+  return cents;
+}
 
 /**
  * I soldi sul conto scritti a mano, con il loro punto di partenza nel ciclo.
@@ -35,8 +60,10 @@ export function anchorLiquidity(data) {
     settings: { ...data.settings, payrollPayments: (data.settings.payrollPayments || []).filter((p) => p && p.date <= liq.date) }
   };
   const fin = computeFinancials(past, parseLocalDateString(liq.date));
-  if (!(fin.baseIncome > 0) || fin.cycle.startStr >= liq.date) return liq;
-  return { ...liq, cycleStart: fin.cycle.startStr, cycleRefCents: cycleCashCents(fin) };
+  if (!(fin.baseIncome > 0) || fin.cycle.startStr > liq.date) return liq;
+  const ref = cycleCashCents(fin);
+  /* la cifra scritta comprende i soldi del ciclo di allora: quelli restano al ciclo, il resto va a fondo e Cassa */
+  return { ...liq, cents: Math.max(0, liq.cents - Math.max(0, ref)), writtenCents: liq.cents, cycleStart: fin.cycle.startStr, cycleRefCents: ref };
 }
 
 /**
@@ -49,20 +76,27 @@ export function anchorLiquidity(data) {
 export function totalLiquidity(ledger, fin, liquidity, goals = []) {
   if (!ledger || !liquidity) return null;
   const whole = Boolean(fin && fin.cycle && liquidity.date < fin.cycle.startStr && fin.baseIncome > 0);
-  /* scritti durante questo ciclo: conta solo quello che è cambiato dopo */
+  /* scritti durante questo ciclo: i soldi del ciclo sono stati tolti dalla cifra (anchorLiquidity) e contano qui */
   const partial = Boolean(fin && fin.cycle && liquidity.cycleStart === fin.cycle.startStr && Number.isFinite(liquidity.cycleRefCents));
   const cycleIncluded = whole || partial;
-  const cycleCents = whole ? cycleCashCents(fin) : partial ? cycleCashCents(fin) - liquidity.cycleRefCents : 0;
+  const cycleCents = cycleIncluded ? cycleCashCents(fin) : 0;
+  /* il ciclo in corso è andato oltre tutte le entrate: il buco si copre subito, prima con la Cassa poi con il fondo,
+     come farà la chiusura del ciclo */
+  const gap = Math.max(0, -cycleCents);
+  const fromCassaCents = Math.min(Math.max(0, ledger.cassaCents), gap);
+  const fromFundCents = Math.min(Math.max(0, ledger.fundCents), gap - fromCassaCents);
   const parts = [
-    { key: "fondo", cents: ledger.fundCents },
-    { key: "cassa", cents: ledger.cassaCents },
-    ...(cycleIncluded ? [{ key: "ciclo", cents: cycleCents }] : [])
+    { key: "fondo", cents: ledger.fundCents - fromFundCents },
+    { key: "cassa", cents: ledger.cassaCents - fromCassaCents },
+    ...(cycleIncluded ? [{ key: "ciclo", cents: cycleCents + fromCassaCents + fromFundCents }] : [])
   ];
   const goalsCents = (goals || []).reduce((a, g) => a + (Number.isFinite(g && g.currentCents) ? Math.max(0, g.currentCents) : 0), 0);
   return {
-    totalCents: Math.max(0, parts.reduce((a, p) => a + p.cents, 0)),
+    totalCents: parts.reduce((a, p) => a + p.cents, 0),
     parts,
     cycleIncluded,
+    cycleCents,
+    cover: { fromCassaCents, fromFundCents },
     excluded: { goalsCents, investedCents: ledger.investedCents || 0 }
   };
 }

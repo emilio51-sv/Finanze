@@ -99,7 +99,7 @@ export function estimateLiquidity(liquidity, snapshots, moves = []) {
   /* soldi usciti dalla Cassa risparmi: investiti o spesi dai risparmi */
   const out = movesAfter(liquidity, moves)
     .reduce((a, m) => a + (m.kind === "destina" ? (m.investCents || 0) : m.kind === "spesa" ? (m.amountCents || 0) : 0), 0);
-  const added = after.reduce((a, s) => a + (s.balanceCents || 0) + (s.monthlySavingCents || 0) - (s.startDate < liquidity.date ? liquidity.cycleRefCents : 0), 0) - out;
+  const added = after.reduce((a, s) => a + (s.balanceCents || 0) + (s.monthlySavingCents || 0), 0) - out;
   return { cents: Math.max(0, liquidity.cents + added), baseCents: liquidity.cents, baseDate: liquidity.date, addedCents: added, cycles: after.length };
 }
 

@@ -17,6 +17,9 @@
 export const movesAfter = (liquidity, moves) => (moves || []).filter((m) => m && (m.date > liquidity.date
   || (m.date === liquidity.date && (m.at || 0) >= (liquidity.at || 0))));
 
+/** Il ciclo in corso quando sono stati scritti i soldi sul conto: i suoi soldi sono stati tolti dalla cifra e contano per intero. */
+export const isAnchor = (s, liquidity) => Number.isFinite(liquidity.cycleRefCents) && s.startDate === liquidity.cycleStart;
+
 /** Cicli chiusi che contano dopo i soldi scritti: quelli iniziati dopo e, se c'è, quello in corso quando sono stati scritti. */
 export const closedFrom = (snapshots, liquidity) => [...(snapshots || [])]
   .filter((s) => s && s.endDate && (s.startDate >= liquidity.date || (Number.isFinite(liquidity.cycleRefCents) && s.startDate === liquidity.cycleStart)))
@@ -49,7 +52,7 @@ export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targ
 
   /* eventi in ordine di data: un ciclo chiuso conta il giorno dopo la sua fine (quando arriva lo stipendio) */
   const events = [
-    ...closedFrom(snapshots, liquidity).map((s) => ({ date: s.endDate, order: 0, snap: s, partial: s.startDate < liquidity.date })),
+    ...closedFrom(snapshots, liquidity).map((s) => ({ date: s.endDate, order: 0, snap: s, partial: isAnchor(s, liquidity) })),
     ...movesAfter(liquidity, moves).map((m) => ({ date: m.date, order: 1, move: m }))
   ].sort((a, b) => a.date.localeCompare(b.date) || a.order - b.order);
 
@@ -63,8 +66,7 @@ export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targ
 
   for (const e of events) {
     if (e.snap) {
-      /* ciclo già in corso quando sono stati scritti i soldi: conta solo quello che è cambiato dopo */
-      const saved = cycleSavedCents(e.snap) - (e.partial ? liquidity.cycleRefCents : 0);
+      const saved = cycleSavedCents(e.snap);
       if (saved >= 0) {
         cassa += saved;
         history.push({ date: e.date, kind: "entrata", startDate: e.snap.startDate, cassaCents: saved, fundCents: 0 });
@@ -98,7 +100,7 @@ export function savingsLedger(liquidity, snapshots, moves, livingCostCents, targ
   let room = cassa;
   const pending = [];
   for (const s of closedFrom(snapshots, liquidity).reverse()) {
-    const saved = cycleSavedCents(s) - (s.startDate < liquidity.date ? liquidity.cycleRefCents : 0);
+    const saved = cycleSavedCents(s);
     if (saved <= 0 || decided.has(s.startDate) || room <= 0) continue;
     const cents = Math.min(saved, room);
     room -= cents;

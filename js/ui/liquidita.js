@@ -10,7 +10,7 @@ import { parseLocalDateString } from "../core/dates.js";
 import { computeFinancials } from "../core/budget.js";
 import { monthlyLivingCostCents, EMERGENCY_MIN_MONTHS } from "../core/kpi.js";
 import { savingsLedger } from "../core/cassa.js";
-import { totalLiquidity, liquidityShares, anchorLiquidity } from "../core/liquidita.js";
+import { totalLiquidity, liquidityShares, anchorLiquidity, plannedChargesCents } from "../core/liquidita.js";
 import { openLiquidity } from "./kpi.js";
 
 const whole = (c) => (c < 0 ? "−" : "") + formatValuta(Math.round(Math.abs(c) / 100) * 100).replace(/,\d+/, "");
@@ -19,7 +19,7 @@ const pct = (r) => `${Math.round(r * 100)}%`;
 const LABELS = {
   fondo: ["Fondo di emergenza", "per gli imprevisti"],
   cassa: ["Cassa risparmi", "liquidi, per spese grosse"],
-  ciclo: ["Stipendio di questo ciclo", "ancora sul conto, risparmio compreso"]
+  ciclo: ["Questo mese", "entrate meno uscite registrate"]
 };
 
 export function renderLiquidita() {
@@ -35,10 +35,15 @@ export function renderLiquidita() {
       + `<button type="button" class="btn btn-soft btn-block" data-lq-liq>Scrivi quanto hai sul conto</button></div>`;
     return;
   }
+  const planned = t.cycleIncluded ? plannedChargesCents(data, fin, new Date()) : 0;
   const shares = liquidityShares(t.parts);
   const bar = t.parts.map((p, i) => (shares[i] > 0 ? `<i data-k="${p.key}" style="flex-grow:${shares[i].toFixed(4)}"></i>` : "")).join("");
   const label = t.parts.map((p, i) => `${LABELS[p.key][0]} ${pct(shares[i])}`).join(", ");
-  const rows = t.parts.map((p, i) => `<div data-k="${p.key}"><dt><i aria-hidden="true"></i><span>${LABELS[p.key][0]}<small>${LABELS[p.key][1]}</small></span></dt>`
+  const covered = t.cover.fromCassaCents + t.cover.fromFundCents;
+  const sub = (k) => (k === "ciclo" && covered
+    ? `spese oltre le entrate del mese: ${whole(covered)} presi ${[t.cover.fromCassaCents ? "dalla Cassa" : "", t.cover.fromFundCents ? "dal fondo" : ""].filter(Boolean).join(" e ")}`
+    : LABELS[k][1]);
+  const rows = t.parts.map((p, i) => `<div data-k="${p.key}"><dt><i aria-hidden="true"></i><span>${LABELS[p.key][0]}<small>${sub(p.key)}</small></span></dt>`
     + `<dd><b class="money">${whole(p.cents)}</b><small>${pct(shares[i])}</small></dd></div>`).join("");
   const out = [
     t.excluded.goalsCents ? `<div><dt>PAC e obiettivi<small>già accantonati</small></dt><dd class="money">${whole(t.excluded.goalsCents)}</dd></div>` : "",
@@ -48,10 +53,11 @@ export function renderLiquidita() {
   body.innerHTML = `
     <p class="lq-big money">${whole(t.totalCents)}</p>
     <p class="cs-sub">sul conto in questo momento (stima)</p>
+    ${planned ? `<p class="lq-after"><span>Dopo le spese previste<small>${whole(planned)} di spese fisse ancora da addebitare entro il ${shortDate(fin.cycle.end)}</small></span><b class="money">${whole(t.totalCents - planned)}</b></p>` : ""}
     <div class="lq-bar" role="img" aria-label="${label}">${bar}</div>
     <dl class="lq-rows">${rows}</dl>
     ${out ? `<h3 class="cs-h">Non contati nella liquidità</h3><dl class="ef-rows lq-out">${out}</dl>` : ""}
-    <p class="ef-foot">Parte da <span class="money">${whole(liq.cents)}</span> scritti il ${shortDate(parseLocalDateString(liq.date))} e si aggiorna a ogni stipendio${t.cycleIncluded ? "" : "; lo stipendio di questo ciclo è già dentro quella cifra"}. Se non torna con la banca, correggila.</p>`;
+    <p class="ef-foot">Parte da <span class="money">${whole(liq.cents)}</span> scritti il ${shortDate(parseLocalDateString(liq.date))} e si aggiorna a ogni stipendio${t.cycleIncluded ? ", e segue ogni spesa ed entrata del mese" : "; lo stipendio di questo ciclo è già dentro quella cifra"}. Se non torna con la banca, correggila.</p>`;
 }
 
 export function initLiquidita() {

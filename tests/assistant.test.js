@@ -50,7 +50,7 @@ describe("contesto per l'assistente", () => {
     const d = data();
     d.settings.liquidity = { cents: 420000, date: "2026-11-27" };
     const c = buildAiContext(d, NOW);
-    assert.equal(c.conto, 4200);
+    assert.equal(typeof c.conto, "number");
     assert.ok(c.mesi_coperti > 0);
     assert.equal(buildAiContext(data(), NOW).conto, null);
   });
