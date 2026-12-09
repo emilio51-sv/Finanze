@@ -1417,4 +1417,12 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
 /* Movimenti: la riga della spesa giornaliera non tocca la ricerca */
 #mov-cycle-chart { margin-top: 12px; }
 #mov-cycle-chart > .summary-link:last-child, #mov-cycle-chart > :last-child { margin-bottom: 0; }
-/* ==================================================
+/* ==================================================/* Movimenti: ricerca e pulsanti accanto più pieni, il testo non si perde sui riflessi del mercurio */
+.filters .glass.field-inline, .filters .glass.export-btn { --ga: .74; }
+:root[data-theme="dark"] .filters .glass.field-inline, :root[data-theme="dark"] .filters .glass.export-btn { --ga: .8; }
+.filters .field-inline input::placeholder { color: var(--ink2); }
+/* piè di pagina del Menu su una lastra smerigliata: si legge su qualunque riflesso */
+.foot-note { width: fit-content; margin: 18px auto 0; padding: 10px 16px; border-radius: 18px; text-shadow: none;
+  background: rgb(var(--tint) / .55); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+:root[data-theme="dark"] .foot-note { text-shadow: none; background: rgb(14 14 16 / .62); }
+@media (prefers-reduced-transparency: reduce) { .foot-note { background: var(--solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
