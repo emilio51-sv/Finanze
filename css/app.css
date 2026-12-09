@@ -21,7 +21,7 @@
   --ok: #17693A; --warn: #8A4C00; --over: #B01E14;
   --ok-f: #34C759; --warn-f: #FF9F0A; --over-f: #FF3B30;
   --sel: rgba(10,10,12,.08);
-  --acc: #D8231A; --acc-t: #B3170F; --acc-ink: #fff;
+  --acc: #DD2E43; --acc-t: #A42030; --acc-ink: #fff;
   --series: var(--ink); --bars: color-mix(in srgb, var(--ink) 30%, transparent);
   --solid: #F2F2F4;
   color-scheme: light;
@@ -37,23 +37,24 @@
   --ok: #4ADE80; --warn: #FFB340; --over: #FF6B60;
   --ok-f: #30D158; --warn-f: #FF9F0A; --over-f: #FF453A;
   --sel: rgba(0,0,0,.38);
-  --acc: #E0261C; --acc-t: #FF6A60; --acc-ink: #fff;
+  --acc: #DC2E4E; --acc-t: #FE7B8A; --acc-ink: #fff;
   --solid: #1C1C1F;
   color-scheme: dark;
 }
 
-/* Tinta scelta in Menu › Aspetto (settings.tint). Il rosso è quella di base, definita sopra.
+/* Tinta scelta in Menu › Aspetto (settings.tint). Il Rubino (chiave "rosso") è quella di base, definita sopra.
+   Classiche «Gioielli brillanti»: la più luminosa possibile con il bianco sopra ad almeno 4,5:1.
    Ogni tinta cambia accento e sfondo; i colori di stato (--ok, --warn, --over) restano gli stessi,
    così uno sforamento si legge sempre come tale. Testo su accento e accento su sfondo: almeno 4,5:1.
    Gli stessi sfondi stanno in ui/theme.js (barra di stato e mercurio). */
-:root[data-tint="rosa"]:not([data-theme="dark"]) { --bg: #EAD9DF; --solid: #F7EEF1; --sh: rgba(70,10,40,.16); --acc: #D6246E; --acc-t: #A8124F; }
-:root[data-tint="rosa"][data-theme="dark"] { --bg: #0A0608; --solid: #22181C; --tint: 36 25 30; --acc: #DA2A73; --acc-t: #FF7EB3; }
-:root[data-tint="viola"]:not([data-theme="dark"]) { --bg: #DFDAEA; --solid: #F2EFF8; --sh: rgba(40,20,80,.16); --acc: #7C3AED; --acc-t: #6427D4; }
-:root[data-tint="viola"][data-theme="dark"] { --bg: #08060C; --solid: #1D1924; --tint: 30 26 38; --acc: #7C3AED; --acc-t: #B9A2FF; }
-:root[data-tint="blu"]:not([data-theme="dark"]) { --bg: #D7DEEA; --solid: #EEF2F8; --sh: rgba(10,30,70,.16); --acc: #1F5FD6; --acc-t: #1A4FB8; }
-:root[data-tint="blu"][data-theme="dark"] { --bg: #05070B; --solid: #171C24; --tint: 25 30 38; --acc: #2563EB; --acc-t: #7EAEFF; }
-:root[data-tint="turchese"]:not([data-theme="dark"]) { --bg: #D3E4E3; --solid: #ECF5F4; --sh: rgba(5,50,50,.16); --acc: #0E7C78; --acc-t: #0B6663; }
-:root[data-tint="turchese"][data-theme="dark"] { --bg: #040908; --solid: #152020; --tint: 22 34 33; --acc: #0F7F7A; --acc-t: #4FD1C5; }
+:root[data-tint="rosa"]:not([data-theme="dark"]) { --bg: #EAD9DF; --solid: #F7EEF1; --sh: rgba(70,10,40,.16); --acc: #D72D7B; --acc-t: #9F1F5A; }
+:root[data-tint="rosa"][data-theme="dark"] { --bg: #0A0608; --solid: #22181C; --tint: 36 25 30; --acc: #D62D7D; --acc-t: #FE75B5; }
+:root[data-tint="viola"]:not([data-theme="dark"]) { --bg: #DFDAEA; --solid: #F2EFF8; --sh: rgba(40,20,80,.16); --acc: #8F50F0; --acc-t: #7026CB; }
+:root[data-tint="viola"][data-theme="dark"] { --bg: #08060C; --solid: #1D1924; --tint: 30 26 38; --acc: #8A52F0; --acc-t: #B591FD; }
+:root[data-tint="blu"]:not([data-theme="dark"]) { --bg: #D7DEEA; --solid: #EEF2F8; --sh: rgba(10,30,70,.16); --acc: #376CEF; --acc-t: #063AEB; }
+:root[data-tint="blu"][data-theme="dark"] { --bg: #05070B; --solid: #171C24; --tint: 25 30 38; --acc: #3B6BEF; --acc-t: #7EA2FD; }
+:root[data-tint="turchese"]:not([data-theme="dark"]) { --bg: #D3E4E3; --solid: #ECF5F4; --sh: rgba(5,50,50,.16); --acc: #258368; --acc-t: #19604B; }
+:root[data-tint="turchese"][data-theme="dark"] { --bg: #040908; --solid: #152020; --tint: 22 34 33; --acc: #258368; --acc-t: #13BA8F; }
 /* Premium: toni profondi e metallici. Elettriche: accenti al neon; dove il bianco non si leggerebbe,
    il simbolo sopra l'accento è una versione profonda della stessa tinta (almeno 4,5:1). */
 :root[data-tint="oro"]:not([data-theme="dark"]) { --bg: #E6DFD2; --solid: #F5F1EA; --acc: #8C6A1C; --acc-t: #7A5A12; --acc-ink: #FFFFFF; }
@@ -1283,3 +1284,26 @@ button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; b
 .lq-out { margin-top: 12px; }
 #plan-summary .plan-go { border-top: .5px solid var(--line); }
 #plan-summary [role="listitem"]:first-child > .plan-go { border-top: 0; }
+
+/* =========================================================
+   FINITURA METALLIZZATA
+   Tasto +, pulsanti pieni, pallini delle tinte, trattino della tab attiva e icone delle categorie
+   sono piastrine di metallo anodizzato nella loro tinta (--m): una banda scura al centro tiene
+   leggibile il simbolo bianco, i riflessi chiari stanno ai bordi.
+   ========================================================= */
+.fab, .btn-primary, .ai-send, .ai-orb, .tint-now, .tints .dot, .tab-mark::before, .ic, .cr-ic, .voice-btn.listening {
+  --m: var(--acc);
+}
+.ic, .cr-ic, .tints .dot { --m: var(--c, var(--acc)); }
+.fab, .btn-primary, .ai-send, .ai-orb, .tint-now, .tints .dot, .tab-mark::before, .ic, .cr-ic, .voice-btn.listening {
+  --metal-hi: color-mix(in srgb, var(--m) 45%, #fff); --metal-lo: color-mix(in srgb, var(--m) 62%, #000); }
+.fab, .btn-primary, .ai-send, .ai-orb, .tint-now, .tints .dot, .ic, .cr-ic {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,0) 42%, rgba(0,0,0,0) 58%, rgba(0,0,0,.22) 100%),
+    linear-gradient(115deg, var(--metal-hi) 0%, var(--m) 22%, var(--metal-lo) 46%, var(--m) 60%, var(--metal-hi) 78%, var(--m) 90%, var(--metal-lo) 100%) !important;
+}
+.fab { box-shadow: 0 0 0 5px rgb(var(--tint) / .85), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.18), 0 14px 26px -12px var(--acc) !important; }
+.ic, .cr-ic, .tints .dot, .tint-now, .btn-primary, .ai-send { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,255,255,.25) !important; }
+.tab-mark::before { background: linear-gradient(90deg, var(--metal-lo), var(--metal-hi), var(--metal-lo)) !important; height: 3px; }
+/* nella Home le icone di categoria diventano piastrine metalliche con il simbolo bianco */
+#view-oggi .ic, #view-oggi .cr-ic, :root[data-theme="dark"] #view-oggi .ic, :root[data-theme="dark"] #view-oggi .cr-ic { color: #fff !important; }

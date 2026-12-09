@@ -34,11 +34,11 @@
   <style>
     .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; pointer-events: none; background: #D8D9DC; color: #0A0A0C; font: 600 22px -apple-system, system-ui, sans-serif; }
     :root[data-theme="dark"] .splash { background: #060607; color: #F5F5F7; }
-    .sp-acc { fill: #D8231A; }
-    :root[data-tint="rosa"] .splash { background: #EAD9DF; } :root[data-tint="rosa"][data-theme="dark"] .splash { background: #0A0608; } :root[data-tint="rosa"] .sp-acc { fill: #D6246E; }
-    :root[data-tint="viola"] .splash { background: #DFDAEA; } :root[data-tint="viola"][data-theme="dark"] .splash { background: #08060C; } :root[data-tint="viola"] .sp-acc { fill: #7C3AED; }
-    :root[data-tint="blu"] .splash { background: #D7DEEA; } :root[data-tint="blu"][data-theme="dark"] .splash { background: #05070B; } :root[data-tint="blu"] .sp-acc { fill: #1F5FD6; }
-    :root[data-tint="turchese"] .splash { background: #D3E4E3; } :root[data-tint="turchese"][data-theme="dark"] .splash { background: #040908; } :root[data-tint="turchese"] .sp-acc { fill: #0E7C78; }
+    .sp-acc { fill: #DD2E43; }
+    :root[data-tint="rosa"] .splash { background: #EAD9DF; } :root[data-tint="rosa"][data-theme="dark"] .splash { background: #0A0608; } :root[data-tint="rosa"] .sp-acc { fill: #D72D7B; }
+    :root[data-tint="viola"] .splash { background: #DFDAEA; } :root[data-tint="viola"][data-theme="dark"] .splash { background: #08060C; } :root[data-tint="viola"] .sp-acc { fill: #8F50F0; }
+    :root[data-tint="blu"] .splash { background: #D7DEEA; } :root[data-tint="blu"][data-theme="dark"] .splash { background: #05070B; } :root[data-tint="blu"] .sp-acc { fill: #376CEF; }
+    :root[data-tint="turchese"] .splash { background: #D3E4E3; } :root[data-tint="turchese"][data-theme="dark"] .splash { background: #040908; } :root[data-tint="turchese"] .sp-acc { fill: #258368; }
     :root[data-tint="oro"] .splash { background: #E6DFD2; } :root[data-tint="oro"][data-theme="dark"] .splash { background: #090806; } :root[data-tint="oro"] .sp-acc { fill: #8C6A1C; }
     :root[data-tint="champagne"] .splash { background: #EDE4DA; } :root[data-tint="champagne"][data-theme="dark"] .splash { background: #0A0807; } :root[data-tint="champagne"] .sp-acc { fill: #8A5E4A; }
     :root[data-tint="titanio"] .splash { background: #D9DADB; } :root[data-tint="titanio"][data-theme="dark"] .splash { background: #050506; } :root[data-tint="titanio"] .sp-acc { fill: #2C2E33; }
@@ -62,7 +62,7 @@
         <rect class="sp-coin" style="animation-delay:0.00s" x="18" y="72" width="64" height="10.5" rx="5.25" fill="#0B0B0D"/>
         <rect class="sp-coin" style="animation-delay:0.11s" x="26" y="58" width="48" height="10.5" rx="5.25" fill="#0B0B0D"/>
         <rect class="sp-coin" style="animation-delay:0.22s" x="34" y="44" width="32" height="10.5" rx="5.25" fill="#0B0B0D"/>
-        <rect class="sp-coin sp-acc" style="animation-delay:0.33s" x="42" y="30" width="16" height="10.5" rx="5.25" fill="#D8231A"/>
+        <rect class="sp-coin sp-acc" style="animation-delay:0.33s" x="42" y="30" width="16" height="10.5" rx="5.25" fill="#DD2E43"/>
       </g>
       <rect x=".4" y=".4" width="99.2" height="99.2" rx="22" fill="none" stroke="#000" stroke-opacity=".08" stroke-width=".8"/>
     </svg>
@@ -165,7 +165,7 @@
             <div id="recent-empty-state" class="empty hidden"><b>Nessun movimento</b>Tocca + per registrare la prima spesa.</div>
           </article>
           <article class="glass card backup-card w2 hidden" id="backup-card" aria-labelledby="backup-card-title">
-            <div class="backup-h"><span class="ic" style="--c:#3B82F6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.7 8 4 4 0 0 1 17 18z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></span>
+            <div class="backup-h"><span class="ic" style="--c:#236EEF" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.7 8 4 4 0 0 1 17 18z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg></span>
               <div class="setting-copy"><b id="backup-card-title">È ora di un backup</b><small id="backup-card-age">Ultimo backup: mai</small></div></div>
             <div class="backup-nav"><button type="button" class="btn" id="backup-card-later">Più tardi</button><button type="button" class="btn btn-soft" id="backup-card-save">Salva backup</button></div>
           </article>
@@ -318,15 +318,15 @@
               <label><input type="radio" name="cfg-theme" value="dark"><span>Scuro</span></label>
             </div>
             <details class="tint-pick" id="tint-pick">
-              <summary><span class="tint-sum"><span>Tinta</span><small id="tint-current">Rosso</small></span><span class="tint-now" aria-hidden="true"></span><svg class="tint-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+              <summary><span class="tint-sum"><span>Tinta</span><small id="tint-current">Rubino</small></span><span class="tint-now" aria-hidden="true"></span><svg class="tint-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
               <div class="tint-groups">
               <fieldset class="tints">
                 <legend>Classiche</legend>
-                <label style="--c:#D8231A"><input type="radio" name="cfg-tint" value="rosso"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Rosso</span></label>
-                <label style="--c:#D6246E"><input type="radio" name="cfg-tint" value="rosa"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Rosa</span></label>
-                <label style="--c:#7C3AED"><input type="radio" name="cfg-tint" value="viola"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Viola</span></label>
-                <label style="--c:#1F5FD6"><input type="radio" name="cfg-tint" value="blu"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Blu</span></label>
-                <label style="--c:#0E7C78"><input type="radio" name="cfg-tint" value="turchese"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Turchese</span></label>
+                <label style="--c:#DD2E43"><input type="radio" name="cfg-tint" value="rosso"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Rubino</span></label>
+                <label style="--c:#D72D7B"><input type="radio" name="cfg-tint" value="rosa"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Tormalina</span></label>
+                <label style="--c:#8F50F0"><input type="radio" name="cfg-tint" value="viola"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Ametista</span></label>
+                <label style="--c:#376CEF"><input type="radio" name="cfg-tint" value="blu"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Zaffiro</span></label>
+                <label style="--c:#258368"><input type="radio" name="cfg-tint" value="turchese"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Smeraldo</span></label>
               </fieldset>
               <fieldset class="tints">
                 <legend>Premium</legend>
@@ -378,18 +378,18 @@
 
           <article class="glass card" id="menu-guida" style="padding-block:6px">
             <button type="button" class="action" id="btn-help">
-              <span class="ic" style="--c:#0EA5E9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></span>
+              <span class="ic" style="--c:#257F93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></span>
               <span class="setting-copy"><b>Guida dell’app</b><small>Un giro delle schermate, passo per passo</small></span><span class="chev" aria-hidden="true">›</span>
             </button>
           </article>
 
           <article class="glass card" id="menu-dati" style="padding-block:6px">
             <button type="button" class="action" id="btn-export-json">
-              <span class="ic" style="--c:#3B82F6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></span>
+              <span class="ic" style="--c:#236EEF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></span>
               <span class="setting-copy"><b>Salva backup in File</b><small id="backup-status-text">Ultimo backup: mai</small></span><span class="chev" aria-hidden="true">›</span>
             </button>
             <button type="button" class="action" id="btn-import-json">
-              <span class="ic" style="--c:#8B5CF6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg></span>
+              <span class="ic" style="--c:#924DF0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg></span>
               <span class="setting-copy"><b>Ripristina da backup</b><small>Importa un file JSON esportato</small></span><span class="chev" aria-hidden="true">›</span>
             </button>
             <input type="file" id="import-json-input" accept="application/json,.json" hidden>
