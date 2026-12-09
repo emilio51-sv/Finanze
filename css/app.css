@@ -1443,3 +1443,12 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
 .big-text #plan-summary .plan-row > .item-meta { grid-area: meta; }
 .big-text #plan-summary .plan-row > .item-amt { grid-area: amt; text-align: left; align-self: start; }
 .big-text #plan-summary .plan-row > .chev { grid-area: chev; }
+/* Budget del ciclo «a giorni»: la barra è divisa in tante tacche quanti sono i giorni del ciclo.
+   Ogni tacca vale la quota media di un giorno; quelle tinte sono i giorni passati (il previsto a oggi),
+   quelle piene sono quanto hai speso. Si legge come un calendario: «ho speso 1 giorno e mezzo in 2 giorni». */
+.hg-t.m{height:18px;border-radius:5px;overflow:hidden;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100% / var(--n) - 2.5px),transparent 0 calc(100% / var(--n)));mask:repeating-linear-gradient(90deg,#000 0 calc(100% / var(--n) - 2.5px),transparent 0 calc(100% / var(--n)));background:color-mix(in srgb,var(--ink) 10%,transparent)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.hg-t.m::after{display:none}
+.hg-t.m>i{left:0;top:0;bottom:0;border-radius:0;width:calc(100% * var(--v,1))}
+.hg-t.m>i.fill{min-width:0}
+.hg-t.m::before{left:0;top:0;bottom:0;border-radius:0;width:calc(100% * var(--m,0));background:color-mix(in srgb,var(--ink) 22%,transparent)}
+.hg-t .hg-mark{display:none}
