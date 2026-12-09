@@ -17,15 +17,15 @@ import { dueDatesBetween } from "./recurring.js";
 
 /**
  * Soldi del ciclo in corso ancora sul conto, con i movimenti veri: stipendio ed entrate extra meno le spese
- * registrate, le spese fisse già addebitate e le quote di obiettivi e PAC (escono a inizio ciclo).
+ * registrate, le spese fisse arrivate alla loro data di addebito (registrate o no) e le quote di obiettivi e PAC (escono a inizio ciclo).
  * Il risparmio mensile resta dentro: è sul conto finché non lo dividi. Il debito riportato non si toglie:
  * il ciclo in rosso l'ha già tolto dalla Cassa.
  */
 export const cycleCashCents = (fin) => (fin.baseIncome || 0) + (fin.extraIncomeCents || 0)
-  - (fin.variableExpensesCents || 0) - (fin.fixedPostedCents || 0) - (fin.monthlyGoalsCents || 0);
+  - (fin.variableExpensesCents || 0) - (fin.fixedChargedCents ?? fin.fixedPostedCents ?? 0) - (fin.monthlyGoalsCents || 0);
 
 /**
- * Spese fisse ancora da pagare in questo ciclo (da oggi alla fine): quelle con un calendario noto
+ * Spese fisse ancora da pagare in questo ciclo (da domani alla fine; quelle di oggi sono già tolte): quelle con un calendario noto
  * e non ancora registrate. Servono per la riga "dopo le spese previste".
  */
 export function plannedChargesCents(data, fin, now) {
@@ -36,7 +36,7 @@ export function plannedChargesCents(data, fin, now) {
   for (const r of data.recurring || []) {
     if (!r || r.active === false) continue;
     for (const d of dueDatesBetween(r, from, fin.cycle.endStr)) {
-      if (d >= today && !ids.has(`auto_${r.id}_${d}`)) cents += r.amountCents || 0;
+      if (d > today && !ids.has(`auto_${r.id}_${d}`)) cents += r.amountCents || 0;
     }
   }
   return cents;

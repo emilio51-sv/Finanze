@@ -90,3 +90,22 @@ export function upcomingDues(data, today, days = 1) {
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
+
+/**
+ * Spese fisse addebitate nel ciclo fino a oggi e non (ancora) registrate come movimento: quelle con un
+ * calendario contano dal giorno dell'addebito; quelle senza data (trimestrali o annuali senza mese)
+ * contano a inizio ciclo con la loro quota mensile, per prudenza.
+ * Le automatiche già registrate sono escluse: si contano dai loro movimenti.
+ */
+export function fixedDueUnpostedCents(data, startStr, todayStr) {
+  const ids = new Set((data.transactions || []).map((t) => t.id));
+  const from = toLocalDateString(addDays(parseLocalDateString(startStr), -1));
+  let cents = 0;
+  for (const r of data.recurring || []) {
+    if (!r || r.active === false) continue;
+    const step = FREQUENCY_MONTHS[r.frequency] || 1;
+    if (!r.startDate && step !== 1) { cents += Math.round((r.amountCents || 0) / step); continue; }
+    for (const d of dueDatesBetween(r, from, todayStr)) if (!ids.has(`auto_${r.id}_${d}`)) cents += r.amountCents || 0;
+  }
+  return cents;
+}
