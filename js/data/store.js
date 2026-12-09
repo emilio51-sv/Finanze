@@ -10,6 +10,7 @@ import { closeElapsedCycles, duePendingSaving } from "../core/budget.js";
 import { getPayrollPayments } from "../core/cycle.js";
 import { pendingPostings } from "../core/recurring.js";
 import { toLocalDateString } from "../core/dates.js";
+import { creditGoals } from "../core/goals.js";
 
 export class Store {
   /**
@@ -140,7 +141,17 @@ export class Store {
     const { snapshots, changed } = closeElapsedCycles(this.data, this.now());
     if (changed) { this.data.cycleSnapshots = snapshots; this.save(); }
     this.applyPendingSaving();
+    this.creditGoals();
     return changed;
+  }
+
+  /** Versa nei piani di accumulo la quota dei cicli iniziati. @returns {boolean} */
+  creditGoals() {
+    const { goals, changed } = creditGoals(this.data.goals, this.data.settings, this.now());
+    if (!changed) return false;
+    this.data.goals = goals;
+    this.save();
+    return true;
   }
 
   /** Il risparmio scelto "dal prossimo ciclo" entra in vigore se il ciclo è cambiato. @returns {boolean} */

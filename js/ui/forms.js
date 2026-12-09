@@ -9,6 +9,7 @@ import { openSheet, closeAllModals, onSheetsClosed } from "./sheets.js";
 import { formatValuta, centsToInput, groupThousands } from "../core/money.js";
 import { toLocalDateString, isDateString, parseLocalDateString, addDays } from "../core/dates.js";
 import { nextDueDate } from "../core/recurring.js";
+import { getPayrollCycle } from "../core/cycle.js";
 import { goalPlan } from "../core/goals.js";
 import { monthlyShare } from "../core/budget.js";
 import { parseItalianSpokenAmount } from "../core/voice.js";
@@ -518,7 +519,9 @@ function submitGoal(e) {
     currentCents: current.cents,
     targetCents: target.cents,
     deadline: isDateString($("#goal-deadline").value) ? $("#goal-deadline").value : null,
-    fromSaving: $("#goal-from-saving").checked
+    fromSaving: $("#goal-from-saving").checked,
+    /* il saldo scritto è quello di oggi: la quota del ciclo in corso è già dentro */
+    creditedCycle: getPayrollCycle(store.data.settings, store.now()).startStr
   });
   closeAllModals();
   actions.renderAll();
