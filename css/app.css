@@ -1426,3 +1426,4 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
   background: rgb(var(--tint) / .55); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
 :root[data-theme="dark"] .foot-note { text-shadow: none; background: rgb(14 14 16 / .62); }
 @media (prefers-reduced-transparency: reduce) { .foot-note { background: var(--solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.fc-eq .tot em { font-weight: var(--w-text); }
