@@ -12,11 +12,11 @@ import { EYE_ICON, EYE_OFF_ICON } from "./icons.js";
  * Accento e sfondo dell'interfaccia stanno in app.css, sotto :root[data-tint].
  */
 export const TINT_COLORS = {
-  rosso: { light: "#D8D9DC", dark: "#060607", acc: [1, 0.16, 0.11] },
-  rosa: { light: "#EAD9DF", dark: "#0A0608", acc: [1, 0.2, 0.52] },
-  viola: { light: "#DFDAEA", dark: "#08060C", acc: [0.55, 0.3, 1] },
-  blu: { light: "#D7DEEA", dark: "#05070B", acc: [0.2, 0.45, 1] },
-  turchese: { light: "#D3E4E3", dark: "#040908", acc: [0.1, 0.75, 0.7] },
+  rosso: { light: "#D8D9DC", dark: "#060607", acc: [1, 0.3, 0.36] },
+  rosa: { light: "#EAD9DF", dark: "#0A0608", acc: [1, 0.35, 0.62] },
+  viola: { light: "#DFDAEA", dark: "#08060C", acc: [0.66, 0.5, 1] },
+  blu: { light: "#D7DEEA", dark: "#05070B", acc: [0.35, 0.52, 1] },
+  turchese: { light: "#D3E4E3", dark: "#040908", acc: [0.2, 0.85, 0.66] },
   oro: { light: "#E6DFD2", dark: "#090806", acc: [1, 0.78, 0.35] },
   champagne: { light: "#EDE4DA", dark: "#0A0807", acc: [1, 0.7, 0.58] },
   titanio: { light: "#D9DADB", dark: "#050506", acc: [0.85, 0.87, 0.9] },
@@ -29,11 +29,11 @@ export const TINT_COLORS = {
 };
 /** Nome mostrato nella riga che apre la scelta. */
 export const TINT_NAMES = {
-  rosso: "Rosso",
-  rosa: "Rosa",
-  viola: "Viola",
-  blu: "Blu",
-  turchese: "Turchese",
+  rosso: "Rubino",
+  rosa: "Tormalina",
+  viola: "Ametista",
+  blu: "Zaffiro",
+  turchese: "Smeraldo",
   oro: "Oro",
   champagne: "Champagne",
   titanio: "Titanio",

@@ -34,7 +34,7 @@ const SUGGESTIONS = [
   { icon: "ask", text: "Quanto ho speso in svago rispetto al solito?" },
   { icon: "pie", text: "Come divido i risparmi di questo mese?" }
 ];
-const ALLOC_COLORS = ["var(--ok-f)", "var(--ink)", "#F59E0B", "var(--bars)", "#3B82F6"];
+const ALLOC_COLORS = ["var(--ok-f)", "var(--ink)", "#A46722", "var(--bars)", "#236EEF"];
 
 let busy = false;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
