@@ -41,11 +41,13 @@ function sheetHTML({ fin, fc }) {
     <p class="fc-conf">${confidence}</p>
     <div class="fc-eq money">
       <span>Già spesi</span><b>${formatValuta(fin.variableExpensesCents)}</b>
-      <span>Resto di oggi e prossimi ${fc.daysAfterToday} giorni<em>circa ${eur(fc.rateCents)} al giorno: il ritmo di questo ciclo (${days ? eur(fc.rateNowCents) : "ancora nessun giorno chiuso"}) pesato con quello ${prior}</em></span><b>+ ${eur(ahead)}</b>
+      <span>Resto di oggi e prossimi ${fc.daysAfterToday} giorni<em>circa ${eur(fc.rateCents)} al giorno: il ritmo di questo ciclo (${days ? eur(fc.rateNowCents) : "ancora nessun giorno chiuso"}) pesato con quello ${prior}</em></span><b>+${eur(ahead)}</b>
       ${oneOff ? `<span>Spese una tantum<em>${oneOff}: già incluse, non si ripetono</em></span><b class="muted">0 €</b>` : ""}
       <hr>
-      <span class="tot">Previsione</span><b class="tot">≈ ${eur(fc.projectedExpenses)}</b>
-      <span>Forchetta</span><b>${eur(fc.lowCents)} – ${eur(fc.highCents)}</b>
+      <span>Spese previste nel ciclo</span><b>≈ ${eur(fc.projectedExpenses)}</b>
+      <span>Forchetta delle spese</span><b>${eur(fc.lowCents)} – ${eur(fc.highCents)}</b>
+      <hr>
+      <span class="tot">A fine ciclo ${fc.projectedRemainder >= 0 ? "avanzano" : "mancano"}<em>saldo del ciclo ${eur(fin.availableCents)} meno le spese ancora previste; tra ${eur(fc.remainderLowCents)} e ${eur(fc.remainderHighCents)}</em></span><b class="tot${fc.projectedRemainder < 0 ? " neg-txt" : ""}">≈ ${eur(Math.abs(fc.projectedRemainder))}</b>
     </div>
     <p class="fc-foot-note">Una spesa conta come una tantum quando è molto più alta del solito (da ${eur(fc.thresholdCents)} in su, circa sei giorni di spesa abituale). Spese fisse e risparmi sono già tolti dallo spendibile e non entrano nella stima.</p>`;
 }

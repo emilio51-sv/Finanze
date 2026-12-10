@@ -198,13 +198,31 @@ const titlePill = document.createElement("div");
 titlePill.className = "title-pill glass";
 titlePill.setAttribute("aria-hidden", "true");
 document.body.append(titlePill);
+/* in Oggi la capsula porta con sé il saldo e la quota di oggi: le cifre restano sotto gli occhi mentre scorri le box */
+const money = (el) => (el ? el.textContent.replace(/\s*€$/, " €") : "");
 const onScroll = () => {
   document.body.classList.toggle("scrolled", window.scrollY > 6);
-  const title = document.querySelector(".view:not(.hidden) .title-l");
-  const on = Boolean(title) && window.scrollY > 70;
-  if (on) titlePill.textContent = title.textContent;
+  const view = document.querySelector(".view:not(.hidden)");
+  const title = view && view.querySelector(".title-l");
+  const hero = view && view.id === "view-oggi" ? $("#hero") : null;
+  let on = false;
+  if (title) {
+    on = window.scrollY > 70;
+    if (on) titlePill.textContent = title.textContent;
+    titlePill.classList.remove("live");
+  } else if (hero && !hero.classList.contains("hidden")) {
+    on = hero.getBoundingClientRect().bottom < 90;
+    if (on) {
+      const s = hero.dataset.s || "ok";
+      titlePill.dataset.s = s;
+      titlePill.innerHTML = `<b class="money">${money($("#hero-num"))}</b><span class="money">oggi ${money($("#today-v"))}</span>`;
+      titlePill.classList.add("live");
+    }
+  }
   document.body.classList.toggle("pill-on", on);
 };
+/* un tocco sulla capsula riporta in cima */
+titlePill.addEventListener("click", () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" }));
 window.addEventListener("scroll", onScroll, { passive: true });
 
 if ("serviceWorker" in navigator) {

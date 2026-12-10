@@ -92,10 +92,13 @@ export function renderCassa() {
       </div>
     </div>`;
   } else {
-    due = `<p class="cs-next">Niente da dividere. I prossimi risparmi entrano alla chiusura del ciclo, verso il <b>${shortDate(parseLocalDateString(fin.cycle.endStr))}</b>.</p>`;
+    due = `<p class="cs-next">Niente di nuovo da dividere. I prossimi risparmi entrano alla chiusura del ciclo, verso il <b>${shortDate(parseLocalDateString(fin.cycle.endStr))}</b>.</p>`;
   }
   const rows = ledger.history.slice(-4).reverse().map(historyRow).join("");
+  /* il saldo della Cassa in testa, come i mesi del fondo: la card dice subito quanto c'è */
+  const bal = `<div class="ef-head"><p class="ef-big"><span class="money">${whole(ledger.cassaCents)}</span><small>liquidi nella Cassa</small></p></div>`;
   body.innerHTML = `
+    ${bal}
     ${due}
     <button type="button" class="btn btn-block cs-spend" data-cs-spend>Spesa dai risparmi</button>
     ${rows ? `<h3 class="cs-h">Ultimi movimenti della Cassa</h3><ul class="cs-list">${rows}</ul>` : ""}

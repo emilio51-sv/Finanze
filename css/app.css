@@ -1362,6 +1362,95 @@ button.plan-go { width: 100%; text-align: left; font: inherit; color: inherit; b
 .tab-mark::before { background: linear-gradient(90deg, var(--metal-lo), var(--metal-hi), var(--metal-lo)) !important; height: 3px; }
 /* nella Home le icone di categoria diventano piastrine metalliche con il simbolo bianco */
 #view-oggi .ic, #view-oggi .cr-ic, :root[data-theme="dark"] #view-oggi .ic, :root[data-theme="dark"] #view-oggi .cr-ic { color: #fff !important; }
+   RIFINITURE · revisione notturna
+   ========================================================= */
+/* Piano › come si divide lo stipendio: righe con aria, freccia allineata alla cifra */
+#plan-summary .plan-eyebrow { margin-bottom: 6px; }
+#plan-summary .plan-row { padding-block: 12px; gap: 12px; min-height: 60px; }
+#plan-summary .plan-go .chev { align-self: center; margin-left: 0; width: 10px; text-align: center; }
+#plan-summary .plan-row .item-amt { align-self: center; }
+#plan-summary .plan-row .item-sub { margin-top: 1px; }
+#plan-summary .plan-result { margin-top: 4px; padding-top: 16px; align-items: center; }
+/* controllo segmentato: nel tema scuro la voce scelta è una pastiglia piena, leggibile sopra il mercurio */
+:root[data-theme="dark"] .seg { background: rgb(20 20 23 / .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+:root[data-theme="dark"] .seg input:checked + span { background: linear-gradient(180deg, #4A4A50, #38383D); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 2px 10px -2px rgba(0,0,0,.6); color: #fff; }
+.seg { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+/* piè di pagina del Menu: alone smerigliato, si legge anche sopra i riflessi rossi */
+.foot-note { text-shadow: 0 0 10px rgb(var(--tint) / 1), 0 0 4px rgb(var(--tint) / 1); color: var(--ink2); }
+:root[data-theme="dark"] .foot-note { text-shadow: 0 0 10px rgb(6 6 7 / 1), 0 0 4px rgb(6 6 7 / 1); }
+/* Budget del ciclo: barra più sottile e precisa. La fascia tenue arriva fin dove dovresti essere oggi,
+   la barra piena è quanto hai speso: «in anticipo» si vede a colpo d'occhio, anche al 5%. */
+.hg-t { height: 16px; border-radius: 8px; }
+.hg-t > i { left: 3px; top: 3px; bottom: 3px; border-radius: 5px; width: calc((100% - 6px) * var(--v, 1)); }
+.hg-t.m > i.fill { min-width: 10px; }
+.hg-t.m::before { content: ""; position: absolute; left: 3px; top: 3px; bottom: 3px; border-radius: 5px; width: calc((100% - 6px) * var(--m, 0)); background: color-mix(in srgb, var(--ink) 13%, transparent); transition: width .9s var(--spring); }
+.hg-t .hg-mark { top: 0; bottom: 0; left: calc(3px + (100% - 6px) * var(--m, 0)); width: 2px; opacity: .9; }
+.hg-t .ghost { left: calc(3px + (100% - 6px) * var(--g1, 1)); width: calc((100% - 6px) * var(--gw, 0)); }
+/* stato vuoto dei Movimenti: un'azione, non un vicolo cieco */
+.empty .empty-cta { margin: 14px auto 2px; display: inline-flex; padding: 0 18px; min-height: 44px; }
+/* Foglio Registra su schermi bassi (Safari con le barre, iPhone SE/mini): tutto entra, pulsante compreso */
+@media (max-height: 720px) {
+  #modal-add .keys { gap: 6px; }
+  #modal-add .keys button { height: 42px; border-radius: 21px; }
+  #modal-add .amt { font-size: 42px; }
+  #modal-add .sheet-head { margin-bottom: 4px; }
+  #modal-add .tx-extra { margin-top: 8px; }
+}
+@media (max-height: 640px) {
+  #modal-add .keys button { height: 40px; border-radius: 20px; font-size: calc(21px * var(--ts)); }
+  #modal-add .amt { font-size: 38px; }
+}
+.empty .empty-cta { display: flex; width: fit-content; }
+/* budget sforato: la barra piena diventa del colore di stato, le righe diagonali segnano solo la parte oltre */
+.hero[data-s="over"] .hg-t.m > i.fill { background: var(--over-f); box-shadow: none; }
+.hero[data-s="over"] .hg-t.m { background: color-mix(in srgb, var(--over) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--over) 55%, transparent); }
+.empty .empty-cta { align-items: center; justify-content: center; font-size: calc(16px * var(--ts)); font-weight: var(--w-ui); }
+.today-v.over-txt { color: var(--over); }
+/* Oggi: la capsula in alto diventa un mini-cruscotto con saldo e quota di oggi, tocco = torna su */
+.title-pill.live { display: inline-flex; align-items: baseline; gap: 10px; padding: 9px 16px 9px 14px; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
+.title-pill.live b { font-size: calc(16px * var(--ts)); font-weight: var(--num-inline, 400); letter-spacing: -.02em; }
+.title-pill.live span { font-size: calc(13px * var(--ts)); font-weight: 400; color: var(--ink2); }
+.title-pill.live span::before { content: ""; display: inline-block; width: 1px; height: .9em; margin-right: 10px; vertical-align: -.1em; background: var(--line); }
+.title-pill.live[data-s="over"] b { color: var(--over); }
+=======
 /* Movimenti: la riga della spesa giornaliera non tocca la ricerca */
 #mov-cycle-chart { margin-top: 12px; }
 #mov-cycle-chart > .summary-link:last-child, #mov-cycle-chart > :last-child { margin-bottom: 0; }
+/* ==================================================/* Movimenti: ricerca e pulsanti accanto più pieni, il testo non si perde sui riflessi del mercurio */
+.filters .glass.field-inline, .filters .glass.export-btn { --ga: .74; }
+:root[data-theme="dark"] .filters .glass.field-inline, :root[data-theme="dark"] .filters .glass.export-btn { --ga: .8; }
+.filters .field-inline input::placeholder { color: var(--ink2); }
+/* piè di pagina del Menu su una lastra smerigliata: si legge su qualunque riflesso */
+.foot-note { width: fit-content; margin: 18px auto 0; padding: 10px 16px; border-radius: 18px; text-shadow: none;
+  background: rgb(var(--tint) / .55); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+:root[data-theme="dark"] .foot-note { text-shadow: none; background: rgb(14 14 16 / .62); }
+@media (prefers-reduced-transparency: reduce) { .foot-note { background: var(--solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.fc-eq .tot em { font-weight: var(--w-text); }
+/* I risparmi, prima della liquidità: anteprima di ciò che comparirà */
+.ef-next { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: .5px solid var(--line); display: grid; gap: 12px; }
+.ef-next li { position: relative; padding-left: 22px; display: grid; gap: 1px; font-size: calc(13px * var(--ts)); color: var(--ink3); line-height: 1.35; }
+.ef-next li::before { content: ""; position: absolute; left: 2px; top: .38em; width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--ink) 40%, transparent); }
+.ef-next b { font-size: calc(15px * var(--ts)); font-weight: var(--w-ui); color: var(--ink2); }
+/* pulsante tenue: fondo pieno sotto la velatura della tinta, il testo tiene il contrasto anche sopra i riflessi */
+.btn-soft { background: linear-gradient(color-mix(in srgb, var(--acc) 14%, transparent), color-mix(in srgb, var(--acc) 14%, transparent)), rgb(var(--tint) / .7); }
+:root[data-theme="dark"] .btn-soft { background: linear-gradient(color-mix(in srgb, var(--acc) 16%, transparent), color-mix(in srgb, var(--acc) 16%, transparent)), rgb(16 16 18 / .86); }
+/* Testo grande (Dynamic Type): nessuna etichetta spezzata a metà */
+.hg-k { white-space: nowrap; }
+.big-text .hg-h { flex-wrap: wrap; row-gap: 0; }
+.big-text #plan-summary .plan-row { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ic meta chev" "ic amt chev"; column-gap: 12px; row-gap: 2px; align-items: center; }
+.big-text #plan-summary .plan-row > .ic { grid-area: ic; }
+.big-text #plan-summary .plan-row > .item-meta { grid-area: meta; }
+.big-text #plan-summary .plan-row > .item-amt { grid-area: amt; text-align: left; align-self: start; }
+.big-text #plan-summary .plan-row > .chev { grid-area: chev; }
+/* Budget del ciclo «a giorni»: la barra è divisa in tante tacche quanti sono i giorni del ciclo.
+   Ogni tacca vale la quota media di un giorno; quelle tinte sono i giorni passati (il previsto a oggi),
+   quelle piene sono quanto hai speso. Si legge come un calendario: «ho speso 1 giorno e mezzo in 2 giorni». */
+.hg-t.m{height:18px;border-radius:5px;overflow:hidden;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100% / var(--n) - 2.5px),transparent 0 calc(100% / var(--n)));mask:repeating-linear-gradient(90deg,#000 0 calc(100% / var(--n) - 2.5px),transparent 0 calc(100% / var(--n)));background:color-mix(in srgb,var(--ink) 10%,transparent)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.hg-t.m::after{display:none}
+.hg-t.m>i{left:0;top:0;bottom:0;border-radius:0;width:calc(100% * var(--v,1))}
+.hg-t.m>i.fill{min-width:0}
+.hg-t.m::before{left:0;top:0;bottom:0;border-radius:0;width:calc(100% * var(--m,0));background:color-mix(in srgb,var(--ink) 22%,transparent)}
+.hg-t .hg-mark{display:none}
+/* segnaposto leggibili (WCAG: almeno 4,5:1 sul campo) ma sempre più tenui del valore scritto */
+input::placeholder, textarea::placeholder { color: var(--ink3); opacity: 1; }

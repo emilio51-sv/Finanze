@@ -89,7 +89,8 @@ function renderHero(q, fin, now) {
     ? "Sotto zero: il disavanzo passa al prossimo ciclo"
     : `da spendere in <b>${days} ${days === 1 ? "giorno" : "giorni"}</b>, oggi incluso`;
 
-  /* riga secondaria: quota di oggi */
+  /* riga secondaria: quota di oggi (la cifra si tinge di stato quando la quota è superata) */
+  $("#today-v").classList.toggle("over-txt", !!overToday && q.quotaCents !== 0 && q.tomorrowCents === null);
   const tomorrow = q.tomorrowCents !== null ? q.tomorrowCents : null;
   const k = $("#today-k"), v = $("#today-v"), sub = $("#today-s");
   if (q.quotaCents === 0) {
@@ -99,7 +100,10 @@ function renderHero(q, fin, now) {
   } else if (overToday) {
     k.textContent = tomorrow !== null ? "Da domani, al giorno" : "Quota di oggi superata";
     v.innerHTML = bigHTML(tomorrow !== null ? tomorrow : -q.remainingCents);
-    sub.innerHTML = `Quota di oggi superata di <b class="money">${formatValuta(-q.remainingCents)}</b>`;
+    /* se il titolo dice già «Quota di oggi superata», la riga sotto spiega di quanto rispetto alla quota, senza ripetersi */
+    sub.innerHTML = tomorrow !== null
+      ? `Quota di oggi superata di <b class="money">${formatValuta(-q.remainingCents)}</b>`
+      : `spesi oggi <span class="money">${formatValuta(q.spentTodayCents)}</span> su una quota di <b class="money">${formatValuta(q.quotaCents)}</b>`;
   } else {
     k.textContent = "Puoi spendere oggi";
     v.innerHTML = bigHTML(q.remainingCents);
@@ -119,6 +123,9 @@ function renderHero(q, fin, now) {
   $("#hg-budget").textContent = formatValuta(budget);
   $("#hg-money-v").textContent = used > 1 ? `oltre il budget di ${formatValuta(spent - budget)}` : `${Math.round(used * 100)}% speso`;
   $("#hg-mark").style.setProperty("--m", expected);
+  $("#hg-money").style.setProperty("--m", expected);
+  /* la barra è divisa in giorni: ogni tacca è la quota media di un giorno del ciclo */
+  $("#hg-money").style.setProperty("--n", Math.max(1, fin.totalDays || 30));
   $("#hg-mark-v").textContent = `previsto a oggi ${Math.round(expected * 100)}%`;
   $("#hg-money").setAttribute("aria-label", `Budget del ciclo: spesi ${formatValuta(spent)} di ${formatValuta(budget)}, ${Math.round(used * 100)} per cento. A oggi era previsto il ${Math.round(expected * 100)} per cento.`);
   const day = dayLeft(now);

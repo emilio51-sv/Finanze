@@ -43,7 +43,18 @@ export function renderMovimentiView() {
 
   const container = $("#all-transactions-grouped");
   container.innerHTML = "";
-  $("#tx-empty-state").classList.toggle("hidden", filtered.length > 0);
+  const empty = $("#tx-empty-state");
+  empty.classList.toggle("hidden", filtered.length > 0);
+  if (!filtered.length) {
+    /* vuoto perché i filtri non trovano nulla, oppure perché nel ciclo non c'è ancora niente: due messaggi diversi */
+    empty.innerHTML = active
+      ? `<b>Nessun movimento trovato</b>Prova un'altra parola, un'altra categoria o un altro ciclo.`
+      : current
+        ? `<b>Ancora nessun movimento</b>Quando registri una spesa o un'entrata la trovi qui, divisa per giorno.<button type="button" class="btn btn-field empty-cta" data-empty-add>Registra la prima spesa</button>`
+        : `<b>Nessun movimento in questo ciclo</b>Usa le frecce per tornare agli altri cicli.`;
+    const add = empty.querySelector("[data-empty-add]");
+    if (add) add.addEventListener("click", () => $("#btn-open-modal").click());
+  }
   const groups = groupByDay(filtered);
   const shown = state.showAllGroups ? groups : groups.slice(0, MAX_GROUPS);
   shown.forEach(({ date, items }) => {
