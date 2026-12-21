@@ -385,8 +385,8 @@ body.pill-on .scroll-edge { height: calc(env(safe-area-inset-top, 0px) + 84px);
 .plot .scrub line { stroke: var(--ink2); stroke-width: 1; }
 .plot .scrub circle { fill: var(--acc); stroke: rgb(var(--tint) / 1); stroke-width: 2.5; }
 .plot .scrub.p circle { fill: rgb(var(--tint) / 1); stroke: var(--series); }
-.plot .bar-r { fill: var(--bars); }
-.plot .bar-r.today { fill: var(--series); }
+.plot .bar-r { fill: color-mix(in srgb, var(--acc) 42%, transparent); }
+.plot .bar-r.today { fill: var(--acc); }
 .plot .quota { fill: none; stroke: var(--series); stroke-width: 1.2; stroke-dasharray: 2 2.5; }
 .plot .fut { fill: var(--ink3); opacity: .5; }
 .plot .avg { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 3; opacity: .55; }
@@ -1248,16 +1248,16 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 
 /* ================= LIQUIDITÀ TOTALE (Piano) ================= */
 .lq-big { margin: 2px 0 0; font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-.lq-bar { display: flex; gap: 3px; height: 12px; margin-top: 18px; border-radius: 6px; overflow: hidden; background: var(--field); }
-.lq-bar i { flex-basis: 0; min-width: 6px; border-radius: 3px; background: var(--ink); transition: flex-grow .7s var(--ease); }
-.lq-bar i[data-k="cassa"], .lq-rows [data-k="cassa"] dt i { background: color-mix(in srgb, var(--ink) 52%, transparent); }
-.lq-bar i[data-k="ciclo"] { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 30%, transparent) 0 3px, color-mix(in srgb, var(--ink) 14%, transparent) 3px 6px); }
+.lq-bar { display: flex; gap: 4px; height: 12px; margin-top: 18px; }
+.lq-bar i { flex-basis: 0; min-width: 12px; border-radius: 999px; background: var(--acc); transition: flex-grow .7s var(--ease); }
+.lq-bar i[data-k="cassa"], .lq-rows [data-k="cassa"] dt i { background: color-mix(in srgb, var(--acc) 52%, transparent); }
+.lq-bar i[data-k="impegnati"] { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--acc) 30%, transparent) 0 3px, color-mix(in srgb, var(--acc) 14%, transparent) 3px 6px); }
 .lq-rows { margin: 12px 0 0; }
 .lq-rows > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: .5px solid var(--line); }
 .lq-rows > div:last-child { border-bottom: 0; }
 .lq-rows dt { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: calc(15px * var(--ts)); }
-.lq-rows dt i { width: 12px; height: 12px; border-radius: 4px; flex: none; background: var(--ink); }
-.lq-rows [data-k="ciclo"] dt i { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 36%, transparent) 0 2px, color-mix(in srgb, var(--ink) 14%, transparent) 2px 4px); }
+.lq-rows dt i { width: 12px; height: 12px; border-radius: 4px; flex: none; background: var(--acc); }
+.lq-rows [data-k="impegnati"] dt i { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--acc) 36%, transparent) 0 2px, color-mix(in srgb, var(--acc) 14%, transparent) 2px 4px); }
 .lq-rows dt small { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 1px; }
 .lq-rows dd { margin: 0; text-align: right; flex: none; }
 .lq-rows dd b { display: block; font-size: calc(17px * var(--ts)); font-weight: var(--num, 300); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
@@ -1265,9 +1265,6 @@ body.pill-on .view .title-l { opacity: 0; transform: scale(.94); }
 .lq-out { margin-top: 2px; border-top: 0; padding-top: 0; }
 .lq-out dt, .lq-out dd { color: var(--ink2); }
 @media (prefers-reduced-motion: reduce) { .lq-bar i { transition: none; } }
-.lq-after { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--field); font-size: calc(14.5px * var(--ts)); }
-.lq-after small { display: block; font-size: calc(12.5px * var(--ts)); color: var(--ink3); margin-top: 1px; }
-.lq-after b { font-size: calc(17px * var(--ts)); font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
 
 /* ================= PIANO: due parti, "Il mese" e "I risparmi" ================= */
 .plan-seg { margin: 10px 0 14px; }
@@ -1425,11 +1422,10 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
 .title-pill.live span { font-size: calc(13px * var(--ts)); font-weight: 400; color: var(--ink2); }
 .title-pill.live span::before { content: ""; display: inline-block; width: 1px; height: .9em; margin-right: 10px; vertical-align: -.1em; background: var(--line); }
 .title-pill.live[data-s="over"] b { color: var(--over); }
-=======
 /* Movimenti: la riga della spesa giornaliera non tocca la ricerca */
 #mov-cycle-chart { margin-top: 12px; }
 #mov-cycle-chart > .summary-link:last-child, #mov-cycle-chart > :last-child { margin-bottom: 0; }
-/* ==================================================/* Movimenti: ricerca e pulsanti accanto più pieni, il testo non si perde sui riflessi del mercurio */
+/* Movimenti: ricerca e pulsanti accanto più pieni, il testo non si perde sui riflessi del mercurio */
 .filters .glass.field-inline, .filters .glass.export-btn { --ga: .74; }
 :root[data-theme="dark"] .filters .glass.field-inline, :root[data-theme="dark"] .filters .glass.export-btn { --ga: .8; }
 .filters .field-inline input::placeholder { color: var(--ink2); }
@@ -1466,3 +1462,107 @@ body.pill-on .title-pill.live { pointer-events: auto; cursor: pointer; }
 .hg-t .hg-mark{display:none}
 /* segnaposto leggibili (WCAG: almeno 4,5:1 sul campo) ma sempre più tenui del valore scritto */
 input::placeholder, textarea::placeholder { color: var(--ink3); opacity: 1; }
+
+/* =========================================================
+   STACCATO · la capsula con le quattro sezioni, il + a parte sulla destra
+   Il Menu si apre dalla foto profilo in alto: nella capsula restano solo le schede di ogni giorno.
+   ========================================================= */
+.tabs { gap: 10px; align-items: center; }
+.tabbar { grid-template-columns: repeat(4, 1fr); width: min(318px, calc(100% - 78px)); }
+/* il filo di luce corre su tutto il contorno della capsula, sopra e sotto, non solo sulla metà superiore */
+.tabbar::before { top: -1px; bottom: -1px; height: auto; border-radius: 34px; padding: 1.5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.tab-mark { width: calc((100% - 10px) / 4); }
+.tabs > .fab { margin-top: 0; width: 62px; height: 62px; border-radius: 31px; flex: none; }
+.top-av[aria-current] { box-shadow: inset 0 0 0 1.5px var(--acc-t); }
+
+/* =========================================================
+   PATRIMONIO
+   ========================================================= */
+.pt-card { padding-bottom: 18px; }
+.pt-big { font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; margin: 6px 0 6px; font-variant-numeric: tabular-nums; }
+.pt-sub { font-size: calc(13px * var(--ts)); color: var(--ink3); margin: 0; }
+.pt-empty { color: var(--ink2); font-size: calc(14px * var(--ts)); line-height: 1.5; margin: 8px 0 14px; }
+.pt-bar, .pt-mini-bar { display: flex; gap: 4px; height: 12px; margin-top: 16px; }
+.pt-mini-bar { height: 8px; margin-top: 12px; }
+/* capsule piatte nella tinta, staccate tra loro */
+.pt-bar i, .pt-mini-bar i { flex-basis: 0; min-width: 12px; border-radius: 999px; transition: flex-grow .7s var(--ease); background: var(--c); }
+.pt-mini-bar i { min-width: 8px; }
+.pt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.pt-actions .btn { display: flex !important; align-items: center; justify-content: center; gap: 6px; min-height: 48px; white-space: nowrap; padding-inline: 10px; }
+.pt-actions svg { width: 18px; height: 18px; }
+.pt-list { padding-block: 4px; }
+.pt-cls + .pt-cls { border-top: .5px solid var(--line); }
+.pt-cls summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; list-style: none; }
+.pt-cls summary::-webkit-details-marker { display: none; }
+.pt-dot { width: 14px; height: 14px; border-radius: 7px; background: var(--c); }
+.pt-cls-t, .pt-item-t { display: grid; min-width: 0; }
+.pt-cls-t b, .pt-item-t b { font-size: calc(15px * var(--ts)); font-weight: 600; }
+.pt-cls-t small, .pt-item-t small, .pt-cls-v small { font-size: calc(12.5px * var(--ts)); color: var(--ink3); }
+.pt-cls-v { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
+.pt-items { list-style: none; margin: 0 0 8px; padding: 0 0 0 26px; }
+.pt-item { width: 100%; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; min-height: 52px; text-align: left; border-top: .5px solid var(--line); }
+.pt-item .money { font-variant-numeric: tabular-nums; font-weight: 600; }
+.pt-h { font-size: calc(12px * var(--ts)); font-weight: 600; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink3); margin: 22px 4px 8px; }
+#view-patrimonio > article + article { margin-top: 12px; }
+.mv-new { margin-top: 4px; }
+
+/* Piano › dove va il risparmio */
+.pt-flow-total { display: grid; margin: 2px 0 8px; }
+.pt-flow-total b { font-size: calc(52px * var(--ts)); font-weight: var(--num-display, 200); letter-spacing: -.05em; line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.pt-flow-total small { color: var(--ink3); font-size: calc(12.5px * var(--ts)); }
+.pt-flow { list-style: none; margin: 0; padding: 0; }
+.pt-flow li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t v" "to v"; gap: 0 12px; padding: 10px 0; border-top: .5px solid var(--line); }
+.pt-flow li > span:first-child { grid-area: t; display: grid; }
+.pt-flow li small { color: var(--ink3); font-size: calc(12.5px * var(--ts)); }
+.pt-flow .pt-to { grid-area: to; font-size: calc(12.5px * var(--ts)); color: var(--acc-t); font-weight: 600; }
+.pt-flow li > b { grid-area: v; align-self: center; font-variant-numeric: tabular-nums; }
+
+/* =========================================================
+   OGGI · ciambella delle categorie a capsule (punte tonde, piatta)
+   ========================================================= */
+.donut-wrap { position: relative; width: min(220px, 70%); aspect-ratio: 1; margin: 4px auto 14px; }
+.donut { position: absolute; inset: 0; }
+.donut svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.donut-track { stroke: var(--field); }
+/* in scuro i toni profondi sparirebbero sul fondo: la ciambella si schiarisce, le differenze restano */
+:root[data-theme="dark"] .donut svg path { filter: brightness(1.5) saturate(1.1); }
+.donut-c { position: absolute; inset: 22%; display: grid; place-content: center; text-align: center; gap: 2px; }
+.donut-c b { font-size: calc(20px * var(--ts)); font-weight: 650; font-variant-numeric: tabular-nums; }
+.donut-c small { font-size: calc(11.5px * var(--ts)); color: var(--ink3); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dls { list-style: none; margin: 0; padding: 0; }
+.dl { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 52px; border-top: .5px solid var(--line); cursor: pointer; }
+.dl.is-rest { cursor: default; }
+.dl-ic.ic { width: 30px; height: 30px; border-radius: 10px; }
+.dl-ic svg { width: 16px; height: 16px; }
+.dl-t { display: grid; min-width: 0; }
+.dl-t b { font-size: calc(15px * var(--ts)); font-weight: 600; }
+.dl-t small { font-size: calc(12.5px * var(--ts)); color: var(--ink3); display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-t small svg { width: 14px; height: 14px; flex: none; }
+.dl[data-s="warn"] .dl-t small { color: var(--warn); }
+.dl[data-s="over"] .dl-t small { color: var(--over); font-weight: 600; }
+.dl-v { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* =========================================================
+   CATEGORIE · foglio di modifica
+   ========================================================= */
+.cat-preview { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; }
+.cat-preview .ic { width: 44px; height: 44px; border-radius: 14px; }
+.cat-preview b { font-size: calc(17px * var(--ts)); }
+.cat-pick { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
+.cat-icons, .cat-tones { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; margin-top: 8px; }
+.cat-icons label, .cat-tones label { position: relative; display: grid; place-items: center; min-height: 44px; cursor: pointer; }
+.cat-icons input, .cat-tones input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.cat-icons .ic { --c: var(--field); color: var(--ink); width: 40px; height: 40px; }
+.cat-icons .ic svg, .cat-preview .ic svg { width: 20px; height: 20px; }
+.cat-icons input:checked + .ic { --c: var(--acc); color: #fff; }
+.cat-tones .dot { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 50%, #fff), var(--c) 40%, color-mix(in srgb, var(--c) 60%, #000)); }
+.cat-tones input:checked + .dot { box-shadow: 0 0 0 2.5px rgb(var(--tint)), 0 0 0 4.5px var(--ink); }
+.cat-icons input:focus-visible + .ic, .cat-tones input:focus-visible + .dot { outline: 2px solid var(--acc-t); outline-offset: 2px; }
+.cat-del { margin-top: 16px; }
+.cat-row { width: 100%; text-align: left; }
+@media (prefers-reduced-motion: reduce) { .pt-bar i, .pt-mini-bar i { transition: none; } }
+.cat-icons input:not(:checked) + .ic { background: var(--field) !important; box-shadow: inset 0 0 0 .5px var(--line) !important; color: var(--ink) !important; }
+/* il focus da tastiera non finisce mai sotto la barra in basso (WCAG 2.4.11) */
+html { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }

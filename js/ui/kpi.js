@@ -13,10 +13,10 @@ import { toLocalDateString } from "../core/dates.js";
 import { parseAmountInput } from "../data/validate.js";
 import { setAmount } from "./motion.js";
 import { cumulativeSavings } from "../core/summary.js";
-import { goToFondo } from "./fondo.js";
+import { goToCassa } from "./cassa.js";
+import { patrimonioNumbers, classBar } from "./patrimonio.js";
 import { savingsLedger } from "../core/cassa.js";
 import { totalLiquidity, anchorLiquidity } from "../core/liquidita.js";
-import { showSub } from "./fisse.js";
 import { savingRateSummary, monthlyLivingCostCents, emergencyFund, estimateLiquidity, EMERGENCY_MIN_MONTHS } from "../core/kpi.js";
 
 const pct = (r) => `${Math.round(r * 100)}%`;
@@ -53,11 +53,11 @@ function monthsLine(fin) {
     return;
   }
   const fix = `<button type="button" class="sv-link" data-liq>Correggi</button>`;
-  const lg = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
+  const lg = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves);
   const tot0 = totalLiquidity(lg, fin, anchorLiquidity(data), data.goals);
   /* mesi coperti: tutti i soldi sul conto adesso, con le spese e le entrate di questo mese */
-  const fund = emergencyFund(tot0 ? tot0.totalCents : liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
-  const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `${whole(lg.pendingCents)} di risparmi da dividere` : "Cassa risparmi e fondo"}</button>`;
+  const fund = emergencyFund(tot0 ? tot0.totalCents : liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents);
+  const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `${whole(lg.pendingCents)} di risparmi nuovi` : "Cassa risparmi"}</button>`;
   const tot = tot0;
   const lq = tot ? `<button type="button" class="sv-link" data-lq>Liquidità totale circa <span class="money">${whole(tot.totalCents)}</span></button>` : "";
   if (!fund) {
@@ -71,9 +71,15 @@ function monthsLine(fin) {
 }
 
 export function renderKpiTiles(fin) {
+  /* in Oggi: il patrimonio netto, se è noto; altrimenti quanto hai messo da parte finora */
+  const { nw } = patrimonioNumbers(ctx.store.data);
   const s = cumulativeSavings(ctx.store.data.cycleSnapshots, fin.cycle.startStr, fin.risparmiCents);
-  setAmount($("#saved-total"), s.totalCents);
-  $("#saved-note").textContent = s.cycles ? `messi da parte in ${s.cycles} ${s.cycles === 1 ? "mese" : "mesi"}` : "crescono a ogni stipendio";
+  setAmount($("#saved-total"), nw.known ? nw.netCents : s.totalCents);
+  $("#saved-note").textContent = nw.known ? "netto, tra conto, fondi e investimenti"
+    : s.cycles ? `messi da parte in ${s.cycles} ${s.cycles === 1 ? "mese" : "mesi"}` : "crescono a ogni stipendio";
+  const bar = $("#oggi-pt-bar");
+  bar.innerHTML = nw.known ? classBar(nw) : "";
+  bar.classList.toggle("hidden", !nw.known);
   rateLine(fin);
   monthsLine(fin);
 }
@@ -84,10 +90,6 @@ export function openLiquidity() {
   const liq = estimateLiquidity(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves);
   $("#liq-input").value = liq ? centsToInput(liq.cents) : "";
   $("#liq-input").parentElement.classList.remove("is-error");
-  const fin = computeFinancials(data, new Date());
-  const lg = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves, monthlyLivingCostCents(data.cycleSnapshots, fin).cents, data.settings.emergencyMonths);
-  $("#liq-fund").value = lg ? centsToInput(lg.fundCents) : "";
-  $("#liq-fund").parentElement.classList.remove("is-error");
   $("#liq-hint").textContent = liq && liq.cycles ? `Stima di oggi: ${whole(liq.cents)} (${whole(liq.baseCents)} scritti da te, più quello che hai risparmiato dopo).` : "";
   $("#btn-delete-liq").classList.toggle("hidden", !liq);
   openSheet($("#modal-liquidity"));
@@ -106,22 +108,17 @@ function saveLiquidity(e) {
   const { cents, error } = parseAmountInput(raw, { allowZero: true });
   $("#liq-input").parentElement.classList.toggle("is-error", Boolean(error));
   if (error) { $("#liq-hint").textContent = error; return; }
-  const rawFund = $("#liq-fund").value.trim();
-  const fund = rawFund ? parseAmountInput(rawFund, { allowZero: true }) : { cents: null, error: null };
-  const fundErr = fund.error || (fund.cents !== null && fund.cents > cents ? "Il fondo non può essere più dei soldi sul conto" : null);
-  $("#liq-fund").parentElement.classList.toggle("is-error", Boolean(fundErr));
-  if (fundErr) { $("#liq-hint").textContent = fundErr; return; }
-  store.setSetting("liquidity", { cents, date: toLocalDateString(new Date()), at: Date.now(), ...(fund.cents !== null ? { fundCents: fund.cents } : {}) });
+  store.setSetting("liquidity", { cents, date: toLocalDateString(new Date()), at: Date.now() });
   closeAllModals();
   actions.renderAll();
-  actions.showToast(fund.cents !== null ? `Salvato: ${whole(fund.cents)} nel fondo, ${whole(cents - fund.cents)} nella Cassa` : `Salvato: ${whole(cents)} sul conto`);
+  actions.showToast(`Salvato: ${whole(cents)} nella Cassa risparmi`);
 }
 
 export function initKpi() {
   $("#savings-card").addEventListener("click", (e) => {
     if (e.target.closest("[data-liq]")) openLiquidity();
-    else if (e.target.closest("[data-fondo]")) goToFondo();
-    else if (e.target.closest("[data-lq]")) { ctx.actions.switchTab("fisse"); showSub("sub-liquidita"); }
+    else if (e.target.closest("[data-fondo]")) goToCassa();
+    else if (e.target.closest("[data-lq]") || e.target.closest("[data-pt]")) ctx.actions.switchTab("patrimonio");
   });
   $("#form-liquidity").addEventListener("submit", saveLiquidity);
   $("#btn-delete-liq").addEventListener("click", () => { $("#liq-input").value = ""; $("#form-liquidity").requestSubmit(); });

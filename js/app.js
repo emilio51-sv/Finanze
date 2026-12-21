@@ -18,13 +18,15 @@ import { applyTheme, applyMask, initTheme } from "./ui/theme.js";
 import { renderHome, initHome } from "./ui/home.js";
 import { renderMovimentiView, initMovimenti } from "./ui/movimenti.js";
 import { renderFisseView, initFisse } from "./ui/fisse.js";
+import { renderPatrimonio, initPatrimonio } from "./ui/patrimonio.js";
+import { renderMenuCategories, initCategorie } from "./ui/categorie.js";
 import { renderImpostazioniView, renderProfilePhoto, applyQuickModeUI, initMenu } from "./ui/menu.js";
 import { openTxModal, openRecurringModal, openGoalModal, initForms } from "./ui/forms.js";
 import { createPool } from "./ui/pool.js";
 import { initSummary, maybeShowSummary } from "./ui/summary.js";
 import { initLimits } from "./ui/limits.js";
 import { initKpi } from "./ui/kpi.js";
-import { initFondo } from "./ui/fondo.js";
+import { initCassa } from "./ui/cassa.js";
 import { initLiquidita } from "./ui/liquidita.js";
 import { initReminder } from "./ui/reminder.js";
 import { initBadge } from "./ui/badge.js";
@@ -60,17 +62,19 @@ function updateHeaderDate() {
 /** Ridisegna tutte le schermate; un errore in una non blocca le altre. */
 function renderAll() {
   updateHeaderDate();
-  const views = [["home", renderHome], ["movimenti", renderMovimentiView], ["fisse", renderFisseView], ["impostazioni", renderImpostazioniView], ["profilo", renderProfilePhoto]];
+  const views = [["home", renderHome], ["movimenti", renderMovimentiView], ["patrimonio", renderPatrimonio], ["fisse", renderFisseView], ["impostazioni", renderMenu], ["profilo", renderProfilePhoto]];
   for (const [name, render] of views) {
     try { render(); } catch (e) { console.error(`render ${name}`, e); }
   }
 }
 
 /* ---------- navigazione ---------- */
-/* quattro sezioni nella barra in basso (Oggi, Movimenti, Piano, Menu) con il + al centro */
-const TABS = ["oggi", "movimenti", "fisse", "impostazioni"];
-const DOCK_TABS = ["oggi", "movimenti", "fisse", "impostazioni"];
-const TAB_RENDER = { oggi: renderHome, movimenti: renderMovimentiView, fisse: renderFisseView, impostazioni: renderImpostazioniView };
+/* Staccato: quattro sezioni nella capsula (Oggi, Movimenti, Patrimonio, Piano), il + a parte sulla destra;
+   il Menu si apre dalla foto profilo in alto */
+function renderMenu() { renderImpostazioniView(); renderMenuCategories(); }
+const TABS = ["oggi", "movimenti", "patrimonio", "fisse", "impostazioni"];
+const DOCK_TABS = ["oggi", "movimenti", "patrimonio", "fisse"];
+const TAB_RENDER = { oggi: renderHome, movimenti: renderMovimentiView, patrimonio: renderPatrimonio, fisse: renderFisseView, impostazioni: renderMenu };
 
 function switchTab(target, opts = {}) {
   if (!TABS.includes(target)) return;
@@ -82,7 +86,8 @@ function switchTab(target, opts = {}) {
   });
   const dockIdx = DOCK_TABS.indexOf(target);
   $("#dock").toggleAttribute("data-none", dockIdx < 0);
-  if (dockIdx >= 0) $("#dock").style.setProperty("--i", dockIdx < 2 ? dockIdx : dockIdx + 1); /* la colonna centrale è del + */
+  if (dockIdx >= 0) $("#dock").style.setProperty("--i", dockIdx);
+  $("#btn-avatar").toggleAttribute("aria-current", target === "impostazioni");
   TABS.forEach((t) => {
     const v = $(`#view-${t}`);
     v.classList.toggle("hidden", t !== target);
@@ -100,9 +105,9 @@ Object.assign(ctx.actions, { renderAll, switchTab, showToast, openTxModal, openR
 initTextSize(() => renderAll());
 ctx.pool = createPool($("#pool"));
 initToast();
-initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast"), $("#modal-liquidity"), $("#modal-ai"), $("#modal-ai-key"), $("#modal-ai-settings"), $("#modal-fondo"), $("#modal-destina"), $("#modal-spesa-cassa")]);
+initSheets([$("#modal-add"), $("#modal-recurring"), $("#modal-goal"), $("#modal-summary"), $("#modal-limit"), $("#modal-saving"), $("#modal-forecast"), $("#modal-liquidity"), $("#modal-ai"), $("#modal-ai-key"), $("#modal-ai-settings"), $("#modal-destina"), $("#modal-spesa-cassa"), $("#modal-move"), $("#modal-account"), $("#modal-category")]);
 initKpi();
-initFondo();
+initCassa();
 initLiquidita();
 initSummary();
 initLimits();
@@ -115,6 +120,8 @@ initHome();
 initForecast();
 initMovimenti();
 initFisse();
+initPatrimonio();
+initCategorie();
 initMenu();
 initForms();
 initTour();
@@ -191,8 +198,8 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.type === "registra") openFromReminder(); });
 }
 $("#dock").style.setProperty("--i", 0);
-/* la foto profilo in alto apre il Menu */
-$("#btn-avatar").addEventListener("click", () => $("#utility-profile").click());
+/* la foto profilo in alto apre il Menu (un secondo tocco torna a Oggi) */
+$("#btn-avatar").addEventListener("click", () => switchTab(ctx.state.activeTab === "impostazioni" ? "oggi" : "impostazioni"));
 /* scorrendo, il titolo grande della scheda lascia il posto a una capsula di vetro in alto */
 const titlePill = document.createElement("div");
 titlePill.className = "title-pill glass";
@@ -215,7 +222,7 @@ const onScroll = () => {
     if (on) {
       const s = hero.dataset.s || "ok";
       titlePill.dataset.s = s;
-      titlePill.innerHTML = `<b class="money">${money($("#hero-num"))}</b><span class="money">oggi ${money($("#today-v"))}</span>`;
+      titlePill.innerHTML = `<b class="money">oggi ${money($("#hero-num"))}</b><span class="money">saldo ${money($("#today-v"))}</span>`;
       titlePill.classList.add("live");
     }
   }

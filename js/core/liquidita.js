@@ -2,11 +2,12 @@
  * Liquidità totale: i soldi pronti da usare oggi, stimati. Modulo puro: riceve dati, non salva nulla.
  *
  * Si somma:
- *   - fondo di emergenza e Cassa risparmi (`savingsLedger`): i soldi sul conto stimati dai cicli chiusi;
- *   - il ciclo in corso: quello che dello stipendio è ancora sul conto, cioè saldo del ciclo più
- *     risparmio mensile già messo da parte. Il debito riportato non si toglie di nuovo: il ciclo in
- *     rosso l'ha già tolto dalla Cassa. Se i soldi sul conto sono stati scritti durante questo ciclo,
- *     il ciclo è già dentro quella cifra e non si conta.
+ *   - Cassa risparmi (`savingsLedger`): i soldi sul conto stimati dai cicli chiusi;
+ *   - il ciclo in corso, diviso in due:
+ *       · "spendibile": quanto si può ancora spendere davvero nel mese, cioè il Saldo del ciclo di Oggi;
+ *       · "impegnati": il risparmio del mese (e l'eventuale rientro di un ciclo in rosso), ancora sul
+ *         conto finché il ciclo non si chiude. Non si spende, ma c'è.
+ *     Il debito riportato non si toglie di nuovo dal totale: il ciclo in rosso l'ha già tolto dalla Cassa.
  * Non si sommano (restano a parte, per trasparenza): PAC e obiettivi accantonati, soldi investiti
  * dalla Cassa. Non sono pronti da usare e il loro valore cambia.
  */
@@ -15,13 +16,14 @@ import { isDateString, toLocalDateString, addDays } from "./dates.js";
 import { dueDatesBetween } from "./recurring.js";
 
 /**
- * Soldi del ciclo in corso ancora sul conto, con i movimenti veri: stipendio ed entrate extra meno le spese
- * registrate, le spese fisse arrivate alla loro data di addebito (registrate o no) e le quote di obiettivi e PAC (escono a inizio ciclo).
- * Il risparmio mensile resta dentro: è sul conto finché non lo dividi. Il debito riportato non si toglie:
- * il ciclo in rosso l'ha già tolto dalla Cassa.
+ * Soldi del ciclo in corso ancora sul conto: stipendio ed entrate extra meno le spese registrate,
+ * tutte le spese fisse del mese e le quote di obiettivi e PAC. Fisse, obiettivi e PAC si tolgono
+ * a inizio ciclo, come fa il Saldo del ciclo in Oggi: anche quelle non ancora addebitate sono già impegnate.
+ * Il risparmio mensile resta dentro: è sul conto finché il ciclo non si chiude e passa nella Cassa.
+ * Il debito riportato non si toglie: il ciclo in rosso l'ha già tolto dalla Cassa.
  */
 export const cycleCashCents = (fin) => (fin.baseIncome || 0) + (fin.extraIncomeCents || 0)
-  - (fin.variableExpensesCents || 0) - (fin.fixedChargedCents ?? fin.fixedPostedCents ?? 0) - (fin.monthlyGoalsCents || 0);
+  - (fin.variableExpensesCents || 0) - (fin.monthlyFixedCents || 0) - (fin.monthlyGoalsCents || 0);
 
 /**
  * Spese fisse ancora da pagare in questo ciclo (da domani alla fine; quelle di oggi sono già tolte): quelle con un calendario noto
@@ -42,7 +44,7 @@ export function plannedChargesCents(data, fin, now) {
 }
 
 /**
- * I soldi sul conto scritti a mano sono i risparmi messi da parte in quel giorno (fondo + Cassa),
+ * I soldi sul conto scritti a mano sono i risparmi messi da parte in quel giorno (la Cassa),
  * senza lo stipendio del ciclo in corso: quello conta a parte, con i movimenti veri del mese.
  * I cicli non ancora chiusi in quel giorno, quando si chiudono, portano i loro risparmi nella Cassa.
  * Resta come punto unico da cui leggere la cifra.
@@ -57,22 +59,24 @@ export function anchorLiquidity(data) {
  * @param {object} fin risultato di `computeFinancials`
  * @param {{cents:number,date:string}|null} liquidity `settings.liquidity`
  * @param {Array} goals `data.goals`
- * @returns {null|{ totalCents, parts: Array<{ key, cents }>, cycleIncluded, excluded: { goalsCents, investedCents } }}
+ * @returns {null|{ totalCents, parts: Array<{ key: "spendibile"|"cassa"|"impegnati", cents }>, cycleIncluded, excluded: { goalsCents, investedCents } }}
  */
 export function totalLiquidity(ledger, fin, liquidity, goals = []) {
   if (!ledger || !liquidity) return null;
   /* il mese in corso conta sempre per intero: la cifra scritta sono solo i risparmi da parte */
   const cycleIncluded = Boolean(fin && fin.cycle && fin.baseIncome > 0 && liquidity.date <= fin.cycle.endStr);
   const cycleCents = cycleIncluded ? cycleCashCents(fin) : 0;
-  /* il ciclo in corso è andato oltre tutte le entrate: il buco si copre subito, prima con la Cassa poi con il fondo,
+  /* il ciclo in corso è andato oltre tutte le entrate: il buco si copre subito con la Cassa,
      come farà la chiusura del ciclo */
   const gap = Math.max(0, -cycleCents);
   const fromCassaCents = Math.min(Math.max(0, ledger.cassaCents), gap);
-  const fromFundCents = Math.min(Math.max(0, ledger.fundCents), gap - fromCassaCents);
+  const cycleOnAccount = cycleCents + fromCassaCents;
+  /* si può spendere al massimo quello che c'è: il Saldo del ciclo, ma mai più dei soldi del mese sul conto */
+  const spendibile = Math.min(Number.isFinite(fin && fin.availableCents) ? fin.availableCents : cycleOnAccount, cycleOnAccount);
   const parts = [
-    { key: "fondo", cents: ledger.fundCents - fromFundCents },
+    ...(cycleIncluded ? [{ key: "spendibile", cents: spendibile }] : []),
     { key: "cassa", cents: ledger.cassaCents - fromCassaCents },
-    ...(cycleIncluded ? [{ key: "ciclo", cents: cycleCents + fromCassaCents + fromFundCents }] : [])
+    ...(cycleIncluded && cycleOnAccount - spendibile ? [{ key: "impegnati", cents: cycleOnAccount - spendibile }] : [])
   ];
   const goalsCents = (goals || []).reduce((a, g) => a + (Number.isFinite(g && g.currentCents) ? Math.max(0, g.currentCents) : 0), 0);
   return {
@@ -80,7 +84,7 @@ export function totalLiquidity(ledger, fin, liquidity, goals = []) {
     parts,
     cycleIncluded,
     cycleCents,
-    cover: { fromCassaCents, fromFundCents },
+    cover: { fromCassaCents },
     excluded: { goalsCents, investedCents: ledger.investedCents || 0 }
   };
 }

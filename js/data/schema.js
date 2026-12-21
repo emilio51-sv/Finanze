@@ -23,9 +23,14 @@
  *  17    `settings.liquidity` { cents, date }: soldi sul conto scritti una volta, poi stimati; preso dall'ultimo `netWorth` se c'era
  *  18    `settings.emergencyMonths`: obiettivo del fondo di emergenza in mesi di spese (3–6, di base 3)
  *  19    Cassa risparmi: `savingsMoves` [{ id, kind: "destina"|"spesa", date, ... }] (vedi core/cassa.js)
+ *  20    Patrimonio e categorie: `accounts` [{ id, name, kind, cents, date }] (conti scritti a mano, vedi core/patrimonio.js);
+ *        `goals[].kind` "obiettivo"|"investimento"; `settings.palette` "bicolore"|"gioielli"; categorie personalizzate
+ *        (`categories[].icon`, `tone`, `hidden`); `savingsMoves` con `kind: "sposta"` (soldi tra Cassa, fondo e obiettivi)
+ *  21    niente più fondo di emergenza: `settings.liquidity.fundCents` ed `emergencyMonths` tolti, i soldi del fondo sono nella Cassa;
+ *        gli spostamenti da o verso il fondo diventano da o verso la Cassa (e spariscono se restano tra Cassa e Cassa)
  *  16    patrimonio inserito a mano: `netWorth` [{ id, date, liquidityCents, investmentsCents, pensionCents, otherCents, debtCents }]
  */
-export const SCHEMA_VERSION = 19;
+export const SCHEMA_VERSION = 21;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -40,6 +45,8 @@ export const TINTS = [
   "ciano", "fucsia", "volt", "laser"
 ];
 export const TX_TYPES = ["expense", "income"];
+/** Colori di icone e grafici: Bicolore nasce dalla tinta, Gioielli sono i toni pieni di sempre. */
+export const PALETTES = ["bicolore", "gioielli"];
 
 export const DEFAULT_CATEGORIES = [
   { id: "carburante", nome: "Benzina", key: "carburante" },
@@ -56,7 +63,7 @@ export const DEFAULT_SETTINGS = {
   salaryDay: 28, monthlyIncomeCents: 0, monthlySalaries: {}, lastBackupDate: null,
   quickMode: false, profilePhoto: null, theme: "auto", maskAmounts: false, lastSummarySeen: null,
   reminder: { enabled: false, hour: 21, endpoint: null, always: false }, appBadge: false, monthlySavingCents: 0, pendingSaving: null,
-  backupReminder: { enabled: true, snoozeUntil: null }, tint: "rosso", liquidity: null, emergencyMonths: 3
+  backupReminder: { enabled: true, snoozeUntil: null }, tint: "rosso", liquidity: null, palette: "bicolore"
 };
 
 export const DEFAULT_RECURRING = [{ id: "rec_auto", name: "Rata Auto", amountCents: 25000, frequency: "monthly", day: 15, categoryId: "auto", active: true, autoPost: false, startDate: null, postedThrough: null }];
@@ -82,6 +89,7 @@ export function createInitialData() {
     cycleSnapshots: [],
     netWorth: [],
     savingsMoves: [],
+    accounts: [],
     quarantine: []
   };
 }

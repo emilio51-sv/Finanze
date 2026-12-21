@@ -6,13 +6,13 @@
 import { getCycleRange } from "../core/cycle.js";
 import { toLocalDateString, addDays, parseLocalDateString } from "../core/dates.js";
 import {
-  SCHEMA_VERSION, DEFAULT_SETTINGS, DEFAULT_CATEGORIES, DEFAULT_RECURRING, DEFAULT_GOALS, THEMES, TINTS, createInitialData
+  SCHEMA_VERSION, DEFAULT_SETTINGS, DEFAULT_CATEGORIES, DEFAULT_RECURRING, DEFAULT_GOALS, THEMES, TINTS, PALETTES, createInitialData
 } from "./schema.js";
 import { isDateString } from "../core/dates.js";
 import { isValidCents } from "../core/money.js";
 import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot, checkNetWorth } from "./validate.js";
-import { EMERGENCY_TARGETS } from "../core/kpi.js";
 import { cleanMove } from "../core/cassa.js";
+import { cleanAccount, guessGoalKind } from "../core/patrimonio.js";
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -47,7 +47,8 @@ function withDefaults(p, now) {
     goals: Array.isArray(p.goals) ? p.goals : clone(DEFAULT_GOALS),
     cycleSnapshots: Array.isArray(p.cycleSnapshots) ? p.cycleSnapshots : [],
     netWorth: Array.isArray(p.netWorth) ? p.netWorth : [],
-    savingsMoves: Array.isArray(p.savingsMoves) ? p.savingsMoves : []
+    savingsMoves: Array.isArray(p.savingsMoves) ? p.savingsMoves : [],
+    accounts: Array.isArray(p.accounts) ? p.accounts : []
   };
 }
 
@@ -93,8 +94,50 @@ const STEPS = [
   /* v18: obiettivo del fondo di emergenza, 3 mesi di spese */
   { to: 18, run: (p) => ({ ...p, settings: { ...p.settings, emergencyMonths: 3 } }) },
   /* v19: Cassa risparmi, nessun movimento */
-  { to: 19, run: (p) => ({ ...p, savingsMoves: Array.isArray(p.savingsMoves) ? p.savingsMoves : [] }) }
+  { to: 19, run: (p) => ({ ...p, savingsMoves: Array.isArray(p.savingsMoves) ? p.savingsMoves : [] }) },
+  /* v20: Patrimonio senza conti scritti a mano; i piani diventano obiettivi o investimenti dal nome; colori Bicolore */
+  { to: 20, run: (p) => ({
+    ...p,
+    settings: { ...p.settings, palette: "bicolore" },
+    goals: (p.goals || []).map((g) => (isObj(g) && !g.kind ? { ...g, kind: guessGoalKind(g.name) } : g))
+  }) },
+  /* v21: il fondo di emergenza confluisce nella Cassa risparmi */
+  { to: 21, run: mergeFundIntoCassa }
 ];
+
+/** v21: niente più fondo a parte. Il totale sul conto non cambia: cambia solo che è tutto nella Cassa. */
+export function mergeFundIntoCassa(p) {
+  const { emergencyMonths, ...settings } = p.settings || {};
+  if (isObj(settings.liquidity)) {
+    const { fundCents, ...lq } = settings.liquidity;
+    settings.liquidity = lq;
+  }
+  const toCassa = (e) => (e === "fondo" ? "cassa" : e);
+  const savingsMoves = (Array.isArray(p.savingsMoves) ? p.savingsMoves : []).flatMap((m) => {
+    if (!isObj(m)) return [m];
+    if (m.kind === "sposta") {
+      const moved = { ...m, from: toCassa(m.from), to: toCassa(m.to) };
+      return moved.from === moved.to ? [] : [moved];
+    }
+    if (m.kind === "spesa" && m.fromFundCents !== undefined) {
+      const { fromFundCents, ...rest } = m;
+      return [rest];
+    }
+    return [m];
+  });
+  return { ...p, settings, savingsMoves };
+}
+
+/** Categoria ben formata: le personalizzate hanno icona, tono (0–11) e possono essere nascoste. */
+function cleanCategory(c) {
+  if (!isObj(c)) return c;
+  const out = { ...c, limitCents: isValidCents(c.limitCents) ? c.limitCents : null };
+  if (typeof out.nome === "string") out.nome = out.nome.slice(0, 24);
+  if (typeof c.icon === "string" && /^[a-z]{2,20}$/.test(c.icon)) out.icon = c.icon; else delete out.icon;
+  if (Number.isInteger(c.tone) && c.tone >= 0 && c.tone < 12) out.tone = c.tone; else delete out.tone;
+  if (c.hidden === true) out.hidden = true; else delete out.hidden;
+  return out;
+}
 
 /** Impostazioni del promemoria sempre ben formate. */
 function cleanReminder(r) {
@@ -166,9 +209,10 @@ export function normalize(p) {
   const snaps = partition(p.cycleSnapshots, checkSnapshot, "cycleSnapshot");
   const nw = partition(p.netWorth, checkNetWorth, "netWorth");
   const settings = { ...p.settings, payrollPayments: pay.valid };
-  const categories = (p.categories || []).map((c) => (isObj(c) ? { ...c, limitCents: isValidCents(c.limitCents) ? c.limitCents : null } : c));
+  const categories = (p.categories || []).map(cleanCategory);
   if (!THEMES.includes(settings.theme)) settings.theme = "auto";
   if (!TINTS.includes(settings.tint)) settings.tint = "rosso";
+  if (!PALETTES.includes(settings.palette)) settings.palette = "bicolore";
   if (!Number.isInteger(settings.salaryDay) || settings.salaryDay < 1 || settings.salaryDay > 31) settings.salaryDay = 28;
   if (!isDateString(settings.lastSummarySeen)) settings.lastSummarySeen = null;
   settings.reminder = cleanReminder(settings.reminder);
@@ -178,13 +222,16 @@ export function normalize(p) {
   settings.pendingSaving = isObj(ps) && isValidCents(ps.cents, { allowZero: true }) && isDateString(ps.afterCycle) ? { cents: ps.cents, afterCycle: ps.afterCycle } : null;
   const br = isObj(settings.backupReminder) ? settings.backupReminder : {};
   const lq = settings.liquidity;
-  settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date, ...(Number.isFinite(lq.at) ? { at: lq.at } : {}), ...(isValidCents(lq.fundCents, { allowZero: true }) && lq.fundCents <= lq.cents ? { fundCents: lq.fundCents } : {}) } : null;
-  if (!EMERGENCY_TARGETS.includes(settings.emergencyMonths)) settings.emergencyMonths = 3;
+  settings.liquidity = isObj(lq) && isValidCents(lq.cents, { allowZero: true }) && isDateString(lq.date) ? { cents: lq.cents, date: lq.date, ...(Number.isFinite(lq.at) ? { at: lq.at } : {}) } : null;
+  delete settings.emergencyMonths;
   settings.backupReminder = { enabled: br.enabled !== false, snoozeUntil: isDateString(br.snoozeUntil) ? br.snoozeUntil : null };
   const movesIn = Array.isArray(p.savingsMoves) ? p.savingsMoves : [];
   const moves = movesIn.map((m) => cleanMove(m, isDateString, isValidCents));
   const badMoves = movesIn.filter((m, i) => !moves[i]).map((m) => ({ kind: "savingsMoves", reason: "movimento della Cassa non valido", record: m }));
-  const rejected = [...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected, ...nw.rejected, ...badMoves];
+  const accountsIn = Array.isArray(p.accounts) ? p.accounts : [];
+  const accounts = accountsIn.map((a) => cleanAccount(a, isDateString, isValidCents));
+  const badAccounts = accountsIn.filter((a, i) => !accounts[i]).map((a) => ({ kind: "accounts", reason: "conto non valido", record: a }));
+  const rejected = [...badAccounts, ...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected, ...nw.rejected, ...badMoves];
   return {
     ...p,
     settings,
@@ -195,6 +242,7 @@ export function normalize(p) {
     cycleSnapshots: snaps.valid,
     netWorth: nw.valid,
     savingsMoves: moves.filter(Boolean),
+    accounts: accounts.filter(Boolean),
     quarantine: [...(Array.isArray(p.quarantine) ? p.quarantine : []), ...rejected]
   };
 }

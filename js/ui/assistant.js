@@ -17,7 +17,7 @@ import { buildAiContext, historyForServer, proposalToTx, describeReply, richText
 import { parseEuroToCents } from "../core/money.js";
 import { formatValuta } from "../core/money.js";
 import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
-import { ICONS, catColor, blockColors } from "./icons.js";
+import { ICONS, catColor, catIcon, blockColors } from "./icons.js";
 import { notifyLogged } from "./reminder.js";
 import { isInClosedCycle, rebuildSnapshots } from "../core/closed.js";
 
@@ -298,8 +298,8 @@ function txCard(tx, tag = "button") {
   const cats = ctx.store.data.categories;
   const cat = cats.find((c) => c.id === tx.categoryId);
   const isIncome = tx.type === "income";
-  const color = isIncome ? null : blockColors(catColor(cat?.key || tx.categoryId));
-  const icon = isIncome ? ICONS.income : (ICONS[cat?.key || tx.categoryId] || ICONS.varie);
+  const color = isIncome ? null : blockColors(catColor(cat || tx.categoryId));
+  const icon = isIncome ? ICONS.income : (cat ? catIcon(cat) : ICONS[tx.categoryId] || ICONS.varie);
   const what = isIncome ? "Entrata extra" : (cat?.nome || "Varie");
   const attrs = tag === "button" ? `type="button" aria-label="Modifica ${esc(tx.note || what)}"` : "";
   return `<${tag} ${attrs} class="ai-card ai-tx">
@@ -400,7 +400,7 @@ function renderAdvice(reply) {
 function applyAdvice(reply) {
   const sum = (t) => reply.voci.filter((v) => v.tipo === t).reduce((a, v) => a + v.euro * 100, 0);
   closeAllModals();
-  setTimeout(() => ctx.actions.openDestina?.({ amountCents: reply.voci.reduce((a, v) => a + v.euro * 100, 0), fundCents: sum("fondo"), investCents: sum("investimento"), voci: reply.voci }), 320);
+  setTimeout(() => ctx.actions.openDestina?.({ amountCents: reply.voci.reduce((a, v) => a + v.euro * 100, 0), investCents: sum("investimento"), voci: reply.voci }), 320);
 }
 
 /** Apre l'assistente in una chat nuova e fa subito la domanda (dalla Cassa risparmi). */
@@ -577,7 +577,7 @@ export function initAssistant() {
   $("#ai-chats").addEventListener("click", () => (view === "list" ? renderChat(1) : renderList(-1)));
   $("#ai-new").addEventListener("click", newChat);
   $("#ai-credit-form").addEventListener("submit", saveCredit);
-  $$('[data-tab="impostazioni"]').forEach((b) => b.addEventListener("click", renderCredit));
+  $("#btn-avatar").addEventListener("click", renderCredit);
   $("#ai-activate").addEventListener("click", openKeySheet);
   $("#ai-manage").addEventListener("click", openKeySheet);
   $("#ai-menu-on").addEventListener("click", openAiSettings);
