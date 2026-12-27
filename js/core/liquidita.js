@@ -8,6 +8,7 @@
  *       · "impegnati": il risparmio del mese (e l'eventuale rientro di un ciclo in rosso), ancora sul
  *         conto finché il ciclo non si chiude. Non si spende, ma c'è.
  *     Il debito riportato non si toglie di nuovo dal totale: il ciclo in rosso l'ha già tolto dalla Cassa.
+ *   - "tasse": i soldi messi da parte per tasse non ancora pagate, sul conto ma in una riga a parte.
  * Non si sommano (restano a parte, per trasparenza): PAC e obiettivi accantonati, soldi investiti
  * dalla Cassa. Non sono pronti da usare e il loro valore cambia.
  */
@@ -17,13 +18,13 @@ import { dueDatesBetween } from "./recurring.js";
 
 /**
  * Soldi del ciclo in corso ancora sul conto: stipendio ed entrate extra meno le spese registrate,
- * tutte le spese fisse del mese e le quote di obiettivi e PAC. Fisse, obiettivi e PAC si tolgono
+ * tutte le spese fisse del mese, le quote di obiettivi e PAC e quelle per le tasse. Fisse, obiettivi e PAC si tolgono
  * a inizio ciclo, come fa il Saldo del ciclo in Oggi: anche quelle non ancora addebitate sono già impegnate.
  * Il risparmio mensile resta dentro: è sul conto finché il ciclo non si chiude e passa nella Cassa.
  * Il debito riportato non si toglie: il ciclo in rosso l'ha già tolto dalla Cassa.
  */
 export const cycleCashCents = (fin) => (fin.baseIncome || 0) + (fin.extraIncomeCents || 0)
-  - (fin.variableExpensesCents || 0) - (fin.monthlyFixedCents || 0) - (fin.monthlyGoalsCents || 0);
+  - (fin.variableExpensesCents || 0) - (fin.monthlyFixedCents || 0) - (fin.monthlyGoalsCents || 0) - (fin.monthlyTaxCents || 0);
 
 /**
  * Spese fisse ancora da pagare in questo ciclo (da domani alla fine; quelle di oggi sono già tolte): quelle con un calendario noto
@@ -59,9 +60,11 @@ export function anchorLiquidity(data) {
  * @param {object} fin risultato di `computeFinancials`
  * @param {{cents:number,date:string}|null} liquidity `settings.liquidity`
  * @param {Array} goals `data.goals`
- * @returns {null|{ totalCents, parts: Array<{ key: "spendibile"|"cassa"|"impegnati", cents }>, cycleIncluded, excluded: { goalsCents, investedCents } }}
+ * @param {number} taxCents soldi messi da parte per le tasse da pagare (`taxReserveCents`)
+ * `freeCents`: il totale senza i soldi delle tasse, quello che si può davvero usare.
+ * @returns {null|{ totalCents, freeCents, parts: Array<{ key: "spendibile"|"cassa"|"impegnati"|"tasse", cents }>, cycleIncluded, excluded: { goalsCents, investedCents } }}
  */
-export function totalLiquidity(ledger, fin, liquidity, goals = []) {
+export function totalLiquidity(ledger, fin, liquidity, goals = [], taxCents = 0) {
   if (!ledger || !liquidity) return null;
   /* il mese in corso conta sempre per intero: la cifra scritta sono solo i risparmi da parte */
   const cycleIncluded = Boolean(fin && fin.cycle && fin.baseIncome > 0 && liquidity.date <= fin.cycle.endStr);
@@ -76,11 +79,14 @@ export function totalLiquidity(ledger, fin, liquidity, goals = []) {
   const parts = [
     ...(cycleIncluded ? [{ key: "spendibile", cents: spendibile }] : []),
     { key: "cassa", cents: ledger.cassaCents - fromCassaCents },
-    ...(cycleIncluded && cycleOnAccount - spendibile ? [{ key: "impegnati", cents: cycleOnAccount - spendibile }] : [])
+    ...(cycleIncluded && cycleOnAccount - spendibile ? [{ key: "impegnati", cents: cycleOnAccount - spendibile }] : []),
+    ...(taxCents > 0 ? [{ key: "tasse", cents: taxCents }] : [])
   ];
+  const totalCents = parts.reduce((a, p) => a + p.cents, 0);
   const goalsCents = (goals || []).reduce((a, g) => a + (Number.isFinite(g && g.currentCents) ? Math.max(0, g.currentCents) : 0), 0);
   return {
-    totalCents: parts.reduce((a, p) => a + p.cents, 0),
+    totalCents,
+    freeCents: totalCents - Math.max(0, taxCents),
     parts,
     cycleIncluded,
     cycleCents,

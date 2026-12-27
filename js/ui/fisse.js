@@ -8,11 +8,10 @@ import { openSheet, closeAllModals } from "./sheets.js";
 import { centsToInput } from "../core/money.js";
 import { parseAmountInput } from "../data/validate.js";
 import { goalElement, recurringElement } from "./items.js";
+import { renderTasse, TAX_ICON } from "./tasse.js";
 import { renderLimits } from "./limits.js";
 import { renderSalary } from "./menu.js";
 import { renderPlanFlow } from "./patrimonio.js";
-
-const CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>`;
 
 function planRow(icon, color, title, sub, amount, cls = "", go = "", id = "") {
   const inner = `<span class="ic">${icon}</span><span class="item-meta"><span class="item-title">${title}</span><span class="item-sub">${sub}</span></span><span class="item-amt money ${cls}">${amount}</span>`;
@@ -45,10 +44,14 @@ function renderPlanSummary() {
     fin.debitoCents ? planRow(ICONS.varie, "#8E8E93", "Debito riportato", "dal ciclo precedente", `−${formatValuta(fin.debitoCents)}`) : "",
     planRow(ICONS.auto, "#236EEF", "Spese fisse", "quote mensili", `−${formatValuta(fin.monthlyFixedCents)}`, "", "fisse"),
     savingRow(fin),
-    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#257F93", "PAC e obiettivi", "a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`, "", "pac") : ""
+    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#257F93", "PAC e obiettivi", "a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`, "", "pac") : "",
+    fin.monthlyTaxCents ? planRow(TAX_ICON, "#8C6A1C", "Tasse", "messi da parte in questo ciclo", `−${formatValuta(fin.monthlyTaxCents)}`, "", "tasse") : ""
   ];
+  const pz = formatValuta(fin.budgetVariabilePianificato).replace(/\s*€/, "").split(",");
+  $("#plan-big").innerHTML = `${pz[0]}<sup>,${pz[1]} €</sup>`;
+  $("#plan-say").textContent = `da spendere in ${fin.totalDays} giorni, tolto tutto il resto`;
   const el = $("#plan-summary");
-  el.innerHTML = `<p class="eyebrow plan-eyebrow">Come si divide lo stipendio</p><div role="list">${rows.join("")}</div>`
+  el.innerHTML = `<h2 class="plan-eyebrow">Come si divide lo stipendio</h2><div role="list">${rows.join("")}</div>`
     + `<div class="plan-result"><span>Spendibile nel ciclo<small>da spendere in ${fin.totalDays} giorni</small></span><b class="money">${formatValuta(fin.budgetVariabilePianificato)}</b></div>`;
 }
 
@@ -122,6 +125,7 @@ export function renderFisseView() {
   const goals = store.data.goals || [];
   $("#goals-empty").classList.toggle("hidden", goals.length > 0);
   goals.forEach((g) => list.appendChild(goalElement(g)));
+  renderTasse();
   $("#sub-limiti").classList.toggle("hidden", Boolean(store.data.settings.quickMode));
   renderLimits();
 }
@@ -137,6 +141,7 @@ export function showSub(id) {
 }
 
 export function initFisse() {
+  ctx.actions.showTasse = () => showSub("sub-tasse");
   /* le spiegazioni stanno dietro una "i": chi apre l'app ogni giorno vede solo i numeri */
   ["#view-fisse", "#view-patrimonio"].forEach((v) => $(v).addEventListener("click", (e) => {
     const btn = e.target.closest(".info-btn");
@@ -149,7 +154,7 @@ export function initFisse() {
     const go = e.target.closest("[data-plan]");
     if (!go) return;
     if (go.dataset.plan === "saving") openSaving();
-    else showSub({ stipendio: "sub-stipendio", fisse: "sub-fisse", pac: "sub-pac" }[go.dataset.plan]);
+    else showSub({ stipendio: "sub-stipendio", fisse: "sub-fisse", pac: "sub-pac", tasse: "sub-tasse" }[go.dataset.plan]);
   });
   $("#form-saving").addEventListener("submit", saveSaving);
   $("#saving-input").addEventListener("input", savingHint);

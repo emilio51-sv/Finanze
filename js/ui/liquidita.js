@@ -1,9 +1,10 @@
 /**
  * "Liquidità totale": quanti soldi ci sono sul conto (stima) e come sono divisi: prima quanto si può
- * ancora spendere nel mese (la stessa cifra di Oggi), poi la Cassa risparmi, poi il risparmio del mese.
+ * ancora spendere nel mese (la stessa cifra di Oggi), poi il risparmio del mese, poi la Cassa risparmi.
  * Le spese fisse sono già tolte a inizio ciclo. PAC, obiettivi e soldi investiti
  * stanno sotto, a parte, e non si sommano. I numeri vengono da `core/liquidita.js`.
  */
+import { taxReserveCents } from "../core/taxes.js";
 import { $, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
 import { formatValuta } from "../core/money.js";
@@ -19,7 +20,8 @@ const pct = (r) => `${Math.round(r * 100)}%`;
 const LABELS = {
   spendibile: ["Da spendere questo mese", "come il Saldo del ciclo in Oggi"],
   cassa: ["Cassa risparmi", "liquidi, per spese grosse e imprevisti"],
-  impegnati: ["Risparmio del mese", "va nella Cassa a fine ciclo"]
+  impegnati: ["Risparmio del mese", "va nella Cassa a fine ciclo"],
+  tasse: ["Messi da parte per le tasse", "già impegnati, separati dalla Cassa"]
 };
 
 export function renderLiquidita() {
@@ -27,9 +29,10 @@ export function renderLiquidita() {
   const { data } = ctx.store;
   const fin = computeFinancials(data, new Date());
   const ledger = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves);
-  const t = totalLiquidity(ledger, fin, anchorLiquidity(data), data.goals);
+  const t = totalLiquidity(ledger, fin, anchorLiquidity(data), data.goals, taxReserveCents(data.taxes));
   $("#btn-lq-fix").classList.toggle("hidden", !t);
   if (!t) {
+    $("#lq-foot").innerHTML = "";
     body.innerHTML = `<div class="ef-empty"><p>Scrivi una volta quanto hai su conto corrente e conto deposito: da lì l'app tiene aggiornata la liquidità a ogni stipendio.</p>`
       + `<button type="button" class="btn btn-soft btn-block" data-lq-liq>Scrivi quanto hai sul conto</button>`
       /* anteprima di cosa si sblocca: si sa perché vale la pena scriverlo */
@@ -38,9 +41,11 @@ export function renderLiquidita() {
       + `<li><b>Dove stanno i soldi</b><span>conto, obiettivi, investimenti: un'unica barra</span></li></ul></div>`;
     return;
   }
-  const shares = liquidityShares(t.parts);
-  const bar = t.parts.map((p, i) => (shares[i] > 0 ? `<i data-k="${p.key}" style="flex-grow:${shares[i].toFixed(4)}"></i>` : "")).join("");
-  const label = t.parts.map((p, i) => `${LABELS[p.key][0]} ${pct(shares[i])}`).join(", ");
+  /* la Cassa per ultima: sotto la sua riga stanno le azioni e lo storico (ui/cassa.js) */
+  const parts = [...t.parts.filter((p) => p.key !== "cassa"), ...t.parts.filter((p) => p.key === "cassa")];
+  const shares = liquidityShares(parts);
+  const bar = parts.map((p, i) => (shares[i] > 0 ? `<i data-k="${p.key}" style="flex-grow:${shares[i].toFixed(4)}"></i>` : "")).join("");
+  const label = parts.map((p, i) => `${LABELS[p.key][0]} ${pct(shares[i])}`).join(", ");
   const covered = t.cover.fromCassaCents;
   const sub = (k, cents) => {
     if (k === "spendibile" && cents < 0) return "hai speso più del previsto: il resto lo copre la Cassa a fine ciclo";
@@ -48,7 +53,7 @@ export function renderLiquidita() {
     if (k === "impegnati" && fin.debitoCents > 0) return "con il rientro del ciclo in rosso";
     return LABELS[k][1];
   };
-  const rows = t.parts.map((p, i) => `<div data-k="${p.key}"><dt><i aria-hidden="true"></i><span>${LABELS[p.key][0]}<small>${sub(p.key, p.cents)}</small></span></dt>`
+  const rows = parts.map((p, i) => `<div data-k="${p.key}"><dt><i aria-hidden="true"></i><span>${LABELS[p.key][0]}<small>${sub(p.key, p.cents)}</small></span></dt>`
     + `<dd><b class="money${p.cents < 0 ? " neg-txt" : ""}">${whole(p.cents)}</b><small>${pct(shares[i])}</small></dd></div>`).join("");
   const out = [
     t.excluded.goalsCents ? `PAC e obiettivi <span class="money">${whole(t.excluded.goalsCents)}</span>` : "",
@@ -59,7 +64,8 @@ export function renderLiquidita() {
     <p class="lq-big money">${whole(t.totalCents)}</p>
     <p class="cs-sub">sul conto in questo momento (stima)</p>
     <div class="lq-bar" role="img" aria-label="${label}">${bar}</div>
-    <dl class="lq-rows">${rows}</dl>
+    <dl class="lq-rows">${rows}</dl>`;
+  $("#lq-foot").innerHTML = `
     ${out ? `<p class="ef-foot lq-out">Non contati, perché non sono pronti da usare: ${out}.</p>` : ""}
     <p class="ef-foot">Stima: parte dai <span class="money">${whole(liq.cents)}</span> che hai scritto il ${shortDate(parseLocalDateString(liq.date))} e segue stipendi, spese ed entrate. Se non torna con la banca, tocca Correggi.</p>`;
 }

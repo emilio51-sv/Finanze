@@ -96,7 +96,7 @@ test("in grande il saldo del ciclo, sotto la quota di oggi; una spesa grossa non
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
   await page.goto("./");
   await closeSummary(page);
-  await expect(page.locator("#hero-eyebrow")).toHaveText("Saldo del ciclo");
+  await expect(page.locator("#hero-eyebrow")).toHaveText("Puoi spendere nel ciclo");
   await expect(page.locator("#hero-num")).toContainText("1.382");
   await expect(page.locator("#today-k")).toHaveText("Puoi spendere oggi");
   await expect(page.locator("#today-v")).toContainText("26,54");
@@ -117,11 +117,11 @@ test("in grande il saldo del ciclo, sotto la quota di oggi; una spesa grossa non
 
 test("un backup di una versione vecchia si importa ancora", async ({ page }) => {
   await page.goto("./");
-  page.on("dialog", (d) => d.accept());
   await page.locator("#btn-avatar").click();
   await expect(page.locator("#view-impostazioni")).toBeVisible();
   await page.locator("#import-json-input").setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(richData())) });
-  await page.waitForEvent("load");
+  await expect(page.locator(".ask.in")).toContainText("9 movimenti");
+  await Promise.all([page.waitForEvent("load"), page.locator(".ask-go").click()]);
   await closeSummary(page);
   await openMovimenti(page);
   await expect(page.locator("#view-movimenti")).toContainText("Caffè");
@@ -253,7 +253,227 @@ test("accessibilità: le righe si annunciano con il testo che si vede", async ({
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
   await page.goto("./");
   await closeSummary(page);
-  await expect(page.getByRole("button", { name: /^FM, profilo e menu$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Profilo e menu$/ })).toBeVisible();
   await openMovimenti(page);
   await expect(page.locator("#view-movimenti").getByRole("button", { name: /Caffè.*€.*modifica/ }).first()).toBeVisible();
+});
+
+/* ---------- gesti da app iPhone (ui/native.js) ---------- */
+
+/** App aperta con abbastanza movimenti da scorrere. */
+async function openWithData(page) {
+  const data = richData();
+  for (let i = 0; i < 40; i++) data.transactions.push({ ...data.transactions[5], id: `x${i}`, note: `Prova ${i}` });
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(data)]);
+  await page.goto("./");
+  await closeSummary(page);
+}
+
+/**
+ * Trascinamento con un dito. L'orologio dei test è fermo e fermerebbe anche l'ora dei tocchi (velocità zero):
+ * qui l'ora è scritta a mano a ogni mossa, così la velocità è quella voluta su qualunque computer.
+ */
+async function drag(page, x, y, dx, dy, ms) {
+  const cdp = await page.context().newCDPSession(page);
+  const at = (t) => page.evaluate((v) => {
+    window.testTouchTime = v;
+    Object.defineProperty(Event.prototype, "timeStamp", { configurable: true, get: () => window.testTouchTime });
+  }, t);
+  const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await at(1000);
+  await send("touchStart", [{ x, y }]);
+  for (let i = 1; i <= 8; i++) {
+    await at(1000 + ms * i / 8);
+    await send("touchMove", [{ x: x + dx * i / 8, y: y + dy * i / 8 }]);
+  }
+  await at(1008 + ms);
+  await send("touchEnd", []);
+  await cdp.detach();
+}
+
+test("ogni scheda ritrova la sua posizione; un secondo tocco torna in cima", async ({ page }) => {
+  await openWithData(page);
+  await openMovimenti(page);
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await page.locator('.dock-slot[data-tab="fisse"]').click();
+  expect(await page.evaluate(() => window.scrollY), "la scheda nuova parte dall'alto, senza scorrimento animato").toBe(0);
+  await page.locator('.dock-slot[data-tab="movimenti"]').click();
+  expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(900);
+  await page.locator('.dock-slot[data-tab="movimenti"]').click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("Oggi in due scene: la cifra, poi le schede, e ritorno anche con un gesto solo", async ({ page }) => {
+  await openWithData(page);
+  const cifra = page.locator("#hero-num"), scheda = page.locator("#hero-cycle"), corpo = page.locator("body");
+  const { width, height } = page.viewportSize();
+  const x = width / 2;
+  await expect(cifra).toBeVisible();
+  await expect(scheda).toBeHidden();
+
+  await drag(page, x, height * .6, 0, -height * .08, 600);
+  await expect(corpo, "gesto corto: resta la cifra").toHaveClass(/scena-cifra/);
+
+  const arrivo = async () => {
+    await expect(corpo).toHaveClass(/scena-schede/);
+    await expect(cifra).toBeHidden();
+    await expect(scheda).toBeVisible();
+    return page.evaluate(() => [scrollY, document.querySelector("#hero-cycle").getBoundingClientRect().top]);
+  };
+  await drag(page, x, height * .6, 0, -height * .3, 400);
+  const primo = await arrivo();
+  expect(primo[0]).toBe(0);
+
+  await page.evaluate(() => window.scrollTo(0, 100));
+  await drag(page, x, height * .2, 0, 100 + height * .3, 500);
+  await expect(corpo, "scorre fino in cima e prosegue fino alla cifra").toHaveClass(/scena-cifra/);
+
+  await page.locator("#hero-down").click();
+  expect(await arrivo(), "la prima scheda si ferma sempre nello stesso punto").toEqual(primo);
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await page.locator('.dock-slot[data-tab="oggi"]').click();
+  await expect(corpo).toHaveClass(/scena-cifra/);
+  await expect(cifra).toBeVisible();
+});
+
+test("dopo la cifra le schede scorrono al primo gesto, anche mentre stanno arrivando", async ({ page }) => {
+  await openWithData(page);
+  const { width, height } = page.viewportSize();
+  await drag(page, width / 2, height * .7, 0, -height * .3, 200);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), "nessun blocco da togliere").not.toBe("hidden");
+  await drag(page, width / 2, height * .7, 0, -height * .3, 200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(80);
+  await expect(page.locator("body")).toHaveClass(/scena-schede/);
+});
+
+test("cambio di schermata: tocchi rapidi, resta aperta solo l'ultima", async ({ page }) => {
+  await openWithData(page);
+  await page.evaluate(() => { for (const t of ["movimenti", "patrimonio", "oggi", "fisse"]) document.querySelector(`.dock-slot[data-tab="${t}"]`).click(); });
+  await expect(page.locator("#view-fisse")).toBeVisible();
+  await expect(page.locator(".is-leaving")).toHaveCount(0);
+  for (const t of ["oggi", "movimenti", "patrimonio", "impostazioni"]) await expect(page.locator(`#view-${t}`)).toBeHidden();
+  expect(await page.evaluate(() => document.querySelectorAll(".view[inert]").length)).toBe(0);
+});
+
+test("fogli: un trascinamento corto torna su, un colpetto dal contenuto chiude", async ({ page }) => {
+  await page.goto("./");
+  await page.locator("#btn-open-modal").click();
+  const sheet = page.locator("#modal-add");
+  await expect(sheet).toHaveClass(/open/);
+  await page.waitForTimeout(600);
+  const b = await page.locator("#tx-keys").boundingBox();
+  await drag(page, b.x + 60, b.y + 20, 0, 50, 500);
+  await expect(sheet).toHaveClass(/open/);
+  await page.waitForTimeout(600);
+  await drag(page, b.x + 60, b.y + 20, 0, 140, 120);
+  await expect(sheet).not.toHaveClass(/open/);
+});
+
+test("movimenti: scorrendo a sinistra si elimina, con Annulla", async ({ page }) => {
+  await openWithData(page);
+  await openMovimenti(page);
+  const rows = page.locator("#view-movimenti .swipe");
+  const n = await rows.count();
+  const row = rows.nth(1);
+  await row.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(500);
+  const b = await row.boundingBox();
+  await drag(page, b.x + 280, b.y + 25, -95, 0, 250);
+  await expect(row).toHaveClass(/open/);
+  await expect(page.locator("#modal-add"), "lo scorrimento non apre il foglio").not.toHaveClass(/open/);
+  await row.locator(".swipe-del").click();
+  await expect(rows).toHaveCount(n - 1);
+  await page.locator("#btn-toast-undo").click();
+  await expect(rows).toHaveCount(n);
+});
+
+test("azzeramento: prima la copia, poi solo scrivendo AZZERA", async ({ page }) => {
+  await openWithData(page);
+  await page.locator("#btn-avatar").click();
+  await page.locator("#btn-reset-data").click();
+  await page.locator(".ask-no").click();
+  await expect(page.locator(".ask")).toHaveCount(0);
+  await page.locator("#btn-reset-data").click();
+  /* su iPhone e Android la copia può passare dal download: qui si controlla che parta prima della seconda conferma */
+  await Promise.all([page.waitForEvent("download"), page.locator(".ask-go").click()]);
+  await expect(page.locator(".ask.in h2")).toHaveText("Ultima conferma");
+  await expect(page.locator(".ask-go")).toBeDisabled();
+  await page.locator(".ask-in").fill("azzera");
+  await Promise.all([page.waitForEvent("load"), page.locator(".ask-go").click()]);
+  await expect.poll(async () => (await readIdb(page, KEY))?.includes("Prova") ?? false, "nessun movimento resta in archivio").toBe(false);
+  await expect(page.locator("#view-oggi")).toHaveClass(/is-setup/);
+});
+
+test("tasse: si segna, si mette da parte a ogni stipendio, avvisa in Oggi, si paga e si annulla", async ({ page }) => {
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
+  await page.goto("./");
+  await closeSummary(page);
+  await expect(page.locator("#tax-card")).toBeHidden();
+  await page.locator('.dock-slot[data-tab="fisse"]').click();
+  await expect(page.locator("#taxes-empty")).toContainText("Nessuna tassa da pagare");
+  const free = await page.locator("#plan-big").textContent();
+
+  /* campi vuoti: il foglio dice cosa manca */
+  await page.locator("#btn-open-tax-modal").click();
+  const sheet = page.locator("#modal-tax");
+  await expect(sheet).toHaveClass(/open/);
+  await sheet.locator('button[type="submit"]').click();
+  await expect(page.locator("#tax-error")).toHaveText("Scrivi il nome della tassa");
+
+  await page.locator("#tax-name").fill("Bollo <auto>");
+  await page.locator("#tax-amount").fill("200");
+  await page.locator("#tax-date").fill("2026-12-10");
+  await expect(page.locator("#tax-hint")).toContainText("non cambia fino al pagamento");
+  await page.locator("#tax-aside").check({ force: true });
+  await expect(page.locator("#tax-hint")).toContainText("200,00 € tutti da questo stipendio");
+  await sheet.locator('button[type="submit"]').click();
+  await expect(sheet).not.toHaveClass(/open/);
+  await expect(page.locator("#taxes-list")).toContainText("Bollo <auto>");
+  await expect(page.locator("#taxes-list")).toContainText("Scade tra 12 giorni");
+  await expect(page.locator("#plan-summary")).toContainText("Tasse");
+  expect(await page.locator("#plan-big").textContent()).not.toBe(free);
+
+  /* resta dopo il riavvio e si paga da Oggi: i soldi erano già da parte, nessuna spesa in più */
+  await expectIdb(page, (d) => d.taxes.length === 1 && d.taxes[0].contributions[0].cents === 20000);
+  await page.reload();
+  await expect(page.locator("#tax-card")).toContainText("Scade tra 12 giorni");
+  await page.locator("#tax-card [data-pay]").evaluate((b) => b.click());
+  await expect(page.locator("#modal-pay")).toHaveClass(/open/);
+  await expect(page.locator("#pay-source-box")).toBeHidden();
+  await expect(page.locator("#pay-hint")).toContainText("200,00 € dai soldi messi da parte");
+  /* più del previsto: si sceglie da dove esce il resto */
+  await page.locator("#pay-amount").fill("230");
+  await expect(page.locator("#pay-hint")).toContainText("30,00 € dal budget del ciclo");
+  await page.locator('#pay-source-box label:has([value="cassa"])').click();
+  await expect(page.locator("#btn-save-pay")).toBeDisabled();
+  await page.locator('#pay-source-box label:has([value="ciclo"])').click();
+  await page.locator("#btn-save-pay").click();
+  await expect(page.locator("#tax-card")).toBeHidden();
+  await expectIdb(page, (d) => d.taxes[0].paid.amountCents === 23000 && d.transactions.filter((t) => t.note === "Bollo <auto>" && t.amountCents === 3000).length === 1);
+
+  await page.locator('.dock-slot[data-tab="fisse"]').click();
+  await expect(page.locator("#taxes-empty")).toContainText("Tutto pagato");
+  await page.locator(".tax-paid-sum").click();
+  await page.locator("[data-unpay]").click();
+  await expect(page.locator("#taxes-list")).toContainText("Bollo <auto>");
+  await expectIdb(page, (d) => d.taxes[0].paid === null && !d.transactions.some((t) => t.note === "Bollo <auto>"));
+
+  /* eliminare rimette la quota nello spendibile */
+  await page.locator("#taxes-list [data-tax]").click();
+  await page.locator("#btn-delete-tax").click();
+  await page.locator("dialog button", { hasText: "Elimina tassa" }).click();
+  await expect(page.locator("#taxes-empty")).toBeVisible();
+  await expect(page.locator("#plan-big")).toHaveText(free);
+});
+
+test("aggiornandosi toglie solo le proprie cache vecchie, non quelle di APEX sullo stesso dominio", async ({ page }) => {
+  await page.goto("./manifest.json");
+  await page.evaluate(() => Promise.all(["apex2-prova", "apex2-riepilogo-notifica", "riepilogo-notifica", "apex-vecchia"].map((k) => caches.open(k))));
+  await page.goto("./");
+  await expect.poll(() => page.evaluate(() => caches.keys().then((k) => k.includes("apex-vecchia")))).toBe(false);
+  const keys = await page.evaluate(() => caches.keys());
+  expect(keys).toEqual(expect.arrayContaining(["apex2-prova", "apex2-riepilogo-notifica", "riepilogo-notifica"]));
+  expect(keys.filter((k) => k.startsWith("apex-")).length).toBe(1);
 });

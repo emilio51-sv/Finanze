@@ -4,13 +4,14 @@
  * del contenuto dei file, così ogni modifica scarica il nuovo insieme per intero e mai mescolato
  * con quello precedente. Un test fallisce se questo file non è aggiornato.
  */
-const CACHE = "apex-c86ea1178603";
+const CACHE = "apex-7f50111cf9bb";
 importScripts("./js/core/notifica.js");
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./css/app.css",
+  "./css/respira.css",
   "./js/app.js",
   "./js/config.js",
   "./js/core/assistant-ai.js",
@@ -32,6 +33,7 @@ const ASSETS = [
   "./js/core/recurring.js",
   "./js/core/suggest.js",
   "./js/core/summary.js",
+  "./js/core/taxes.js",
   "./js/core/voice.js",
   "./js/data/ai-client.js",
   "./js/data/assistant-access.js",
@@ -52,6 +54,7 @@ const ASSETS = [
   "./js/ui/fisse.js",
   "./js/ui/forecast.js",
   "./js/ui/forms.js",
+  "./js/ui/globe.js",
   "./js/ui/home.js",
   "./js/ui/icons.js",
   "./js/ui/items.js",
@@ -61,12 +64,16 @@ const ASSETS = [
   "./js/ui/menu.js",
   "./js/ui/motion.js",
   "./js/ui/movimenti.js",
+  "./js/ui/native.js",
+  "./js/ui/pages.js",
   "./js/ui/patrimonio.js",
   "./js/ui/pool.js",
   "./js/ui/reminder.js",
   "./js/ui/salary.js",
+  "./js/ui/scene.js",
   "./js/ui/sheets.js",
   "./js/ui/summary.js",
+  "./js/ui/tasse.js",
   "./js/ui/textsize.js",
   "./js/ui/theme.js",
   "./js/ui/toast.js",
@@ -99,7 +106,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE && k !== self.APEX_NOTIFICA.CACHE).map((k) => caches.delete(k)))
+      /* solo le cache di Finanze (apex-…): sullo stesso dominio ci sono quelle di APEX (apex2-…), da non toccare */
+      Promise.all(keys.filter((k) => k.startsWith("apex-") && k !== CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();

@@ -5,6 +5,7 @@
  * Nel Piano: "Dove va il risparmio", il collegamento tra quello che metti da parte e dove finirà.
  * I numeri vengono da core/patrimonio.js, core/cassa.js e core/liquidita.js.
  */
+import { taxReserveCents } from "../core/taxes.js";
 import { $, escapeHtml, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
 import { formatValuta, centsToInput } from "../core/money.js";
@@ -30,7 +31,7 @@ export function patrimonioNumbers(data = ctx.store.data, now = new Date()) {
   const fin = computeFinancials(data, now);
   const liq = anchorLiquidity(data);
   const ledger = savingsLedger(liq, data.cycleSnapshots, data.savingsMoves);
-  const total = totalLiquidity(ledger, fin, liq, data.goals);
+  const total = totalLiquidity(ledger, fin, liq, data.goals, taxReserveCents(data.taxes));
   const nw = netWorth({ liquidity: total, ledger, goals: data.goals, accounts: data.accounts });
   return { fin, ledger, total, nw };
 }
@@ -78,7 +79,7 @@ export function renderPatrimonio() {
   $("#pt-classes").innerHTML = shown.length ? `<div class="glass card pt-list">${shown.map((c) => {
     const share = c.key === "debt" ? "" : `<small>${pct(c.cents / Math.max(1, nw.assetsCents))}</small>`;
     const items = c.items.map((i) => {
-      const go = i.ref.startsWith("acc:") ? `data-acc="${escapeHtml(i.ref.slice(4))}"` : i.ref.startsWith("goal:") ? `data-goal="${escapeHtml(i.ref.slice(5))}"` : `data-sub="${i.ref === "investiti" ? "sub-cassa" : "sub-liquidita"}"`;
+      const go = i.ref.startsWith("acc:") ? `data-acc="${escapeHtml(i.ref.slice(4))}"` : i.ref.startsWith("goal:") ? `data-goal="${escapeHtml(i.ref.slice(5))}"` : `data-sub="sub-liquidita"`;
       const when = i.date ? ` · aggiornato il ${shortDate(parseLocalDateString(i.date))}` : "";
       return `<li><button type="button" class="pt-item" ${go}><span class="pt-item-t"><b>${escapeHtml(i.label)}</b><small>${escapeHtml(i.sub)}${when}</small></span><span class="money">${c.key === "debt" ? "−" : ""}${whole(i.cents)}</span>${CHEV}</button></li>`;
     }).join("");

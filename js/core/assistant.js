@@ -7,6 +7,7 @@
  * i totali per categoria degli ultimi 3 e i movimenti del ciclo in corso e di quello prima.
  * Niente foto, niente impostazioni, niente iscrizioni push.
  */
+import { openTaxes, taxSavedCents, taxReserveCents } from "./taxes.js";
 import { anchorLiquidity, totalLiquidity } from "./liquidita.js";
 import { computeFinancials, computeTodayQuota, transactionsBetween } from "./budget.js";
 import { toLocalDateString, isDateString } from "./dates.js";
@@ -50,8 +51,8 @@ export function buildAiContext(data, now) {
   const anchor = anchorLiquidity(data);
   const ledger = savingsLedger(anchor, data.cycleSnapshots, data.savingsMoves);
   /* soldi sul conto adesso: Cassa e il netto del mese in corso */
-  const tot = totalLiquidity(ledger, fin, anchor, data.goals);
-  const fund = tot ? emergencyFund(tot.totalCents, living.cents) : null;
+  const tot = totalLiquidity(ledger, fin, anchor, data.goals, taxReserveCents(data.taxes));
+  const fund = tot ? emergencyFund(tot.freeCents, living.cents) : null;
   const rate = savingRateSummary(data.cycleSnapshots, fin);
 
   /* movimenti del ciclo in corso e di quello prima, i più recenti per primi: per i cicli più vecchi bastano i totali */
@@ -73,7 +74,7 @@ export function buildAiContext(data, now) {
       giorno: fin.daysPassed, giorni_totali: fin.totalDays, giorni_rimasti: fin.daysRemaining,
       stipendio: euro(fin.baseIncome), entrate_extra: euro(fin.extraIncomeCents),
       spese_fisse_mese: euro(fin.monthlyFixedCents), risparmio_mensile: euro(fin.monthlySavingCents),
-      obiettivi_mese: euro(fin.monthlyGoalsCents), debito_riportato: euro(fin.debitoCents),
+      obiettivi_mese: euro(fin.monthlyGoalsCents), tasse_mese: euro(fin.monthlyTaxCents), debito_riportato: euro(fin.debitoCents),
       budget_variabile: euro(fin.budgetVariabilePianificato),
       speso_variabili: euro(fin.variableExpensesCents), spendibile_rimasto: euro(fin.availableCents),
       quota_oggi: euro(quota.quotaCents), speso_oggi: euro(quota.spentTodayCents),
@@ -88,6 +89,9 @@ export function buildAiContext(data, now) {
       nome: g.name, quota_mese: euro(g.monthlyCents || 0), gia_messo_da_parte: euro(g.currentCents || 0),
       quota_presa_dal_risparmio_mensile: Boolean(g.fromSaving),
       ...(g.targetCents ? { traguardo: euro(g.targetCents) } : {}), ...(g.deadline ? { scadenza: g.deadline } : {})
+    })),
+    tasse_da_pagare: openTaxes(data.taxes).map((t) => ({
+      nome: t.name, importo: euro(t.amountCents), scadenza: t.dueDate, importo_stimato: t.estimated, gia_messo_da_parte: euro(taxSavedCents(t))
     })),
     risparmi_accantonati: euro(fin.risparmiCents),
     conto: tot ? euro(tot.totalCents) : null,
@@ -107,7 +111,7 @@ export function buildAiContext(data, now) {
         mese: cycleMonthLabel(s.startDate),
         inizio: s.startDate, fine: s.endDate, stipendio: euro(s.salaryCents || 0), entrate_extra: euro(s.otherIncomeCents || 0),
         spese_fisse: euro(s.monthlyFixedCents || 0), risparmio_mensile: euro(saving),
-        obiettivi: euro(Math.max(0, (s.monthlyPacCents || 0) - saving)),
+        obiettivi: euro(Math.max(0, (s.monthlyPacCents || 0) - saving)), tasse: euro(s.monthlyTaxCents || 0),
         spese_variabili: euro(s.expensesCents || 0), avanzo: euro(s.balanceCents || 0),
         risparmiato: euro(saving + (s.balanceCents || 0)),
         ...(i >= shownFrom ? { per_categoria: byCategory(transactionsBetween(data.transactions || [], s.startDate, s.endDate), names) } : {})
