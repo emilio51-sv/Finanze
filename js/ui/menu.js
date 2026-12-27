@@ -1,9 +1,10 @@
 /** Scheda "Menu": profilo, aspetto, modalità rapida, parametri ciclo, dati e salvataggio. */
+import { confirmAction } from "./native.js";
 import { $, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
 import { applyTheme } from "./theme.js";
 import { centsToInput, formatValuta } from "../core/money.js";
-import { toLocalDateString, parseLocalDateString } from "../core/dates.js";
+import { toLocalDateString } from "../core/dates.js";
 import { saveBackup, saveBackupFlow, renderBackupSettings } from "./backup.js";
 import { getPayrollPayments, getPayrollCycle } from "../core/cycle.js";
 import { parseAmountInput } from "../data/validate.js";
@@ -43,12 +44,14 @@ export function renderImpostazioniView() {
 
 export function renderProfilePhoto() {
   const photo = ctx.store.data.settings.profilePhoto;
-  /* il nome per i lettori di schermo comincia con ciò che si vede: le iniziali, se non c'è la foto */
-  $("#btn-avatar").setAttribute("aria-label", photo ? "Profilo e menu" : "FM, profilo e menu");
-  $("#menu-avatar").setAttribute("aria-label", photo ? "Cambia foto profilo" : "FM, cambia foto profilo");
+  /* senza foto l'elemento resta vuoto: la sagoma di una persona la disegna il CSS (:empty) */
   [$("#menu-avatar"), $("#header-avatar")].filter(Boolean).forEach((el) => {
-    if (photo) el.innerHTML = `<img src="${photo}" alt="">`;
-    else el.textContent = "FM";
+    if (!photo) { el.textContent = ""; return; }
+    /* la foto può arrivare da un backup: è solo l'indirizzo dell'immagine, mai HTML */
+    const img = document.createElement("img");
+    img.src = photo;
+    img.alt = "";
+    el.replaceChildren(img);
   });
 }
 
@@ -128,7 +131,7 @@ async function importBackup(file) {
   const prepared = Store.prepareImport(await file.text(), new Date());
   if (!prepared.ok) { actions.showToast(prepared.error); return; }
   const skipped = prepared.rejected ? ` ${prepared.rejected} voci non valide saranno conservate a parte e non conteggiate.` : "";
-  if (!confirm(`Sostituire i dati attuali con il backup (${prepared.count} movimenti)?${skipped} L’operazione non è annullabile.`)) return;
+  if (!await confirmAction({ title: "Sostituire i dati attuali?", text: `Il backup contiene ${prepared.count} movimenti.${skipped} L’operazione non è annullabile.`, action: "Sostituisci i dati" })) return;
   if (!store.replaceAll(prepared.data)) return;
   await store.flush();
   location.reload();
@@ -178,11 +181,11 @@ export function initMenu() {
     if (f) importBackup(f).catch(() => actions.showToast("File non valido: non è un backup di APEX"));
   });
 
-  $("#btn-reset-data").addEventListener("click", () => {
-    if (!confirm("Verrà scaricata una copia di backup, poi tutti i dati saranno azzerati. Continuare?")) return;
-    saveBackup({ share: false });
-    const typed = (prompt("Per confermare scrivi AZZERA") || "").trim().toUpperCase();
-    if (typed !== "AZZERA") { actions.showToast("Azzeramento annullato"); return; }
+  $("#btn-reset-data").addEventListener("click", async () => {
+    /* due passi: la copia parte prima, così il ricaricamento finale non può interromperla */
+    if (!await confirmAction({ title: "Azzerare tutti i dati?", text: "Prima viene scaricata una copia di backup, poi ti chiedo un’ultima conferma.", action: "Scarica la copia e continua" })) return;
+    await saveBackup({ share: false });
+    if (!await confirmAction({ title: "Ultima conferma", text: "Tutti i dati di APEX su questo telefono saranno cancellati.", action: "Azzera tutto", typeWord: "AZZERA" })) { actions.showToast("Azzeramento annullato"); return; }
     store.clearAll();
     store.flush().then(() => location.reload());
   });

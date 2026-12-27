@@ -3,6 +3,7 @@
  * Mentre un foglio è aperto l'app sottostante è `inert` e la pagina è bloccata: niente scorrimento dietro.
  */
 import { $ } from "./dom.js";
+import { fillSheet } from "./pages.js";
 
 const onCloseHooks = [];
 let sheets = [];
@@ -59,6 +60,7 @@ export function openSheet(sheet) {
   sheets.forEach((s) => { if (s !== sheet) s.classList.remove("open"); });
   sheet.style.transform = "";
   sheet.scrollTop = 0;
+  if (!sheet.classList.contains("open")) requestAnimationFrame(() => fillSheet(sheet));
   $("#modal-backdrop").classList.add("open");
   sheet.classList.add("open");
   $("#app").inert = true;
@@ -76,15 +78,15 @@ export function closeAllModals() {
   sheetOpener = null;
 }
 
-/** Trascinando maniglia o intestazione verso il basso di almeno 90 px il foglio si chiude. */
+/** Con il mouse: trascinando maniglia o intestazione verso il basso di almeno 90 px il foglio si chiude. */
 function enableSheetDrag(sheet) {
   const targets = [sheet.querySelector(".handle"), sheet.querySelector(".sheet-head")].filter(Boolean);
   let startY = 0, currentY = 0, dragging = false;
   targets.forEach((h) => {
     h.addEventListener("pointerdown", (event) => {
       if (event.target.closest(".sheet-close, button, a, input")) return;
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      if (!event.isPrimary) return;
+      if (event.button !== 0) return;
+      if (event.pointerType !== "mouse") return; /* al tocco pensa native.js */
       dragging = true; startY = event.clientY; currentY = 0;
       sheet.classList.add("dragging");
       h.setPointerCapture(event.pointerId);

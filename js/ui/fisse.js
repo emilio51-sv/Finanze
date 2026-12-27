@@ -12,8 +12,6 @@ import { renderLimits } from "./limits.js";
 import { renderSalary } from "./menu.js";
 import { renderPlanFlow } from "./patrimonio.js";
 
-const CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor" stroke="none"/></svg>`;
-
 function planRow(icon, color, title, sub, amount, cls = "", go = "", id = "") {
   const inner = `<span class="ic">${icon}</span><span class="item-meta"><span class="item-title">${title}</span><span class="item-sub">${sub}</span></span><span class="item-amt money ${cls}">${amount}</span>`;
   if (!go) return `<div class="item plan-row" style="--c:${color};cursor:default" role="listitem">${inner}</div>`;
@@ -47,8 +45,11 @@ function renderPlanSummary() {
     savingRow(fin),
     fin.monthlyGoalsCents ? planRow(ICONS.goal, "#257F93", "PAC e obiettivi", "a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`, "", "pac") : ""
   ];
+  const pz = formatValuta(fin.budgetVariabilePianificato).replace(/\s*€/, "").split(",");
+  $("#plan-big").innerHTML = `${pz[0]}<sup>,${pz[1]} €</sup>`;
+  $("#plan-say").textContent = `da spendere in ${fin.totalDays} giorni, tolto tutto il resto`;
   const el = $("#plan-summary");
-  el.innerHTML = `<p class="eyebrow plan-eyebrow">Come si divide lo stipendio</p><div role="list">${rows.join("")}</div>`
+  el.innerHTML = `<h2 class="plan-eyebrow">Come si divide lo stipendio</h2><div role="list">${rows.join("")}</div>`
     + `<div class="plan-result"><span>Spendibile nel ciclo<small>da spendere in ${fin.totalDays} giorni</small></span><b class="money">${formatValuta(fin.budgetVariabilePianificato)}</b></div>`;
 }
 

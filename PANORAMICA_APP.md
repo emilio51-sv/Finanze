@@ -46,7 +46,17 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 
 ---
 
-## 3. DESIGN SYSTEM (CAPSULA · iOS 27 VETRO LIQUIDO · v5)
+## 3. DESIGN SYSTEM (RESPIRA · v6)
+
+> Aspetto portato da APEX. Dove il resto di questo documento descrive l'aspetto precedente (Capsula), vale questo riquadro. Calcoli e dati salvati non sono cambiati.
+>
+> - **`css/respira.css`** si carica dopo `css/app.css`: una cifra grande e sottile per schermata, molto spazio, vetro con un bordo di luce.
+> - **Oggi in due scene (`ui/scene.js`):** prima solo la cifra «Puoi spendere nel ciclo», poi le schede. Toccando la cifra si nascondono gli importi.
+> - **Movimenti e Piano** si aprono con una cifra grande. Le categorie sono un elenco con barre sottili, non più una ciambella. La Cassa risparmi sta nella scheda Liquidità totale.
+> - **Passaggi (`ui/pages.js`)** tra schermate e fogli con la stessa curva; con «riduci movimento» resta una dissolvenza.
+> - **Gesti (`ui/native.js`):** ogni scheda ritrova la sua posizione, i fogli seguono il dito, un movimento si elimina scorrendolo a sinistra (con Annulla), le conferme sono fogli dell'app.
+> - **Globo dell'assistente (`ui/globe.js`)**, guida breve e guida completa, icona e apertura Nucleo.
+> - **Solo in APEX:** Trade Republic, giorno di fine ciclo a scelta, categoria Palestra.
 
 - **Sfondo a mercurio:** `js/ui/pool.js` disegna in WebGL (nessuna dipendenza) un mercurio vivo che riflette uno studio fotografico, con un filo rosso d'accento la cui luce segue la quota rimasta e un'onda a ogni spesa registrata. Si ferma ad app nascosta e con "riduci movimento"; senza WebGL resta il colore di fondo.
 - **Due temi:** chiaro (mercurio argento su `#D8D9DC`) e scuro (mercurio nero su `#060607`), scelti in Menu → Aspetto (`settings.theme`: `auto` · `light` · `dark`) e applicati con `data-theme` sull'elemento radice.

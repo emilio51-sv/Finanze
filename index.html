@@ -61,7 +61,7 @@
   <style>
     /* colore di fondo prima che arrivi app.css: mai un fotogramma bianco */
     html { background: #D8D9DC; } :root[data-theme="dark"] { background: #060607; }
-    .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; pointer-events: none; background: #D8D9DC; color: #0A0A0C; font: 600 22px Manrope, -apple-system, system-ui, sans-serif; }
+    .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 34px; pointer-events: none; background: #D8D9DC; color: #0A0A0C; font: 400 17px Manrope, -apple-system, system-ui, sans-serif; }
     :root[data-theme="dark"] .splash { background: #060607; color: #F5F5F7; }
     :root[data-tint="rosa"] .splash { background: #EAD9DF; } :root[data-tint="rosa"][data-theme="dark"] .splash { background: #0A0608; }
     :root[data-tint="viola"] .splash { background: #DFDAEA; } :root[data-tint="viola"][data-theme="dark"] .splash { background: #08060C; }
@@ -76,97 +76,23 @@
     :root[data-tint="fucsia"] .splash { background: #E8D6E4; } :root[data-tint="fucsia"][data-theme="dark"] .splash { background: #0A0309; }
     :root[data-tint="volt"] .splash { background: #E2E6D2; } :root[data-tint="volt"][data-theme="dark"] .splash { background: #070803; }
     :root[data-tint="laser"] .splash { background: #D6DAEC; } :root[data-tint="laser"][data-theme="dark"] .splash { background: #03040C; }
-    .splash-logo { position: relative; width: 240px; height: 240px; margin: -40px 0 -56px; }
-    .splash-logo > svg.sp-coin, .sp-glow { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    .sp-defs { position: absolute; width: 0; height: 0; }
-    .sp-glow { inset: -25%; width: 150%; height: 150%; background: radial-gradient(closest-side at 50% 37%, rgba(255,255,255,.75), rgba(255,255,255,.25) 45%, rgba(255,255,255,0)); transform-origin: 50% 37%; }
-    /* vetro del logo d'apertura: lo sfondo dietro le pastiglie è quello dell'app, il vetro si adatta al tema */
-    .sp-bg { fill: var(--bg, #D8D9DC); } .sp-h0 { stop-color: #fff; stop-opacity: .7; } .sp-h1 { stop-color: #fff; stop-opacity: 0; }
-    .sp-film { fill: #fff; opacity: .38; } .sp-caus { fill: #fff; opacity: .95; }
-    .sp-e1 { stop-color: #5B6580; stop-opacity: .35; } .sp-e2 { stop-color: #fff; stop-opacity: .95; } .sp-r { stop-opacity: .45; }
-    .sp-sh { fill: #2E3A5C; opacity: .32; } .sp-shT { fill: #2E3A5C; opacity: .5; } .sp-out { stroke: #141828; stroke-opacity: .16; }
-    :root[data-theme="dark"] .sp-bg { fill: var(--bg, #060607); } :root[data-theme="dark"] .sp-h0 { stop-opacity: .42; }
-    :root[data-theme="dark"] .sp-glow { background: radial-gradient(closest-side at 50% 37%, rgba(255,255,255,.22), rgba(255,255,255,.06) 45%, rgba(255,255,255,0)); }
-    :root[data-theme="dark"] .sp-film { opacity: .10; } :root[data-theme="dark"] .sp-caus { fill: #DCE6FF; opacity: .55; }
-    :root[data-theme="dark"] .sp-e1 { stop-color: #000; stop-opacity: .5; } :root[data-theme="dark"] .sp-e2 { stop-opacity: .35; } :root[data-theme="dark"] .sp-r { stop-opacity: .14; }
-    :root[data-theme="dark"] .sp-sh { fill: #000; opacity: .8; } :root[data-theme="dark"] .sp-shT { fill: #fff; opacity: .4; } :root[data-theme="dark"] .sp-out { stroke-opacity: 0; }
+    /* segno Nucleo: due gambe e un triangolo pieno, ognuno ritagliato nella propria forma */
+    .splash-logo { position: relative; width: 104px; height: 104px; }
+    .splash-logo i, .splash-logo i::before { position: absolute; inset: 0; clip-path: var(--f); }
+    .splash-logo i::before { content: ""; background: currentColor; }
+    /* la gamba sinistra passa un poco sotto la destra: sulla punta non resta una riga di giunzione */
+    .sp-sx { --f: polygon(4% 96%, 50% 4%, 53% 10%, 53% 44%, 50% 38%, 21% 96%); }
+    .sp-dx { --f: polygon(96% 96%, 50% 4%, 50% 38%, 79% 96%); }
+    .sp-nu { --f: polygon(30% 96%, 50% 56%, 70% 96%); }
     .no-splash .splash { display: none; }
   </style>
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/respira.css">
 </head>
 <body>
-  <!-- Apertura: logo APEX animato per circa un secondo, poi dissolvenza (solo CSS, si chiude anche se lo script non parte) -->
+  <!-- Apertura: il segno Nucleo si compone in circa un secondo, poi si spegne (solo CSS, si chiude anche se lo script non parte) -->
   <div class="splash" id="splash" aria-hidden="true">
-    <div class="splash-logo">
-<svg class="sp-defs" width="0" height="0" aria-hidden="true"><defs>
-<filter id="sp-bL" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="24"/></filter>
-<filter id="sp-bM" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
-<filter id="sp-bS" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
-<filter id="sp-bXS" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="1.8"/></filter>
-<filter id="sp-lens"><feComponentTransfer><feFuncR type="linear" slope="1.25" intercept=".08"/><feFuncG type="linear" slope="1.25" intercept=".08"/><feFuncB type="linear" slope="1.25" intercept=".1"/></feComponentTransfer></filter>
-<linearGradient id="sp-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sp-e1"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" class="sp-e2"/></linearGradient>
-<linearGradient id="sp-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="#fff" class="sp-r"/><stop offset=".72" stop-color="#fff" class="sp-r"/><stop offset="1" stop-color="#fff" stop-opacity=".76"/></linearGradient>
-<linearGradient id="sp-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9CACD"/></linearGradient>
-<radialGradient id="sp-halo-g"><stop offset="0" class="sp-h0"/><stop offset="1" class="sp-h1"/></radialGradient>
-<g id="sp-scene"><rect x="-200" y="-200" width="1424" height="1424" class="sp-bg"/><ellipse cx="512" cy="360" rx="330" ry="310" fill="url(#sp-halo-g)"/></g>
-</defs></svg>
-<span class="sp-glow" aria-hidden="true"></span>
-<svg class="sp-coin" style="--d:.08s;--rise:26px;transform-origin:50% 66.5%" viewBox="0 0 1024 1024" aria-hidden="true">
-<g transform="translate(512 500) scale(1.05) translate(-512 -575)">
-<clipPath id="sp-c0"><rect x="184.3" y="747.5" width="655.4" height="107.5" rx="53.8"/></clipPath>
-<rect x="194.3" y="801.3" width="635.4" height="86.0" rx="53.8" class="sp-sh" filter="url(#sp-bL)"/>
-<g clip-path="url(#sp-c0)">
-<use href="#sp-scene" transform="translate(512.0 801.3) scale(1.35 -1.35) translate(-512.0 -801.3)" filter="url(#sp-lens)"/>
-<rect x="184.3" y="747.5" width="655.4" height="107.5" rx="53.8" class="sp-film"/>
-<rect x="184.3" y="747.5" width="655.4" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
-<ellipse cx="512.0" cy="840.0" rx="235.9" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
-</g>
-<rect x="183.3" y="746.5" width="657.4" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
-<rect x="185.6" y="748.8" width="652.9" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 217.7 792.7 A 41.9 41.9 0 0 1 248.8 761.5 L 313.3 761.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
-</g></svg>
-<svg class="sp-coin" style="--d:.15s;--rise:38px;transform-origin:50% 51.8%" viewBox="0 0 1024 1024" aria-hidden="true">
-<g transform="translate(512 500) scale(1.05) translate(-512 -575)">
-<clipPath id="sp-c1"><rect x="266.2" y="604.2" width="491.5" height="107.5" rx="53.8"/></clipPath>
-<rect x="276.2" y="657.9" width="471.5" height="86.0" rx="53.8" class="sp-sh" filter="url(#sp-bL)"/>
-<g clip-path="url(#sp-c1)">
-<use href="#sp-scene" transform="translate(512.0 657.9) scale(1.35 -1.35) translate(-512.0 -657.9)" filter="url(#sp-lens)"/>
-<rect x="266.2" y="604.2" width="491.5" height="107.5" rx="53.8" class="sp-film"/>
-<rect x="266.2" y="604.2" width="491.5" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
-<ellipse cx="512.0" cy="696.6" rx="176.9" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
-</g>
-<rect x="265.2" y="603.2" width="493.5" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
-<rect x="267.5" y="605.4" width="489.0" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 299.6 649.3 A 41.9 41.9 0 0 1 330.8 618.1 L 395.3 618.1" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
-</g></svg>
-<svg class="sp-coin" style="--d:.22s;--rise:50px;transform-origin:50% 37.1%" viewBox="0 0 1024 1024" aria-hidden="true">
-<g transform="translate(512 500) scale(1.05) translate(-512 -575)">
-<clipPath id="sp-c2"><rect x="348.2" y="460.8" width="327.7" height="107.5" rx="53.8"/></clipPath>
-<rect x="358.2" y="514.6" width="307.7" height="86.0" rx="53.8" class="sp-sh" filter="url(#sp-bL)"/>
-<g clip-path="url(#sp-c2)">
-<use href="#sp-scene" transform="translate(512.0 514.6) scale(1.35 -1.35) translate(-512.0 -514.6)" filter="url(#sp-lens)"/>
-<rect x="348.2" y="460.8" width="327.7" height="107.5" rx="53.8" class="sp-film"/>
-<rect x="348.2" y="460.8" width="327.7" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
-<ellipse cx="512.0" cy="553.3" rx="118.0" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
-</g>
-<rect x="347.2" y="459.8" width="329.7" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
-<rect x="349.4" y="462.1" width="325.2" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 381.5 506.0 A 41.9 41.9 0 0 1 412.7 474.8 L 446.5 474.8" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
-</g></svg>
-<svg class="sp-coin" style="--d:.29s;--rise:62px;transform-origin:50% 22.4%" viewBox="0 0 1024 1024" aria-hidden="true">
-<g transform="translate(512 500) scale(1.05) translate(-512 -575)">
-<clipPath id="sp-c3"><rect x="430.1" y="317.4" width="163.8" height="107.5" rx="53.8"/></clipPath>
-<rect x="440.1" y="371.2" width="143.8" height="86.0" rx="53.8" class="sp-shT" filter="url(#sp-bL)"/>
-<g clip-path="url(#sp-c3)">
-<rect x="430.1" y="317.4" width="163.8" height="107.5" rx="53.8" fill="url(#sp-top)"/>
-<rect x="430.1" y="317.4" width="163.8" height="107.5" rx="53.8" fill="none" stroke="url(#sp-edge)" stroke-width="34.4" filter="url(#sp-bM)"/>
-<ellipse cx="512.0" cy="409.9" rx="59.0" ry="17.2" class="sp-caus" filter="url(#sp-bS)"/>
-</g>
-<rect x="429.1" y="316.4" width="165.8" height="109.5" rx="54.8" fill="none" class="sp-out" stroke-width="2"/>
-<rect x="431.3" y="318.7" width="161.3" height="105.0" rx="52.5" fill="none" stroke="url(#sp-rim)" stroke-width="2.5"/>
-<path d="M 463.4 362.6 A 41.9 41.9 0 0 1 494.6 331.4 L 479.2 331.4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7" filter="url(#sp-bXS)"/>
-</g></svg>
-</div>
+    <div class="splash-logo"><i class="sp-nu"></i><i class="sp-sx"></i><i class="sp-dx"></i></div>
     <span class="splash-word">APEX</span>
   </div>
   <!-- rete di sicurezza: l'apertura sparisce comunque dopo 2,5 s, anche se gli script dell'app non partono -->
@@ -178,10 +104,10 @@
 
   <div class="app" id="app">
     <header class="top">
-      <button type="button" class="glass top-av" id="btn-avatar" aria-label="FM, profilo e menu"><span id="header-avatar" aria-hidden="true">FM</span></button>
+      <button type="button" class="glass top-av" id="btn-avatar" aria-label="Profilo e menu"><span id="header-avatar" aria-hidden="true"></span><span class="av-menu" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 3.5h7M2.5 6h7M2.5 8.5h7"/></svg></span></button>
       <div class="when"><p class="eyebrow" id="header-cycle">—</p><b id="header-date">—</b></div>
       <div class="top-actions">
-        <button type="button" class="ibtn glass ai-top hidden" id="btn-ai" aria-label="Assistente"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".7"/></svg></button>
+        <button type="button" class="ibtn glass ai-top hidden" id="btn-ai" aria-label="Assistente"><canvas class="ai-globe" aria-hidden="true"></canvas></button>
       </div>
     </header>
 
@@ -205,27 +131,29 @@
             <button type="button" class="pay-x" id="pay-later" aria-label="Non ancora, chiedimelo domani"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
           <div class="pay-nav"><button type="button" class="btn btn-ink" id="pay-yes">Sì</button><button type="button" class="btn btn-field" id="pay-other">Altro importo</button></div>
         </article>
+
         <div class="hero" id="hero" data-s="ok">
-          <div class="h-top"><p class="eyebrow" id="hero-eyebrow">Saldo del ciclo</p><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></div>
-          <h1 class="big money" id="hero-num"></h1>
-          <p class="sub" id="hero-sub"></p>
-          <div class="today" id="hero-today">
-            <div class="today-r"><p class="today-k" id="today-k">Puoi spendere oggi</p><p class="today-v money" id="today-v"></p></div>
-            <p class="today-s" id="today-s"></p>
+          <div class="pg" id="hero-first">
+            <p class="lbl" id="hero-eyebrow"></p>
+            <div id="num"><h1 class="xl money" id="hero-num"></h1><button type="button" class="mask-btn" id="btn-mask" aria-pressed="false" aria-label="Nascondi importi"></button></div>
+            <p class="say" id="hero-sub"></p>
+            <button type="button" class="giu" id="hero-down" aria-label="Vai alle schede"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
           </div>
-          <div class="hg" id="hourglass">
+          <article class="glass card sh" id="hero-cycle">
+            <div id="hero-today"><h2 id="today-k"></h2><p class="big today-v money" id="today-v"></p><p class="sub today-s" id="today-s"></p></div>
+            <div class="hg" id="hourglass">
             <div class="hg-h"><button type="button" class="hg-k" id="btn-comp" aria-expanded="false" aria-controls="comp-card">Budget del ciclo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><b><span class="money" id="hg-spent">—</span> <small>di <span class="money" id="hg-budget">—</span></small></b></div>
             <span class="hg-t m glass" id="hg-money" role="img" aria-label=""><i class="fill" id="hg-fill"></i><i class="ghost" id="hg-ghost"></i><em class="hg-mark" id="hg-mark" aria-hidden="true"></em></span>
             <div class="hg-n" aria-hidden="true"><span id="hg-money-v">—</span><span id="hg-mark-v"></span></div>
           </div>
-          <p class="pace" id="hero-pace" data-s="ok"></p>
+            <p class="pace" id="hero-pace" data-s="ok"></p>
+          </article>
           <p class="sr-only" id="hero-live" aria-live="polite"></p>
         </div>
 
         <div class="stack mosaic">
-          <article class="glass card upcoming w2 hidden" id="upcoming-card" aria-live="polite"></article>
           <article class="glass card tile w2 hidden" id="comp-card" aria-label="Composizione del ciclo">
-            <div class="card-h"><h2>Composizione ciclo</h2></div>
+            <div class="card-h"><h2>Come si calcola</h2></div>
             <div class="row"><span>Entrate</span><b class="money pos-txt" id="val-sum-entrate">0,00 €</b></div>
             <div class="row"><span>Debito riportato</span><b class="money" id="val-debito-precedente">0,00 €</b></div>
             <div class="row"><span>Spese fisse</span><b class="money" id="val-sum-fisse">0,00 €</b></div>
@@ -234,22 +162,19 @@
             <div class="row total"><span>Spendibile nel ciclo</span><b class="money" id="val-sum-spendibile">0,00 €</b></div>
             <div class="row"><span>Già speso</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
           </article>
-
-          <article class="glass card tile w2 t-cats" id="section-spese-categoria">
-            <div class="tile-h"><h2>Spese per categoria</h2><small class="money sr-only" id="cat-total"></small></div>
-            <div id="rings-scroll-list"></div>
-          </article>
-
-
-
+          <article class="glass card upcoming w2 hidden" id="upcoming-card" aria-live="polite"></article>
           <article class="glass card tile w2">
-            <div class="card-h"><h2>Ultimi movimenti</h2><small class="sr-only" id="badge-totale-movimenti">0</small><button type="button" class="link-btn" id="btn-all-mov">Tutti</button></div>
+            <div class="card-h"><h2>Le ultime spese</h2><small class="sr-only" id="badge-totale-movimenti">0</small><button type="button" class="link-btn" id="btn-all-mov">Tutti</button></div>
             <div id="recent-transactions-list"></div>
             <div id="recent-empty-state" class="empty hidden"><b>Nessun movimento</b>Tocca + per registrare la prima spesa.</div>
           </article>
+          <article class="glass card tile w2 t-cats" id="section-spese-categoria">
+            <div class="tile-h"><h2>Dove sono andati</h2><small class="money sr-only" id="cat-total"></small></div>
+            <div id="rings-scroll-list"></div>
+          </article>
           <article class="glass card tile w2 t-sv" id="savings-card" aria-labelledby="sv-title">
-            <div class="tile-h"><h2 id="sv-title">Patrimonio</h2><button type="button" class="link-btn" id="oggi-pt">Apri</button></div>
-            <p class="tile-v saved-big money" id="saved-total" data-live>0,00 €</p>
+            <div class="tile-h"><h2 id="sv-title">In tutto, hai</h2><button type="button" class="link-btn" id="oggi-pt">Apri</button></div>
+            <p class="tile-v saved-big money" id="saved-total">0,00 €</p>
             <p class="tile-n" id="saved-note">netto, tra conto, fondi e investimenti</p>
             <div class="pt-mini-bar" id="oggi-pt-bar" aria-hidden="true"></div>
             <div class="sv-lines">
@@ -267,8 +192,8 @@
 
       <!-- ================= MOVIMENTI ================= -->
       <section id="view-movimenti" class="view hidden" aria-label="Movimenti">
-        <h1 class="title-l">Movimenti</h1>
-        <p class="page-sub money" id="mov-sub"></p>
+        <div class="apre"><h1 class="title-l lbl">Movimenti</h1><p class="xl money" id="mov-big"></p>
+        <p class="say money" id="mov-sub"></p></div>
         <div class="glass stepper" id="mov-stepper">
           <button type="button" id="btn-month-prev" aria-label="Ciclo precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
           <button type="button" class="stepper-label" id="btn-cycles" aria-expanded="false" aria-controls="cycles-archive"><b id="label-selected-month">—</b><small id="label-selected-range">—</small></button>
@@ -323,7 +248,7 @@
 
       <!-- ================= PIANO (spese fisse e PAC) ================= -->
       <section id="view-fisse" class="view hidden" aria-label="Piano">
-        <h1 class="title-l">Piano</h1>
+        <div class="apre"><h1 class="title-l lbl">Piano</h1><p class="xl money" id="plan-big"></p><p class="say" id="plan-say"></p></div>
 
         <article class="glass card" id="plan-summary" aria-label="Come si divide lo stipendio"></article>
 
@@ -369,7 +294,7 @@
 
       <!-- ================= PATRIMONIO ================= -->
       <section id="view-patrimonio" class="view hidden" aria-label="Patrimonio">
-        <h1 class="title-l">Patrimonio</h1>
+        <h1 class="title-l lbl lbl-pt">Patrimonio</h1>
         <article class="glass card pt-card" id="pt-summary" aria-labelledby="pt-title"></article>
         <div class="pt-actions">
           <button type="button" class="btn btn-soft" id="btn-pt-move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Sposta soldi</button>
@@ -378,23 +303,22 @@
         <div id="pt-classes"></div>
         <h2 class="pt-h" id="pt-conto-title">Sul conto</h2>
         <article class="glass card lq-card" id="sub-liquidita" aria-labelledby="lq-title">
-          <div class="card-h"><h2 id="lq-title">Liquidità totale</h2><button type="button" class="link-btn" id="btn-lq-fix">Correggi</button></div>
+          <div class="card-h"><span class="card-h-start"><h2 id="lq-title">Liquidità totale</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-5" aria-label="Spiegazione: Cassa risparmi">i</button></span><button type="button" class="link-btn" id="btn-lq-fix">Correggi</button></div>
+          <p class="card-note" id="pnote-5" hidden>Nella Cassa risparmi stanno i soldi messi da parte e arrivano i risparmi di ogni ciclo chiuso. Restano liquidi, pronti per spese grosse o imprevisti; tu decidi quanto investire o mettere in un obiettivo.</p>
           <div id="lq-body"></div>
-        </article>
-
-        <article class="glass card cassa-card" id="sub-cassa" aria-labelledby="cassa-title">
-          <div class="card-h"><span class="card-h-start"><h2 id="cassa-title">Cassa risparmi</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-5" aria-label="Spiegazione: Cassa risparmi">i</button></span></div>
-          <p class="card-note" id="pnote-5" hidden>Qui stanno i soldi messi da parte e arrivano i risparmi di ogni ciclo chiuso. Restano liquidi, pronti per spese grosse o imprevisti; tu decidi quanto investire o mettere in un obiettivo.</p>
-          <div id="cassa-body"></div>
+          <div class="lq-cassa" id="sub-cassa" role="group" aria-label="Cassa risparmi">
+            <div id="cassa-body"></div>
+          </div>
+          <div id="lq-foot"></div>
         </article>
       </section>
 
       <!-- ================= MENU ================= -->
       <section id="view-impostazioni" class="view hidden" aria-label="Menu">
-        <h1 class="title-l">Menu</h1>
+        <div class="apre apre-s"><h1 class="title-l lbl">Menu</h1><p class="say big-say">Tutto come piace a te.</p></div>
         <div class="stack" style="margin-top:8px">
           <article class="glass card profile">
-            <button type="button" class="avatar" id="menu-avatar" aria-label="FM, cambia foto profilo">FM</button>
+            <button type="button" class="avatar" id="menu-avatar" aria-label="Cambia foto profilo"></button>
             <div style="flex:1;min-width:0">
               <b>Il tuo profilo</b>
               <small id="menu-cycle">—</small>
@@ -445,8 +369,12 @@
             </div>
             <p class="hint" id="palette-note" style="text-align:left;margin:0 0 6px">Tonali nascono dalla tinta dell’app: cambiando tinta cambiano insieme.</p>
             <div class="setting">
+              <div class="setting-copy"><label for="cfg-mask">Nascondi importi</label><small>Oppure tocca la cifra grande in Oggi</small></div>
+              <span class="switch"><input type="checkbox" switch id="cfg-mask" role="switch"><span></span></span>
+            </div>
+            <div class="setting">
               <div class="setting-copy"><label for="cfg-quick-mode">Modalità rapida</label><small>Nessuna categoria: inserisci solo la cifra al volo</small></div>
-              <span class="switch"><input type="checkbox" id="cfg-quick-mode" role="switch"><span></span></span>
+              <span class="switch"><input type="checkbox" switch id="cfg-quick-mode" role="switch"><span></span></span>
             </div>
           </article>
 
@@ -459,13 +387,13 @@
             <div class="row-title">Promemoria serale</div>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-reminder">Ricordami di registrare</label><small id="reminder-status"></small></div>
-              <span class="switch"><input type="checkbox" id="cfg-reminder" role="switch"><span></span></span>
+              <span class="switch"><input type="checkbox" switch id="cfg-reminder" role="switch"><span></span></span>
             </div>
             <div id="reminder-opts" hidden>
             <div class="field" style="margin-top:4px"><label class="label" for="cfg-reminder-hour">Ora</label><select id="cfg-reminder-hour"></select></div>
             <div class="setting">
               <div class="setting-copy"><label for="cfg-reminder-always">Ogni sera</label><small>Anche nei giorni in cui hai già registrato</small></div>
-              <span class="switch"><input type="checkbox" id="cfg-reminder-always" role="switch"><span></span></span>
+              <span class="switch"><input type="checkbox" switch id="cfg-reminder-always" role="switch"><span></span></span>
             </div>
             </div>
           </article>
@@ -487,7 +415,11 @@
           <article class="glass card" id="menu-guida" style="padding-block:6px">
             <button type="button" class="action" id="btn-help">
               <span class="ic" style="--c:#257F93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.4"/><circle cx="12" cy="18.2" r=".6" fill="currentColor"/></svg></span>
-              <span class="setting-copy"><b>Guida dell’app</b><small>Un giro delle schermate, passo per passo</small></span><span class="chev" aria-hidden="true">›</span>
+              <span class="setting-copy"><b>Guida dell’app</b><small>Le basi in 5 passi</small></span><span class="chev" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="action" id="btn-help-full">
+              <span class="ic" style="--c:#6E5FF0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></span>
+              <span class="setting-copy"><b>Guida completa</b><small>Tutte le schermate, una voce alla volta</small></span><span class="chev" aria-hidden="true">›</span>
             </button>
           </article>
 
@@ -503,13 +435,13 @@
             <input type="file" id="import-json-input" accept="application/json,.json" hidden>
             <div class="setting backup-toggle">
               <div class="setting-copy"><label for="cfg-backup-reminder">Promemoria settimanale</label><small>Se non salvi da 7 giorni, te lo ricorda in Oggi</small></div>
-              <span class="switch"><input type="checkbox" id="cfg-backup-reminder" role="switch"><span></span></span>
+              <span class="switch"><input type="checkbox" switch id="cfg-backup-reminder" role="switch"><span></span></span>
             </div>
           </article>
         </div>
 
         <button type="button" class="glass danger-btn" id="btn-reset-data">Azzera tutti i dati</button>
-        <p class="foot-note">I dati restano solo su questo dispositivo. Fai un backup regolare per non perderli.<br>APEX · v5 Capsula</p>
+        <p class="foot-note">I dati restano solo su questo dispositivo. Fai un backup regolare per non perderli.<br>APEX · v6 Respira</p>
       </section>
     </main>
   </div>
@@ -639,7 +571,7 @@
       <fieldset class="cat-pick"><legend class="label">Colore</legend><div class="cat-tones" id="cat-tones"></div></fieldset>
       <div class="setting" id="cat-hidden-row">
         <div class="setting-copy"><label for="cat-hidden">Nascondi quando registri</label><small>Resta nei movimenti passati e nei grafici</small></div>
-        <span class="switch"><input type="checkbox" id="cat-hidden" role="switch"><span></span></span>
+        <span class="switch"><input type="checkbox" switch id="cat-hidden" role="switch"><span></span></span>
       </div>
       <div class="cat-del hidden" id="cat-del">
         <div class="field"><label class="label" for="cat-move">Se la elimini, i suoi movimenti vanno in</label><select id="cat-move"></select></div>
@@ -654,7 +586,7 @@
   <section id="modal-ai" class="sheet glass ai-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-ai-title">
     <div class="handle" aria-hidden="true"></div>
     <header class="sheet-head">
-      <div class="ai-ttl"><span class="ai-orb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".7"/></svg></span><h2 class="sheet-title" id="modal-ai-title">Assistente<small>Solo su questo iPhone</small></h2></div>
+      <div class="ai-ttl"><span class="ai-orb"><canvas class="ai-globe" aria-hidden="true"></canvas></span><h2 class="sheet-title" id="modal-ai-title">Assistente<small>Solo su questo iPhone</small></h2></div>
       <button type="button" class="ai-hbtn" id="ai-chats" aria-label="Le tue chat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6" fill="currentColor"/><circle cx="4" cy="12" r=".6" fill="currentColor"/><circle cx="4" cy="18" r=".6" fill="currentColor"/></svg></button>
       <button type="button" class="ai-hbtn" id="ai-new" aria-label="Nuova chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L13 14l-4 1 1-4z"/></svg></button>
       <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -740,7 +672,7 @@
       </div>
       <div class="setting">
         <div class="setting-copy"><label for="rec-auto">Registra in automatico</label><small>Il giorno dell’addebito compare nei movimenti da sola, con un avviso il giorno prima. Non riduce la quota: è già accantonata.</small></div>
-        <span class="switch"><input type="checkbox" id="rec-auto" role="switch"><span></span></span>
+        <span class="switch"><input type="checkbox" switch id="rec-auto" role="switch"><span></span></span>
       </div>
       <p class="hint money" id="rec-monthly-hint"></p>
       <div class="btn-row">
@@ -775,7 +707,7 @@
       </div>
       <div class="setting" style="margin:4px 0 10px">
         <div class="setting-copy"><label for="goal-from-saving">Prendi la quota dal risparmio mensile</label><small>Non si aggiunge: è una parte di quei soldi</small></div>
-        <span class="switch"><input type="checkbox" id="goal-from-saving" role="switch"><span></span></span>
+        <span class="switch"><input type="checkbox" switch id="goal-from-saving" role="switch"><span></span></span>
       </div>
       <div class="goal-suggest hidden" id="goal-suggest" aria-live="polite"><p id="goal-suggest-text"></p><button type="button" class="link-btn" id="btn-goal-use">Usa questa quota</button></div>
       <div class="btn-row">
