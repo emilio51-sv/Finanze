@@ -10,7 +10,7 @@ import {
 } from "./schema.js";
 import { isDateString } from "../core/dates.js";
 import { isValidCents } from "../core/money.js";
-import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot, checkNetWorth } from "./validate.js";
+import { partition, checkTransaction, checkRecurring, checkGoal, checkPayment, checkSnapshot, checkNetWorth, checkTax } from "./validate.js";
 import { cleanMove } from "../core/cassa.js";
 import { cleanAccount, guessGoalKind } from "../core/patrimonio.js";
 
@@ -48,7 +48,8 @@ function withDefaults(p, now) {
     cycleSnapshots: Array.isArray(p.cycleSnapshots) ? p.cycleSnapshots : [],
     netWorth: Array.isArray(p.netWorth) ? p.netWorth : [],
     savingsMoves: Array.isArray(p.savingsMoves) ? p.savingsMoves : [],
-    accounts: Array.isArray(p.accounts) ? p.accounts : []
+    accounts: Array.isArray(p.accounts) ? p.accounts : [],
+    taxes: Array.isArray(p.taxes) ? p.taxes : []
   };
 }
 
@@ -102,7 +103,9 @@ const STEPS = [
     goals: (p.goals || []).map((g) => (isObj(g) && !g.kind ? { ...g, kind: guessGoalKind(g.name) } : g))
   }) },
   /* v21: il fondo di emergenza confluisce nella Cassa risparmi */
-  { to: 21, run: mergeFundIntoCassa }
+  { to: 21, run: mergeFundIntoCassa },
+  /* v22: tasse da pagare, nessuna finché l'utente non la segna */
+  { to: 22, run: (p) => ({ ...p, taxes: Array.isArray(p.taxes) ? p.taxes : [] }) }
 ];
 
 /** v21: niente più fondo a parte. Il totale sul conto non cambia: cambia solo che è tutto nella Cassa. */
@@ -208,6 +211,7 @@ export function normalize(p) {
   const pay = partition(p.settings.payrollPayments, checkPayment, "payrollPayment");
   const snaps = partition(p.cycleSnapshots, checkSnapshot, "cycleSnapshot");
   const nw = partition(p.netWorth, checkNetWorth, "netWorth");
+  const taxes = partition(p.taxes, checkTax, "tax");
   const settings = { ...p.settings, payrollPayments: pay.valid };
   const categories = (p.categories || []).map(cleanCategory);
   if (!THEMES.includes(settings.theme)) settings.theme = "auto";
@@ -231,7 +235,7 @@ export function normalize(p) {
   const accountsIn = Array.isArray(p.accounts) ? p.accounts : [];
   const accounts = accountsIn.map((a) => cleanAccount(a, isDateString, isValidCents));
   const badAccounts = accountsIn.filter((a, i) => !accounts[i]).map((a) => ({ kind: "accounts", reason: "conto non valido", record: a }));
-  const rejected = [...badAccounts, ...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected, ...nw.rejected, ...badMoves];
+  const rejected = [...badAccounts, ...tx.rejected, ...rec.rejected, ...goals.rejected, ...pay.rejected, ...snaps.rejected, ...nw.rejected, ...taxes.rejected, ...badMoves];
   return {
     ...p,
     settings,
@@ -241,6 +245,7 @@ export function normalize(p) {
     goals: goals.valid,
     cycleSnapshots: snaps.valid,
     netWorth: nw.valid,
+    taxes: taxes.valid,
     savingsMoves: moves.filter(Boolean),
     accounts: accounts.filter(Boolean),
     quarantine: [...(Array.isArray(p.quarantine) ? p.quarantine : []), ...rejected]

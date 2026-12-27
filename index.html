@@ -159,9 +159,11 @@
             <div class="row"><span>Spese fisse</span><b class="money" id="val-sum-fisse">0,00 €</b></div>
             <div class="row" id="row-sum-saving"><span>Risparmio mensile</span><b class="money" id="val-sum-saving">0,00 €</b></div>
             <div class="row"><span>Obiettivi e PAC</span><b class="money" id="val-sum-pac">0,00 €</b></div>
+            <div class="row hidden" id="row-sum-tasse"><span>Da parte per le tasse</span><b class="money" id="val-sum-tasse">0,00 €</b></div>
             <div class="row total"><span>Spendibile nel ciclo</span><b class="money" id="val-sum-spendibile">0,00 €</b></div>
             <div class="row"><span>Già speso</span><b class="money" id="val-sum-variabili">0,00 €</b></div>
           </article>
+          <article class="glass card tile w2 hidden" id="tax-card"></article>
           <article class="glass card upcoming w2 hidden" id="upcoming-card" aria-live="polite"></article>
           <article class="glass card tile w2">
             <div class="card-h"><h2>Le ultime spese</h2><small class="sr-only" id="badge-totale-movimenti">0</small><button type="button" class="link-btn" id="btn-all-mov">Tutti</button></div>
@@ -275,6 +277,15 @@
           <p class="card-note" id="pnote-1" hidden>Rate, abbonamenti e spese annuali. Le annuali si accantonano un po' ogni mese.</p>
           <div id="recurring-list"></div>
           <div id="recurring-empty" class="empty hidden"><b>Nessuna spesa fissa</b>Aggiungi affitto, rate o abbonamenti.</div>
+        </article>
+
+        <article class="glass card" id="sub-tasse" style="margin-top:12px">
+          <div class="card-h"><span class="card-h-start"><h2>Tasse da pagare</h2><button type="button" class="info-btn" aria-expanded="false" aria-controls="pnote-4" aria-label="Spiegazione: Tasse da pagare">i</button></span><button type="button" class="link-btn" id="btn-open-tax-modal">Aggiungi</button></div>
+          <p class="card-note" id="pnote-4" hidden>Gli importi li scrivi tu: l’app non calcola quanto devi. Per una tassa a rate, segna ogni rata con la sua data. Se vuoi, a ogni stipendio ne metti da parte un po’.</p>
+          <div id="taxes-total"></div>
+          <div id="taxes-list" role="list"></div>
+          <div id="taxes-empty" class="empty hidden"></div>
+          <details id="taxes-paid" class="hidden"><summary class="tax-paid-sum">Pagate</summary><ul class="cs-list" id="taxes-paid-list"></ul></details>
         </article>
 
         <article class="glass card" id="sub-pac" style="margin-top:12px">
@@ -679,6 +690,62 @@
         <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-recurring">Rimuovi</button>
         <button type="submit" class="btn btn-primary">Salva spesa</button>
       </div>
+    </form>
+  </section>
+
+  <!-- ================= FOGLIO TASSA ================= -->
+  <section id="modal-tax" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-tax-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-tax-title">Nuova tassa</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <form id="form-tax" novalidate>
+      <div class="field"><label class="label" for="tax-name">Nome</label><input type="text" id="tax-name" maxlength="40" placeholder="Es. Bollo auto" required autocomplete="off"></div>
+      <div class="grid-2">
+        <div class="field"><label class="label" for="tax-amount">Importo (€)</label><input type="text" id="tax-amount" inputmode="decimal" placeholder="600" required autocomplete="off"></div>
+        <div class="field"><label class="label" for="tax-date">Scadenza</label><input type="date" id="tax-date" required></div>
+      </div>
+      <div class="field"><label class="label" for="tax-note">Nota (facoltativa)</label><input type="text" id="tax-note" maxlength="120" placeholder="Es. prima rata" autocomplete="off"></div>
+      <div class="setting">
+        <div class="setting-copy"><label for="tax-estimated">Importo stimato</label><small>Potrai correggerlo quando paghi</small></div>
+        <span class="switch"><input type="checkbox" switch id="tax-estimated" role="switch"><span></span></span>
+      </div>
+      <div class="setting">
+        <div class="setting-copy"><label for="tax-aside">Metti da parte a ogni stipendio</label><small>Una quota esce da quello che puoi spendere, così alla scadenza i soldi ci sono</small></div>
+        <span class="switch"><input type="checkbox" switch id="tax-aside" role="switch"><span></span></span>
+      </div>
+      <p class="hint money" id="tax-hint" aria-live="polite"></p>
+      <p class="form-error" id="tax-error" role="alert"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-soft-danger hidden" id="btn-delete-tax">Rimuovi</button>
+        <button type="submit" class="btn btn-primary">Salva tassa</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ================= FOGLIO PAGAMENTO TASSA ================= -->
+  <section id="modal-pay" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="modal-pay-title">
+    <div class="handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 class="sheet-title" id="modal-pay-title">Tassa pagata</h2>
+      <button type="button" class="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <form id="form-pay" novalidate>
+      <p class="field-h" style="margin-top:0">Segna qui la tassa quando l’hai già pagata: l’app non esegue pagamenti.</p>
+      <div class="grid-2">
+        <div class="field"><label class="label" for="pay-amount">Importo pagato (€)</label><input type="text" id="pay-amount" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label class="label" for="pay-date">Pagata il</label><input type="date" id="pay-date"></div>
+      </div>
+      <div id="pay-source-box">
+        <p class="label" id="pay-source-l">Da dove escono i soldi</p>
+        <div class="seg" role="radiogroup" aria-labelledby="pay-source-l" style="--n:2;margin-top:8px">
+          <label><input type="radio" name="pay-source" value="ciclo" checked><span>Budget del ciclo</span></label>
+          <label><input type="radio" name="pay-source" value="cassa"><span>Cassa risparmi</span></label>
+        </div>
+      </div>
+      <p class="hint money" id="pay-hint" aria-live="polite"></p>
+      <div class="btn-row"><button type="submit" class="btn btn-primary" id="btn-save-pay">Segna come pagata</button></div>
     </form>
   </section>
 

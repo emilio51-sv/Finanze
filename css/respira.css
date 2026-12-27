@@ -212,3 +212,17 @@ body.oggi .scroll-edge { height: calc(env(safe-area-inset-top, 0px) + 96px); bac
   body.oggi :is(#hero-first, #num, .top, #pay-card, #hero-cycle, .mosaic > .glass) { transition: none !important; }
   .sheet:not(.open), .toast:not(.show) { opacity: 0; } .item.new { animation: none !important; }
 }
+
+/* tasse da pagare: nel Piano e in Oggi */
+.tax { padding: 4px 0 12px; } .tax + .tax { border-top: .5px solid var(--line); }
+button.tax-main { width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; }
+.tax .goal-plan { margin: 0; } .tax-main .goal-plan { margin-top: 2px; }
+.goal-plan[data-s="ok"], .hint[data-s="ok"] { --sc: var(--ok); } .goal-plan[data-s="warn"], .hint[data-s="warn"] { --sc: var(--warn); } .goal-plan[data-s="over"] { --sc: var(--over); }
+.hint[data-s="warn"] { color: var(--sc); }
+.tax-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.tax-pay { flex: none; width: auto; min-height: 44px; padding: 0 20px; font-size: calc(15px * var(--ts)); }
+.tax-big { margin: 0; font-size: calc(46px * var(--ts)); font-weight: 200; letter-spacing: -.055em; line-height: 1.05; font-variant-numeric: proportional-nums lining-nums; }
+.tax-sum { margin: 4px 0 12px; font-size: calc(14px * var(--ts)); line-height: 1.45; color: var(--ink2); }
+.tax-paid-sum { min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; color: var(--ink2); font-size: calc(15px * var(--ts)); border-top: .5px solid var(--line); }
+.tax-paid-sum::-webkit-details-marker { display: none; } .tax-paid-sum::after { content: "›"; color: var(--ink3); transition: transform .3s; } [open] > .tax-paid-sum::after { transform: rotate(90deg); }
+.lq-bar i[data-k="tasse"], .lq-rows [data-k="tasse"] dt i { background: color-mix(in srgb, var(--ink) 45%, transparent); }

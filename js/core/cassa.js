@@ -8,7 +8,8 @@
  *   - "destina" (`cycles`: i cicli di cui decide i risparmi): una parte si investe (esce dal conto), il resto resta in Cassa.
  *     Il vecchio `fundCents` (soldi messi nel fondo) oggi resta nella Cassa;
  *   - "spesa": una spesa grossa pagata dai risparmi (es. vacanza), che non tocca il budget del ciclo;
- *   - "sposta": soldi spostati a mano tra Cassa e obiettivi (`from`, `to`: "cassa" | "goal:<id>").
+ *   - "sposta": soldi spostati a mano tra Cassa e obiettivi (`from`, `to`: "cassa" | "goal:<id>"), o rientrati
+ *     in Cassa da una tassa pagata meno del previsto o eliminata (`from`: "tax:<id>").
  *     Qui conta solo il lato Cassa; il saldo dell'obiettivo lo aggiorna lo store, insieme al movimento.
  * Un ciclo chiuso in rosso toglie dalla Cassa.
  */
@@ -111,7 +112,7 @@ export function cleanMove(m, isDate, isCents) {
     return { id: m.id, kind: "spesa", date: m.date, at: Number.isFinite(m.at) ? m.at : 0, amountCents: m.amountCents, note: String(m.note || "").slice(0, 40) };
   }
   if (m.kind === "sposta") {
-    const ok = (e) => e === "cassa" || (typeof e === "string" && /^goal:[\w-]{1,60}$/.test(e));
+    const ok = (e) => e === "cassa" || (typeof e === "string" && /^(goal|tax):[\w-]{1,60}$/.test(e));
     if (!isCents(m.amountCents) || !ok(m.from) || !ok(m.to) || m.from === m.to) return null;
     return { id: m.id, kind: "sposta", date: m.date, at: Number.isFinite(m.at) ? m.at : 0, from: m.from, to: m.to, amountCents: m.amountCents, note: String(m.note || "").slice(0, 40) };
   }

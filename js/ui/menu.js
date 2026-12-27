@@ -118,7 +118,7 @@ export function registerSalary(payment) {
   const { store, actions } = ctx;
   const pv = salaryPreview(payment);
   store.upsertPayrollPayment(payment);
-  if (pv && pv.changes.length) { store.setSnapshots(pv.data.cycleSnapshots); store.applyPendingSaving(); store.creditGoals(); }
+  if (pv && pv.changes.length) { store.setSnapshots(pv.data.cycleSnapshots); store.applyPendingSaving(); store.creditGoals(); store.creditTaxes(); }
   else store.closeElapsedCycles();
   store.save();
   actions.renderAll();

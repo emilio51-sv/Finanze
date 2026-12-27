@@ -91,6 +91,35 @@ export function checkGoal(g, i = 0) {
   return { value: out };
 }
 
+/** Tassa da pagare: importo e scadenza obbligatori; quote e pagamento tenuti solo se ben formati. */
+export function checkTax(t, i = 0) {
+  if (!isObj(t)) return { error: "tassa non leggibile" };
+  const amountCents = toCents(t.amountCents);
+  if (!isValidCents(amountCents)) return { error: "importo non valido" };
+  if (!isDateString(t.dueDate)) return { error: "scadenza non valida" };
+  const p = t.paid;
+  if (p && !(isObj(p) && isDateString(p.date) && isValidCents(p.amountCents))) return { error: "pagamento non valido" };
+  const value = {
+    id: typeof t.id === "string" && /^[\w-]{1,60}$/.test(t.id) ? t.id : `tax_mig_${i}`,
+    name: (typeof t.name === "string" && t.name.trim().slice(0, 40)) || "Tassa",
+    amountCents,
+    dueDate: t.dueDate,
+    note: typeof t.note === "string" ? t.note.slice(0, 120) : "",
+    estimated: t.estimated === true,
+    setAside: t.setAside === true,
+    contributions: (Array.isArray(t.contributions) ? t.contributions : [])
+      .filter((c) => isObj(c) && isDateString(c.cycle) && isValidCents(c.cents)).map((c) => ({ cycle: c.cycle, cents: c.cents })),
+    paid: p ? {
+      date: p.date, amountCents: p.amountCents, source: p.source === "cassa" ? "cassa" : "ciclo",
+      txId: typeof p.txId === "string" ? p.txId : null,
+      moveIds: (Array.isArray(p.moveIds) ? p.moveIds : []).filter((x) => typeof x === "string")
+    } : null
+  };
+  if (t.removed === true) value.removed = true;
+  if (typeof t.moveId === "string") value.moveId = t.moveId;
+  return { value };
+}
+
 export function checkPayment(p) {
   if (!isObj(p) || !isDateString(p.date)) return { error: "data accredito non valida" };
   const amountCents = toCents(p.amountCents);

@@ -8,6 +8,7 @@ import { openSheet, closeAllModals } from "./sheets.js";
 import { centsToInput } from "../core/money.js";
 import { parseAmountInput } from "../data/validate.js";
 import { goalElement, recurringElement } from "./items.js";
+import { renderTasse, TAX_ICON } from "./tasse.js";
 import { renderLimits } from "./limits.js";
 import { renderSalary } from "./menu.js";
 import { renderPlanFlow } from "./patrimonio.js";
@@ -43,7 +44,8 @@ function renderPlanSummary() {
     fin.debitoCents ? planRow(ICONS.varie, "#8E8E93", "Debito riportato", "dal ciclo precedente", `−${formatValuta(fin.debitoCents)}`) : "",
     planRow(ICONS.auto, "#236EEF", "Spese fisse", "quote mensili", `−${formatValuta(fin.monthlyFixedCents)}`, "", "fisse"),
     savingRow(fin),
-    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#257F93", "PAC e obiettivi", "a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`, "", "pac") : ""
+    fin.monthlyGoalsCents ? planRow(ICONS.goal, "#257F93", "PAC e obiettivi", "a inizio ciclo", `−${formatValuta(fin.monthlyGoalsCents)}`, "", "pac") : "",
+    fin.monthlyTaxCents ? planRow(TAX_ICON, "#8C6A1C", "Tasse", "messi da parte in questo ciclo", `−${formatValuta(fin.monthlyTaxCents)}`, "", "tasse") : ""
   ];
   const pz = formatValuta(fin.budgetVariabilePianificato).replace(/\s*€/, "").split(",");
   $("#plan-big").innerHTML = `${pz[0]}<sup>,${pz[1]} €</sup>`;
@@ -123,6 +125,7 @@ export function renderFisseView() {
   const goals = store.data.goals || [];
   $("#goals-empty").classList.toggle("hidden", goals.length > 0);
   goals.forEach((g) => list.appendChild(goalElement(g)));
+  renderTasse();
   $("#sub-limiti").classList.toggle("hidden", Boolean(store.data.settings.quickMode));
   renderLimits();
 }
@@ -138,6 +141,7 @@ export function showSub(id) {
 }
 
 export function initFisse() {
+  ctx.actions.showTasse = () => showSub("sub-tasse");
   /* le spiegazioni stanno dietro una "i": chi apre l'app ogni giorno vede solo i numeri */
   ["#view-fisse", "#view-patrimonio"].forEach((v) => $(v).addEventListener("click", (e) => {
     const btn = e.target.closest(".info-btn");
@@ -150,7 +154,7 @@ export function initFisse() {
     const go = e.target.closest("[data-plan]");
     if (!go) return;
     if (go.dataset.plan === "saving") openSaving();
-    else showSub({ stipendio: "sub-stipendio", fisse: "sub-fisse", pac: "sub-pac" }[go.dataset.plan]);
+    else showSub({ stipendio: "sub-stipendio", fisse: "sub-fisse", pac: "sub-pac", tasse: "sub-tasse" }[go.dataset.plan]);
   });
   $("#form-saving").addEventListener("submit", saveSaving);
   $("#saving-input").addEventListener("input", savingHint);

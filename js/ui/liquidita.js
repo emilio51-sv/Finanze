@@ -4,6 +4,7 @@
  * Le spese fisse sono già tolte a inizio ciclo. PAC, obiettivi e soldi investiti
  * stanno sotto, a parte, e non si sommano. I numeri vengono da `core/liquidita.js`.
  */
+import { taxReserveCents } from "../core/taxes.js";
 import { $, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
 import { formatValuta } from "../core/money.js";
@@ -19,7 +20,8 @@ const pct = (r) => `${Math.round(r * 100)}%`;
 const LABELS = {
   spendibile: ["Da spendere questo mese", "come il Saldo del ciclo in Oggi"],
   cassa: ["Cassa risparmi", "liquidi, per spese grosse e imprevisti"],
-  impegnati: ["Risparmio del mese", "va nella Cassa a fine ciclo"]
+  impegnati: ["Risparmio del mese", "va nella Cassa a fine ciclo"],
+  tasse: ["Messi da parte per le tasse", "già impegnati, separati dalla Cassa"]
 };
 
 export function renderLiquidita() {
@@ -27,7 +29,7 @@ export function renderLiquidita() {
   const { data } = ctx.store;
   const fin = computeFinancials(data, new Date());
   const ledger = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves);
-  const t = totalLiquidity(ledger, fin, anchorLiquidity(data), data.goals);
+  const t = totalLiquidity(ledger, fin, anchorLiquidity(data), data.goals, taxReserveCents(data.taxes));
   $("#btn-lq-fix").classList.toggle("hidden", !t);
   if (!t) {
     $("#lq-foot").innerHTML = "";

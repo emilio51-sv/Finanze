@@ -8,6 +8,7 @@ import { ICONS, STATE_ICONS, catColor, catIcon } from "./icons.js";
 import { formatValuta, splitAmount } from "../core/money.js";
 import { renderHelpHint } from "./tour.js";
 import { renderBackupCard } from "./backup.js";
+import { renderTaxAlert } from "./tasse.js";
 import { renderSalaryPrompt } from "./salary.js";
 import { renderKpiTiles } from "./kpi.js";
 import {
@@ -181,6 +182,8 @@ export function renderHome() {
   $("#val-sum-saving").textContent = minus(fin.monthlySavingCents);
   $("#row-sum-saving").classList.toggle("hidden", !fin.monthlySavingCents);
   $("#val-sum-pac").textContent = minus(fin.monthlyGoalsCents);
+  $("#val-sum-tasse").textContent = minus(fin.monthlyTaxCents);
+  $("#row-sum-tasse").classList.toggle("hidden", !fin.monthlyTaxCents);
   $("#val-sum-spendibile").textContent = formatValuta(fin.budgetVariabilePianificato);
   $("#val-sum-fisse").textContent = minus(fin.monthlyFixedCents);
   $("#val-sum-variabili").textContent = minus(fin.variableExpensesCents);
@@ -190,6 +193,7 @@ export function renderHome() {
   renderBackupCard();
   renderSalaryPrompt();
 
+  renderTaxAlert();
   renderUpcoming(now);
   renderCategories(fin);
   renderRecentList(getRecentTransactions(store.data.transactions, 3));

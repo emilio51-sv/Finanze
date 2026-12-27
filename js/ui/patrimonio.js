@@ -5,6 +5,7 @@
  * Nel Piano: "Dove va il risparmio", il collegamento tra quello che metti da parte e dove finirà.
  * I numeri vengono da core/patrimonio.js, core/cassa.js e core/liquidita.js.
  */
+import { taxReserveCents } from "../core/taxes.js";
 import { $, escapeHtml, shortDate } from "./dom.js";
 import { ctx } from "./context.js";
 import { formatValuta, centsToInput } from "../core/money.js";
@@ -30,7 +31,7 @@ export function patrimonioNumbers(data = ctx.store.data, now = new Date()) {
   const fin = computeFinancials(data, now);
   const liq = anchorLiquidity(data);
   const ledger = savingsLedger(liq, data.cycleSnapshots, data.savingsMoves);
-  const total = totalLiquidity(ledger, fin, liq, data.goals);
+  const total = totalLiquidity(ledger, fin, liq, data.goals, taxReserveCents(data.taxes));
   const nw = netWorth({ liquidity: total, ledger, goals: data.goals, accounts: data.accounts });
   return { fin, ledger, total, nw };
 }

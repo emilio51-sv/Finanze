@@ -28,9 +28,10 @@
  *        (`categories[].icon`, `tone`, `hidden`); `savingsMoves` con `kind: "sposta"` (soldi tra Cassa, fondo e obiettivi)
  *  21    niente più fondo di emergenza: `settings.liquidity.fundCents` ed `emergencyMonths` tolti, i soldi del fondo sono nella Cassa;
  *        gli spostamenti da o verso il fondo diventano da o verso la Cassa (e spariscono se restano tra Cassa e Cassa)
+ *  22    tasse da pagare: `taxes` [{ id, name, amountCents, dueDate, note, estimated, setAside, contributions, paid, removed, moveId }] (vedi core/taxes.js)
  *  16    patrimonio inserito a mano: `netWorth` [{ id, date, liquidityCents, investmentsCents, pensionCents, otherCents, debtCents }]
  */
-export const SCHEMA_VERSION = 21;
+export const SCHEMA_VERSION = 22;
 export const STORAGE_KEY = "finanze_pwa_master_v3";
 export const LEGACY_KEYS = ["finanze_pwa_data_v2", "finanze_pwa_data_v1"];
 /** Copia grezza dei dati salvata una sola volta prima di ogni migrazione di versione. */
@@ -90,6 +91,7 @@ export function createInitialData() {
     netWorth: [],
     savingsMoves: [],
     accounts: [],
+    taxes: [],
     quarantine: []
   };
 }

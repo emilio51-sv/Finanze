@@ -5,6 +5,7 @@
  * Dalla v23 non c'è più un fondo di emergenza a parte: è confluito qui.
  * I numeri vengono da `core/cassa.js` e `core/liquidita.js`: qui non si calcola.
  */
+import { taxReserveCents } from "../core/taxes.js";
 import { anchorLiquidity, totalLiquidity } from "../core/liquidita.js";
 import { $, shortDate, escapeHtml } from "./dom.js";
 import { ctx } from "./context.js";
@@ -33,13 +34,13 @@ function numbers() {
   if (!raw) return null;
   const fin = computeFinancials(data, new Date());
   /* valori di adesso: se il mese in corso è andato oltre le entrate, la Cassa copre subito il buco */
-  const t = totalLiquidity(raw, fin, anchor, data.goals);
+  const t = totalLiquidity(raw, fin, anchor, data.goals, taxReserveCents(data.taxes));
   const cassaNow = t.parts.find((p) => p.key === "cassa").cents;
   const ledger = { ...raw, cassaCents: cassaNow, cover: t.cover, pendingCents: Math.min(raw.pendingCents, Math.max(0, cassaNow)) };
   return { fin, ledger, spendibileCents: t.parts.find((p) => p.key === "spendibile").cents };
 }
 
-const goalName = (ref) => (ref === "cassa" ? "Cassa" : escapeHtml((ctx.store.data.goals.find((g) => `goal:${g.id}` === ref) || { name: "obiettivo" }).name));
+const goalName = (ref) => (ref === "cassa" ? "Cassa" : ref.startsWith("tax:") ? escapeHtml((ctx.store.findTax(ref.slice(4)) || { name: "tasse" }).name) : escapeHtml((ctx.store.data.goals.find((g) => `goal:${g.id}` === ref) || { name: "obiettivo" }).name));
 
 function historyRow(h) {
   const d = shortDate(parseLocalDateString(h.date));
@@ -180,7 +181,7 @@ function saveSpesa(e) {
 }
 
 function undoMove(id) {
-  if (!ctx.store.undoMove(id)) ctx.store.remove("savingsMoves", id);
+  if (!ctx.store.undoTaxMove(id) && !ctx.store.undoMove(id)) ctx.store.remove("savingsMoves", id);
   ctx.actions.renderAll();
 }
 

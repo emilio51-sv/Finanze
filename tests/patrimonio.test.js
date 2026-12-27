@@ -76,7 +76,7 @@ describe("Patrimonio", () => {
 describe("Schema v20", () => {
   test("i piani esistenti diventano obiettivi o investimenti, palette Bicolore, nessun conto", () => {
     const { data } = migrate({ version: 19, settings: { payrollPayments: [] }, goals: [{ id: "g", name: "PAC", currentCents: 0, monthlyCents: 0, targetCents: 0 }, { id: "h", name: "Auto nuova" }], categories: [{ id: "x", nome: "Casa", key: "custom", icon: "casa", tone: 3, hidden: true }, { id: "y", nome: "Y", key: "custom", icon: "<b>", tone: 99 }] }, NOW);
-    assert.equal(data.version, 21);
+    assert.equal(data.version, 22);
     assert.deepEqual(data.goals.map((g) => g.kind), ["investimento", "obiettivo"]);
     assert.equal(data.settings.palette, "bicolore");
     assert.deepEqual(data.accounts, []);

@@ -3,6 +3,7 @@
  * risparmi e per quanti mesi i soldi sul conto coprono le spese. Un solo dato da scrivere,
  * una volta sola: i soldi sul conto, che poi l'app stima da sola a ogni ciclo chiuso.
  */
+import { taxReserveCents } from "../core/taxes.js";
 import { bigHTML } from "./motion.js";
 import { $ } from "./dom.js";
 import { ctx } from "./context.js";
@@ -53,9 +54,9 @@ function monthsLine(fin) {
   }
   const fix = `<button type="button" class="sv-link" data-liq>Correggi</button>`;
   const lg = savingsLedger(anchorLiquidity(data), data.cycleSnapshots, data.savingsMoves);
-  const tot0 = totalLiquidity(lg, fin, anchorLiquidity(data), data.goals);
-  /* mesi coperti: tutti i soldi sul conto adesso, con le spese e le entrate di questo mese */
-  const fund = emergencyFund(tot0 ? tot0.totalCents : liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents);
+  const tot0 = totalLiquidity(lg, fin, anchorLiquidity(data), data.goals, taxReserveCents(data.taxes));
+  /* mesi coperti: i soldi sul conto adesso (senza quelli già destinati alle tasse), con le spese e le entrate di questo mese */
+  const fund = emergencyFund(tot0 ? tot0.freeCents : liq.cents, monthlyLivingCostCents(data.cycleSnapshots, fin).cents);
   const more = `<button type="button" class="sv-link" data-fondo>${lg && lg.pendingCents > 0 ? `<span class="money">${whole(lg.pendingCents)}</span> di risparmi nuovi` : "Cassa risparmi"}</button>`;
   const tot = tot0;
   const lq = tot ? `<button type="button" class="sv-link" data-lq>Liquidità totale circa <span class="money">${whole(tot.totalCents)}</span></button>` : "";
@@ -90,6 +91,8 @@ export function openLiquidity() {
   $("#liq-input").value = liq ? centsToInput(liq.cents) : "";
   $("#liq-input").parentElement.classList.remove("is-error");
   $("#liq-hint").textContent = liq && liq.cycles ? `Stima di oggi: ${whole(liq.cents)} (${whole(liq.baseCents)} scritti da te, più quello che hai risparmiato dopo).` : "";
+  const forTaxes = taxReserveCents(data.taxes);
+  if (forTaxes) $("#liq-hint").textContent += ` Non contare i ${whole(forTaxes)} messi da parte per le tasse: stanno in una riga a parte.`;
   $("#btn-delete-liq").classList.toggle("hidden", !liq);
   openSheet($("#modal-liquidity"));
   setTimeout(() => $("#liq-input").focus(), 140);

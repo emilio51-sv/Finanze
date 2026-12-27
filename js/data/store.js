@@ -11,6 +11,7 @@ import { getPayrollPayments } from "../core/cycle.js";
 import { pendingPostings } from "../core/recurring.js";
 import { toLocalDateString } from "../core/dates.js";
 import { creditGoals } from "../core/goals.js";
+import { creditTaxes, withCurrentQuota, paymentSplit, closedContributions } from "../core/taxes.js";
 
 export class Store {
   /**
@@ -178,6 +179,111 @@ export class Store {
     if (g) g.currentCents = Math.max(0, (g.currentCents || 0) + cents);
   }
 
+  /* ---------- tasse da pagare ---------- */
+  findTax(id) { return this.data.taxes.find((t) => t.id === id) || null; }
+
+  /** Aggiunge o modifica una tassa e ricalcola la quota del ciclo in corso. */
+  saveTax(tax) {
+    const prev = this.findTax(tax.id) || { note: "", estimated: false, setAside: false, contributions: [], paid: null };
+    const next = withCurrentQuota({ ...prev, ...tax }, this.data.settings, this.now());
+    this.upsert("taxes", next);
+    return next;
+  }
+
+  /** Soldi delle tasse che tornano nella Cassa. @returns {string} id del movimento */
+  taxToCassa(tax, amountCents, note) {
+    const now = this.now();
+    const id = `mv_${now.getTime().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    this.data.savingsMoves.push({ id, kind: "sposta", date: toLocalDateString(now), at: now.getTime(), from: `tax:${tax.id}`, to: "cassa", amountCents, note });
+    return id;
+  }
+
+  /**
+   * Segna una tassa come pagata. Prima si usano i soldi messi da parte; il resto diventa una spesa del
+   * ciclo (`source: "ciclo"`) o esce dalla Cassa (`"cassa"`). Se erano da parte più soldi, l'avanzo va in Cassa.
+   */
+  payTax(id, { amountCents, date, source }) {
+    const tax = this.findTax(id);
+    if (!tax || tax.paid) return null;
+    const { restCents, surplusCents } = paymentSplit(tax, amountCents);
+    const stamp = this.now().getTime();
+    const paid = { date, amountCents, source: source === "cassa" ? "cassa" : "ciclo", txId: null, moveIds: [] };
+    if (restCents && paid.source === "ciclo") {
+      paid.txId = `tx_tax_${stamp}`;
+      this.data.transactions.unshift({ id: paid.txId, type: "expense", amountCents: restCents, categoryId: this.taxCategory(), date, note: tax.name, createdAt: stamp });
+    } else if (restCents) {
+      const moveId = `sv_tax_${stamp}`;
+      this.data.savingsMoves.push({ id: moveId, kind: "spesa", date, at: stamp, amountCents: restCents, note: tax.name });
+      paid.moveIds.push(moveId);
+    }
+    if (surplusCents) paid.moveIds.push(this.taxToCassa(tax, surplusCents, tax.name));
+    tax.paid = paid;
+    this.save();
+    return tax;
+  }
+
+  /** Categoria della spesa di una tassa: Varie, o la prima se Varie non c'è più. */
+  taxCategory() {
+    const cats = this.data.categories;
+    return (cats.find((c) => c.id === "varie") || cats[0] || { id: "varie" }).id;
+  }
+
+  /** Annulla il pagamento: toglie il movimento e gli spostamenti creati, la tassa torna da pagare. */
+  undoTaxPayment(id) {
+    const tax = this.findTax(id);
+    if (!tax || !tax.paid) return false;
+    const { txId, moveIds } = tax.paid;
+    this.data.transactions = this.data.transactions.filter((t) => t.id !== txId);
+    this.data.savingsMoves = this.data.savingsMoves.filter((m) => !moveIds.includes(m.id));
+    tax.paid = null;
+    this.save();
+    this.creditTaxes();
+    return true;
+  }
+
+  /**
+   * Elimina una tassa da pagare. La quota di questo ciclo torna spendibile, i soldi messi da parte nei cicli
+   * chiusi passano nella Cassa; in quel caso la voce resta nascosta nei dati, perché quei cicli la contano.
+   * @returns {object|null} la tassa com'era, da passare a `restoreTax` per annullare
+   */
+  removeTax(id) {
+    const tax = this.findTax(id);
+    if (!tax || tax.paid) return null;
+    const before = JSON.parse(JSON.stringify(tax));
+    const closed = closedContributions(tax, this.data.settings, this.now());
+    if (!closed.length) {
+      this.remove("taxes", id);
+      return before;
+    }
+    tax.contributions = closed;
+    tax.removed = true;
+    tax.moveId = this.taxToCassa(tax, closed.reduce((a, c) => a + c.cents, 0), tax.name);
+    this.save();
+    return before;
+  }
+
+  /** Annulla `removeTax`. */
+  restoreTax(before) {
+    const cur = this.findTax(before.id);
+    if (cur && cur.moveId) this.data.savingsMoves = this.data.savingsMoves.filter((m) => m.id !== cur.moveId);
+    this.upsert("taxes", before);
+  }
+
+  /**
+   * Un movimento della Cassa nato da una tassa si annulla insieme al pagamento o all'eliminazione che l'ha creato.
+   * @returns {boolean} vero se il movimento era di una tassa
+   */
+  undoTaxMove(moveId) {
+    const paid = this.data.taxes.find((t) => t.paid && t.paid.moveIds.includes(moveId));
+    if (paid) return this.undoTaxPayment(paid.id);
+    const removed = this.data.taxes.find((t) => t.removed && t.moveId === moveId);
+    if (!removed) return false;
+    const { removed: _r, moveId: _m, ...tax } = removed;
+    this.restoreTax(tax);
+    this.creditTaxes();
+    return true;
+  }
+
   /* ---------- parametri ---------- */
   setSetting(key, value) { this.data.settings[key] = value; this.save(); }
 
@@ -198,6 +304,7 @@ export class Store {
     if (changed) { this.data.cycleSnapshots = snapshots; this.save(); }
     this.applyPendingSaving();
     this.creditGoals();
+    this.creditTaxes();
     return changed;
   }
 
@@ -206,6 +313,15 @@ export class Store {
     const { goals, changed } = creditGoals(this.data.goals, this.data.settings, this.now());
     if (!changed) return false;
     this.data.goals = goals;
+    this.save();
+    return true;
+  }
+
+  /** Mette da parte la quota del ciclo in corso per le tasse che la prevedono. @returns {boolean} */
+  creditTaxes() {
+    const { taxes, changed } = creditTaxes(this.data.taxes, this.data.settings, this.now());
+    if (!changed) return false;
+    this.data.taxes = taxes;
     this.save();
     return true;
   }

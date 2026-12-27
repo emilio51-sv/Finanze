@@ -404,3 +404,76 @@ test("azzeramento: prima la copia, poi solo scrivendo AZZERA", async ({ page }) 
   await expect.poll(async () => (await readIdb(page, KEY))?.includes("Prova") ?? false, "nessun movimento resta in archivio").toBe(false);
   await expect(page.locator("#view-oggi")).toHaveClass(/is-setup/);
 });
+
+test("tasse: si segna, si mette da parte a ogni stipendio, avvisa in Oggi, si paga e si annulla", async ({ page }) => {
+  await page.goto("./manifest.json");
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(richData())]);
+  await page.goto("./");
+  await closeSummary(page);
+  await expect(page.locator("#tax-card")).toBeHidden();
+  await page.locator('.dock-slot[data-tab="fisse"]').click();
+  await expect(page.locator("#taxes-empty")).toContainText("Nessuna tassa da pagare");
+  const free = await page.locator("#plan-big").textContent();
+
+  /* campi vuoti: il foglio dice cosa manca */
+  await page.locator("#btn-open-tax-modal").click();
+  const sheet = page.locator("#modal-tax");
+  await expect(sheet).toHaveClass(/open/);
+  await sheet.locator('button[type="submit"]').click();
+  await expect(page.locator("#tax-error")).toHaveText("Scrivi il nome della tassa");
+
+  await page.locator("#tax-name").fill("Bollo <auto>");
+  await page.locator("#tax-amount").fill("200");
+  await page.locator("#tax-date").fill("2026-12-10");
+  await expect(page.locator("#tax-hint")).toContainText("non cambia fino al pagamento");
+  await page.locator("#tax-aside").check({ force: true });
+  await expect(page.locator("#tax-hint")).toContainText("200,00 € tutti da questo stipendio");
+  await sheet.locator('button[type="submit"]').click();
+  await expect(sheet).not.toHaveClass(/open/);
+  await expect(page.locator("#taxes-list")).toContainText("Bollo <auto>");
+  await expect(page.locator("#taxes-list")).toContainText("Scade tra 12 giorni");
+  await expect(page.locator("#plan-summary")).toContainText("Tasse");
+  expect(await page.locator("#plan-big").textContent()).not.toBe(free);
+
+  /* resta dopo il riavvio e si paga da Oggi: i soldi erano già da parte, nessuna spesa in più */
+  await expectIdb(page, (d) => d.taxes.length === 1 && d.taxes[0].contributions[0].cents === 20000);
+  await page.reload();
+  await expect(page.locator("#tax-card")).toContainText("Scade tra 12 giorni");
+  await page.locator("#tax-card [data-pay]").evaluate((b) => b.click());
+  await expect(page.locator("#modal-pay")).toHaveClass(/open/);
+  await expect(page.locator("#pay-source-box")).toBeHidden();
+  await expect(page.locator("#pay-hint")).toContainText("200,00 € dai soldi messi da parte");
+  /* più del previsto: si sceglie da dove esce il resto */
+  await page.locator("#pay-amount").fill("230");
+  await expect(page.locator("#pay-hint")).toContainText("30,00 € dal budget del ciclo");
+  await page.locator('#pay-source-box label:has([value="cassa"])').click();
+  await expect(page.locator("#btn-save-pay")).toBeDisabled();
+  await page.locator('#pay-source-box label:has([value="ciclo"])').click();
+  await page.locator("#btn-save-pay").click();
+  await expect(page.locator("#tax-card")).toBeHidden();
+  await expectIdb(page, (d) => d.taxes[0].paid.amountCents === 23000 && d.transactions.filter((t) => t.note === "Bollo <auto>" && t.amountCents === 3000).length === 1);
+
+  await page.locator('.dock-slot[data-tab="fisse"]').click();
+  await expect(page.locator("#taxes-empty")).toContainText("Tutto pagato");
+  await page.locator(".tax-paid-sum").click();
+  await page.locator("[data-unpay]").click();
+  await expect(page.locator("#taxes-list")).toContainText("Bollo <auto>");
+  await expectIdb(page, (d) => d.taxes[0].paid === null && !d.transactions.some((t) => t.note === "Bollo <auto>"));
+
+  /* eliminare rimette la quota nello spendibile */
+  await page.locator("#taxes-list [data-tax]").click();
+  await page.locator("#btn-delete-tax").click();
+  await page.locator("dialog button", { hasText: "Elimina tassa" }).click();
+  await expect(page.locator("#taxes-empty")).toBeVisible();
+  await expect(page.locator("#plan-big")).toHaveText(free);
+});
+
+test("aggiornandosi toglie solo le proprie cache vecchie, non quelle di APEX sullo stesso dominio", async ({ page }) => {
+  await page.goto("./manifest.json");
+  await page.evaluate(() => Promise.all(["apex2-prova", "apex2-riepilogo-notifica", "riepilogo-notifica", "apex-vecchia"].map((k) => caches.open(k))));
+  await page.goto("./");
+  await expect.poll(() => page.evaluate(() => caches.keys().then((k) => k.includes("apex-vecchia")))).toBe(false);
+  const keys = await page.evaluate(() => caches.keys());
+  expect(keys).toEqual(expect.arrayContaining(["apex2-prova", "apex2-riepilogo-notifica", "riepilogo-notifica"]));
+  expect(keys.filter((k) => k.startsWith("apex-")).length).toBe(1);
+});
