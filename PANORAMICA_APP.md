@@ -90,7 +90,7 @@ $$\text{Ritmo di Marcia} = \text{Spesa Attesa ad Oggi} - \text{Spese Variabili E
 - **Attività Recenti:** ultime 5 transazioni, ordinate per data (la più recente in alto) e, a parità di data, per ora di inserimento.
 
 ### A2. Riepilogo di fine ciclo
-- Quando un ciclo si chiude, all'apertura successiva (entro 10 giorni) compare una volta il foglio "Com'è andato il ciclo": avanzo o disavanzo, entrate, spese variabili, media al giorno, le prime 5 categorie con la differenza rispetto al ciclo prima e un solo consiglio con numeri veri (`core/summary.js`). `settings.lastSummarySeen` ricorda l'ultimo mostrato. Per i cicli passati si riapre da Movimenti → "Riepilogo del ciclo".
+- Quando un ciclo si chiude, all'apertura successiva (entro 10 giorni) compare una volta il foglio "Com'è andato il ciclo": avanzo o disavanzo, entrate (divise in stipendio ed entrate extra, se ce ne sono), spese variabili, media al giorno, le prime 5 categorie con la differenza rispetto al ciclo prima e un solo consiglio con numeri veri (`core/summary.js`). `settings.lastSummarySeen` ricorda l'ultimo mostrato. Per i cicli passati si riapre da Movimenti → "Riepilogo del ciclo".
 
 ### B. Scheda "Movimenti"
 - **Selettore ciclo:** `‹ 27 nov – 26 dic ›`; le date al centro aprono l'elenco dei **Cicli passati** (avanzo o disavanzo, tocco = riepilogo). Il calcolo del mese di riferimento non salta il 29–31.
